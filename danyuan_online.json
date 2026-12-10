@@ -7,7 +7,7 @@
    "key": "1234影视",
    "name": "1234影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/1234%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/1234%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -16,7 +16,7 @@
    "key": "123av",
    "name": "123av",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/123av.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/123av.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -25,7 +25,7 @@
    "key": "18AV",
    "name": "18AV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/18AV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/18AV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -34,7 +34,7 @@
    "key": "18av四百个个分类",
    "name": "18av四百个个分类",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/18av%E5%9B%9B%E7%99%BE%E4%B8%AA%E4%B8%AA%E5%88%86%E7%B1%BB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/18av%E5%9B%9B%E7%99%BE%E4%B8%AA%E4%B8%AA%E5%88%86%E7%B1%BB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -43,7 +43,7 @@
    "key": "1韩三伦理",
    "name": "1韩三伦理",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/1%E9%9F%A9%E4%B8%89%E4%BC%A6%E7%90%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/1%E9%9F%A9%E4%B8%89%E4%BC%A6%E7%90%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -52,7 +52,7 @@
    "key": "2026短剧AI-ai2026",
    "name": "2026短剧AI-ai2026",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/2026%E7%9F%AD%E5%89%A7AI-ai2026.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/2026%E7%9F%AD%E5%89%A7AI-ai2026.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -61,7 +61,7 @@
    "key": "2048核基地",
    "name": "2048核基地",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/2048%E6%A0%B8%E5%9F%BA%E5%9C%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/2048%E6%A0%B8%E5%9F%BA%E5%9C%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -70,7 +70,7 @@
    "key": "234个网站",
    "name": "234个网站",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/234%E4%B8%AA%E7%BD%91%E7%AB%99.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/234%E4%B8%AA%E7%BD%91%E7%AB%99.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -79,7 +79,7 @@
    "key": "2400鬼片",
    "name": "2400鬼片",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/2400%E9%AC%BC%E7%89%87.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/2400%E9%AC%BC%E7%89%87.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -88,7 +88,7 @@
    "key": "275听书",
    "name": "275听书",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/275%E5%90%AC%E4%B9%A6.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/275%E5%90%AC%E4%B9%A6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -97,7 +97,7 @@
    "key": "28短剧",
    "name": "28短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/28%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/28%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -106,7 +106,7 @@
    "key": "30剧集网",
    "name": "30剧集网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/30%E5%89%A7%E9%9B%86%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/30%E5%89%A7%E9%9B%86%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -115,7 +115,7 @@
    "key": "4K影视",
    "name": "4K影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/4K%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/4K%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -124,7 +124,7 @@
    "key": "4kmp",
    "name": "4kmp",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/4kmp.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/4kmp.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -133,7 +133,7 @@
    "key": "51X",
    "name": "51X",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/51X.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51X.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -142,7 +142,7 @@
    "key": "51吸瓜动态版",
    "name": "51吸瓜动态版",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/51%E5%90%B8%E7%93%9C%E5%8A%A8%E6%80%81%E7%89%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E5%90%B8%E7%93%9C%E5%8A%A8%E6%80%81%E7%89%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -151,7 +151,7 @@
    "key": "51暗",
    "name": "51暗",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/51%E6%9A%97.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E6%9A%97.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -160,7 +160,7 @@
    "key": "51视频",
    "name": "51视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/51%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -169,7 +169,7 @@
    "key": "51黑料网",
    "name": "51黑料网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/51%E9%BB%91%E6%96%99%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E9%BB%91%E6%96%99%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -178,7 +178,7 @@
    "key": "55影院",
    "name": "55影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/55%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/55%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -187,7 +187,7 @@
    "key": "55短剧",
    "name": "55短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/55%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/55%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -196,7 +196,7 @@
    "key": "57短剧",
    "name": "57短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/57%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/57%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -205,7 +205,7 @@
    "key": "59v",
    "name": "59v",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/59v.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/59v.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -214,7 +214,7 @@
    "key": "6080影视",
    "name": "6080影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/6080%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/6080%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -223,7 +223,7 @@
    "key": "6080新视觉",
    "name": "6080新视觉",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/6080%E6%96%B0%E8%A7%86%E8%A7%89.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/6080%E6%96%B0%E8%A7%86%E8%A7%89.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -232,7 +232,7 @@
    "key": "66大片网",
    "name": "66大片网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/66%E5%A4%A7%E7%89%87%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/66%E5%A4%A7%E7%89%87%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -241,7 +241,7 @@
    "key": "6v",
    "name": "6v",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/6v.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/6v.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -250,7 +250,7 @@
    "key": "74P福利图(1)",
    "name": "74P福利图(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/74P%E7%A6%8F%E5%88%A9%E5%9B%BE%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/74P%E7%A6%8F%E5%88%A9%E5%9B%BE%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -259,7 +259,7 @@
    "key": "82DJ舞曲网",
    "name": "82DJ舞曲网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/82DJ%E8%88%9E%E6%9B%B2%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/82DJ%E8%88%9E%E6%9B%B2%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -268,7 +268,7 @@
    "key": "82dj",
    "name": "82dj",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/82dj.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/82dj.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -277,7 +277,7 @@
    "key": "88kan",
    "name": "88kan",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/88kan.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/88kan.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -286,7 +286,7 @@
    "key": "88影视(秒播)",
    "name": "88影视(秒播)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/88%E5%BD%B1%E8%A7%86%28%E7%A7%92%E6%92%AD%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/88%E5%BD%B1%E8%A7%86%28%E7%A7%92%E6%92%AD%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -295,7 +295,7 @@
    "key": "91吃瓜",
    "name": "91吃瓜",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/91%E5%90%83%E7%93%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/91%E5%90%83%E7%93%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -304,7 +304,7 @@
    "key": "91欲",
    "name": "91欲",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/91%E6%AC%B2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/91%E6%AC%B2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -313,7 +313,7 @@
    "key": "91网爆黑料 (1)",
    "name": "91网爆黑料 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/91%E7%BD%91%E7%88%86%E9%BB%91%E6%96%99%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/91%E7%BD%91%E7%88%86%E9%BB%91%E6%96%99%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -322,7 +322,7 @@
    "key": "99影視TV",
    "name": "99影視TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/99%E5%BD%B1%E8%A6%96TV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/99%E5%BD%B1%E8%A6%96TV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -331,7 +331,7 @@
    "key": "99短剧网",
    "name": "99短剧网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/99%E7%9F%AD%E5%89%A7%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/99%E7%9F%AD%E5%89%A7%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -340,7 +340,7 @@
    "key": "ASMR吧",
    "name": "ASMR吧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/ASMR%E5%90%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/ASMR%E5%90%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -349,7 +349,7 @@
    "key": "AV大平台",
    "name": "AV大平台",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/AV%E5%A4%A7%E5%B9%B3%E5%8F%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/AV%E5%A4%A7%E5%B9%B3%E5%8F%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -358,7 +358,7 @@
    "key": "AkiAnime动漫",
    "name": "AkiAnime动漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/AkiAnime%E5%8A%A8%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/AkiAnime%E5%8A%A8%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -367,7 +367,7 @@
    "key": "CNFLIX",
    "name": "CNFLIX",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/CNFLIX.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/CNFLIX.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -376,7 +376,7 @@
    "key": "DJUU",
    "name": "DJUU",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/DJUU.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/DJUU.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -385,7 +385,7 @@
    "key": "DJ呦呦",
    "name": "DJ呦呦",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/DJ%E5%91%A6%E5%91%A6.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/DJ%E5%91%A6%E5%91%A6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -394,7 +394,7 @@
    "key": "DSYS",
    "name": "DSYS",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/DSYS.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/DSYS.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -403,7 +403,7 @@
    "key": "E佬苹果",
    "name": "E佬苹果",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/E%E4%BD%AC%E8%8B%B9%E6%9E%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/E%E4%BD%AC%E8%8B%B9%E6%9E%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -412,7 +412,7 @@
    "key": "FoFo影院",
    "name": "FoFo影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/FoFo%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/FoFo%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -421,7 +421,7 @@
    "key": "HMDJ",
    "name": "HMDJ",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/HMDJ.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/HMDJ.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -430,7 +430,7 @@
    "key": "LIBVIO",
    "name": "LIBVIO",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/LIBVIO.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/LIBVIO.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -439,7 +439,7 @@
    "key": "LIBVIO[盘]",
    "name": "LIBVIO[盘]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/LIBVIO%5B%E7%9B%98%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/LIBVIO%5B%E7%9B%98%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -448,7 +448,7 @@
    "key": "MissAV",
    "name": "MissAV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/MissAV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/MissAV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -457,7 +457,7 @@
    "key": "OK影视一键写py",
    "name": "OK影视一键写py",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/OK%E5%BD%B1%E8%A7%86%E4%B8%80%E9%94%AE%E5%86%99py.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/OK%E5%BD%B1%E8%A7%86%E4%B8%80%E9%94%AE%E5%86%99py.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -466,7 +466,7 @@
    "key": "Pandalive",
    "name": "Pandalive",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/Pandalive.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/Pandalive.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -475,7 +475,7 @@
    "key": "Pornhub",
    "name": "Pornhub",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/Pornhub.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/Pornhub.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -484,7 +484,7 @@
    "key": "TOPTV",
    "name": "TOPTV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/TOPTV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/TOPTV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -493,7 +493,7 @@
    "key": "UVod",
    "name": "UVod",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/UVod.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/UVod.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -502,7 +502,7 @@
    "key": "VHUB[成人]",
    "name": "VHUB[成人]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/VHUB%5B%E6%88%90%E4%BA%BA%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/VHUB%5B%E6%88%90%E4%BA%BA%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -511,7 +511,7 @@
    "key": "VPorn",
    "name": "VPorn",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/VPorn.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/VPorn.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -520,7 +520,7 @@
    "key": "VS影院",
    "name": "VS影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/VS%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/VS%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -529,7 +529,7 @@
    "key": "Xvideos",
    "name": "Xvideos",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/Xvideos.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/Xvideos.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -538,7 +538,7 @@
    "key": "X红颜",
    "name": "X红颜",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/X%E7%BA%A2%E9%A2%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/X%E7%BA%A2%E9%A2%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -547,7 +547,7 @@
    "key": "YouTube",
    "name": "YouTube",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/YouTube.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/YouTube.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -556,7 +556,7 @@
    "key": "ZIP0影视",
    "name": "ZIP0影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/ZIP0%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/ZIP0%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -565,7 +565,7 @@
    "key": "[瑟]618",
    "name": "[瑟]618",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D618.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D618.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -574,7 +574,7 @@
    "key": "[瑟]74P福利图",
    "name": "[瑟]74P福利图",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D74P%E7%A6%8F%E5%88%A9%E5%9B%BE.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D74P%E7%A6%8F%E5%88%A9%E5%9B%BE.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -583,7 +583,7 @@
    "key": "[瑟]VPorn",
    "name": "[瑟]VPorn",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5DVPorn.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5DVPorn.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -592,7 +592,7 @@
    "key": "[瑟]YouTube",
    "name": "[瑟]YouTube",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5DYouTube.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5DYouTube.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -601,7 +601,7 @@
    "key": "[瑟]mjv011(1)",
    "name": "[瑟]mjv011(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5Dmjv011%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5Dmjv011%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -610,7 +610,7 @@
    "key": "[瑟]居屋短剧",
    "name": "[瑟]居屋短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E5%B1%85%E5%B1%8B%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E5%B1%85%E5%B1%8B%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -619,7 +619,7 @@
    "key": "[瑟]怦然心动",
    "name": "[瑟]怦然心动",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E6%80%A6%E7%84%B6%E5%BF%83%E5%8A%A8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E6%80%A6%E7%84%B6%E5%BF%83%E5%8A%A8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -628,7 +628,7 @@
    "key": "[瑟]神秘电影",
    "name": "[瑟]神秘电影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -637,7 +637,7 @@
    "key": "[瑟]花都影院",
    "name": "[瑟]花都影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E8%8A%B1%E9%83%BD%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E8%8A%B1%E9%83%BD%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -646,7 +646,7 @@
    "key": "[瑟]韩三伦理",
    "name": "[瑟]韩三伦理",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E9%9F%A9%E4%B8%89%E4%BC%A6%E7%90%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E9%9F%A9%E4%B8%89%E4%BC%A6%E7%90%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -655,7 +655,7 @@
    "key": "[瑟]黄豆短剧",
    "name": "[瑟]黄豆短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%5B%E7%91%9F%5D%E9%BB%84%E8%B1%86%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D%E9%BB%84%E8%B1%86%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -664,7 +664,7 @@
    "key": "apiv100191Porn蝌蚪窝",
    "name": "apiv100191Porn蝌蚪窝",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/apiv100191Porn%E8%9D%8C%E8%9A%AA%E7%AA%9D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/apiv100191Porn%E8%9D%8C%E8%9A%AA%E7%AA%9D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -673,7 +673,7 @@
    "key": "cctv",
    "name": "cctv",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/cctv.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/cctv.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -682,7 +682,7 @@
    "key": "duoduo",
    "name": "duoduo",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/duoduo.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/duoduo.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -691,7 +691,7 @@
    "key": "getav",
    "name": "getav",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/getav.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/getav.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -700,7 +700,7 @@
    "key": "gogogo",
    "name": "gogogo",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/gogogo.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/gogogo.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -709,7 +709,7 @@
    "key": "hongguo",
    "name": "hongguo",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/hongguo.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/hongguo.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -718,7 +718,7 @@
    "key": "jable",
    "name": "jable",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/jable.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jable.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -727,7 +727,7 @@
    "key": "jogemoa43",
    "name": "jogemoa43",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/jogemoa43.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jogemoa43.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -736,7 +736,7 @@
    "key": "jp98",
    "name": "jp98",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/jp98.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jp98.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -745,7 +745,7 @@
    "key": "missav全分类版",
    "name": "missav全分类版",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/missav%E5%85%A8%E5%88%86%E7%B1%BB%E7%89%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/missav%E5%85%A8%E5%88%86%E7%B1%BB%E7%89%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -754,7 +754,7 @@
    "key": "mjv011(1)",
    "name": "mjv011(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/mjv011%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/mjv011%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -763,7 +763,7 @@
    "key": "movie",
    "name": "movie",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/movie.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/movie.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -772,7 +772,7 @@
    "key": "one",
    "name": "one",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/one.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/one.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -781,7 +781,7 @@
    "key": "pinporn续播流",
    "name": "pinporn续播流",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/pinporn%E7%BB%AD%E6%92%AD%E6%B5%81.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/pinporn%E7%BB%AD%E6%92%AD%E6%B5%81.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -790,7 +790,7 @@
    "key": "pomo",
    "name": "pomo",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/pomo.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/pomo.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -799,7 +799,7 @@
    "key": "py_一席",
    "name": "py_一席",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/py_%E4%B8%80%E5%B8%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/py_%E4%B8%80%E5%B8%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -808,7 +808,7 @@
    "key": "py_央库云",
    "name": "py_央库云",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/py_%E5%A4%AE%E5%BA%93%E4%BA%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/py_%E5%A4%AE%E5%BA%93%E4%BA%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -817,7 +817,7 @@
    "key": "py_电影天堂",
    "name": "py_电影天堂",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/py_%E7%94%B5%E5%BD%B1%E5%A4%A9%E5%A0%82.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/py_%E7%94%B5%E5%BD%B1%E5%A4%A9%E5%A0%82.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -826,7 +826,7 @@
    "key": "py_直播平台",
    "name": "py_直播平台",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/py_%E7%9B%B4%E6%92%AD%E5%B9%B3%E5%8F%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/py_%E7%9B%B4%E6%92%AD%E5%B9%B3%E5%8F%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -835,7 +835,7 @@
    "key": "py_麦田影视",
    "name": "py_麦田影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/py_%E9%BA%A6%E7%94%B0%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/py_%E9%BA%A6%E7%94%B0%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -844,7 +844,7 @@
    "key": "start",
    "name": "start",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/start.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/start.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -853,7 +853,7 @@
    "key": "stripchat",
    "name": "stripchat",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/stripchat.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/stripchat.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -862,7 +862,7 @@
    "key": "tiktok大人",
    "name": "tiktok大人",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/tiktok%E5%A4%A7%E4%BA%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/tiktok%E5%A4%A7%E4%BA%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -871,7 +871,7 @@
    "key": "tiny",
    "name": "tiny",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/tiny.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/tiny.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -880,7 +880,7 @@
    "key": "uaa有声",
    "name": "uaa有声",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/uaa%E6%9C%89%E5%A3%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/uaa%E6%9C%89%E5%A3%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -889,7 +889,7 @@
    "key": "uaa视频",
    "name": "uaa视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/uaa%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/uaa%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -898,7 +898,7 @@
    "key": "vidhub",
    "name": "vidhub",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/vidhub.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/vidhub.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -907,7 +907,7 @@
    "key": "whos.tv",
    "name": "whos.tv",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/whos.tv.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/whos.tv.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -916,7 +916,7 @@
    "key": "ximalaya",
    "name": "ximalaya",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/ximalaya.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/ximalaya.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -925,7 +925,7 @@
    "key": "一起影视",
    "name": "一起影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B8%80%E8%B5%B7%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B8%80%E8%B5%B7%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -934,7 +934,7 @@
    "key": "七味",
    "name": "七味",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B8%83%E5%91%B3.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B8%83%E5%91%B3.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -943,7 +943,7 @@
    "key": "七猫影视",
    "name": "七猫影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B8%83%E7%8C%AB%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B8%83%E7%8C%AB%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -952,7 +952,7 @@
    "key": "两个BT",
    "name": "两个BT",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B8%A4%E4%B8%AABT.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B8%A4%E4%B8%AABT.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -961,7 +961,7 @@
    "key": "丧尸片",
    "name": "丧尸片",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B8%A7%E5%B0%B8%E7%89%87.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B8%A7%E5%B0%B8%E7%89%87.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -970,7 +970,7 @@
    "key": "久久視頻 (1)",
    "name": "久久視頻 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%B9%85%E4%B9%85%E8%A6%96%E9%A0%BB%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%B9%85%E4%B9%85%E8%A6%96%E9%A0%BB%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -979,7 +979,7 @@
    "key": "云朵视频",
    "name": "云朵视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BA%91%E6%9C%B5%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BA%91%E6%9C%B5%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -988,7 +988,7 @@
    "key": "云花朵朵",
    "name": "云花朵朵",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BA%91%E8%8A%B1%E6%9C%B5%E6%9C%B5.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BA%91%E8%8A%B1%E6%9C%B5%E6%9C%B5.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -997,7 +997,7 @@
    "key": "五五短剧",
    "name": "五五短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BA%94%E4%BA%94%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BA%94%E4%BA%94%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1006,7 +1006,7 @@
    "key": "亚色影库",
    "name": "亚色影库",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BA%9A%E8%89%B2%E5%BD%B1%E5%BA%93.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BA%9A%E8%89%B2%E5%BD%B1%E5%BA%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1015,7 +1015,7 @@
    "key": "仙腾影院",
    "name": "仙腾影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BB%99%E8%85%BE%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BB%99%E8%85%BE%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1024,7 +1024,7 @@
    "key": "企鹅",
    "name": "企鹅",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BC%81%E9%B9%85.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BC%81%E9%B9%85.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1033,7 +1033,7 @@
    "key": "优视频",
    "name": "优视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BC%98%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BC%98%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1042,7 +1042,7 @@
    "key": "优酷",
    "name": "优酷",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BC%98%E9%85%B7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BC%98%E9%85%B7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1051,7 +1051,7 @@
    "key": "优酷视频",
    "name": "优酷视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BC%98%E9%85%B7%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BC%98%E9%85%B7%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1060,7 +1060,7 @@
    "key": "低端影视",
    "name": "低端影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E4%BD%8E%E7%AB%AF%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BD%8E%E7%AB%AF%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1069,7 +1069,7 @@
    "key": "兄弟影视.min",
    "name": "兄弟影视.min",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%84%E5%BC%9F%E5%BD%B1%E8%A7%86.min.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%84%E5%BC%9F%E5%BD%B1%E8%A7%86.min.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1078,7 +1078,7 @@
    "key": "兄弟影视",
    "name": "兄弟影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%84%E5%BC%9F%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%84%E5%BC%9F%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1087,7 +1087,7 @@
    "key": "免扫4k",
    "name": "免扫4k",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%8D%E6%89%AB4k.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%8D%E6%89%AB4k.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1096,7 +1096,7 @@
    "key": "兔岛影院",
    "name": "兔岛影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%94%E5%B2%9B%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%94%E5%B2%9B%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1105,7 +1105,7 @@
    "key": "八天电影",
    "name": "八天电影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%AB%E5%A4%A9%E7%94%B5%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%AB%E5%A4%A9%E7%94%B5%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1114,7 +1114,7 @@
    "key": "八度影院",
    "name": "八度影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%AB%E5%BA%A6%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%AB%E5%BA%A6%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1123,7 +1123,7 @@
    "key": "八戒影视",
    "name": "八戒影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%AB%E6%88%92%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%AB%E6%88%92%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1132,7 +1132,7 @@
    "key": "共和国动漫",
    "name": "共和国动漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%A8%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%B1%E5%92%8C%E5%9B%BD%E5%8A%A8%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1141,7 +1141,7 @@
    "key": "共青春",
    "name": "共青春",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%85%B1%E9%9D%92%E6%98%A5.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%85%B1%E9%9D%92%E6%98%A5.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1150,7 +1150,7 @@
    "key": "农民影视(1)",
    "name": "农民影视(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1159,7 +1159,7 @@
    "key": "农民影视",
    "name": "农民影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%86%9C%E6%B0%91%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1168,7 +1168,7 @@
    "key": "初见影视",
    "name": "初见影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%88%9D%E8%A7%81%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%88%9D%E8%A7%81%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1177,7 +1177,7 @@
    "key": "剧OK",
    "name": "剧OK",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%89%A7OK.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%89%A7OK.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1186,7 +1186,7 @@
    "key": "剧爸爸",
    "name": "剧爸爸",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%89%A7%E7%88%B8%E7%88%B8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%89%A7%E7%88%B8%E7%88%B8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1195,7 +1195,7 @@
    "key": "剧迷",
    "name": "剧迷",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%89%A7%E8%BF%B7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%89%A7%E8%BF%B7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1204,7 +1204,7 @@
    "key": "剧透社[盘]",
    "name": "剧透社[盘]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%89%A7%E9%80%8F%E7%A4%BE%5B%E7%9B%98%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%89%A7%E9%80%8F%E7%A4%BE%5B%E7%9B%98%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1213,7 +1213,7 @@
    "key": "动漫巴士",
    "name": "动漫巴士",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8A%A8%E6%BC%AB%E5%B7%B4%E5%A3%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8A%A8%E6%BC%AB%E5%B7%B4%E5%A3%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1222,7 +1222,7 @@
    "key": "努努影院",
    "name": "努努影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8A%AA%E5%8A%AA%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8A%AA%E5%8A%AA%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1231,7 +1231,7 @@
    "key": "千千音乐",
    "name": "千千音乐",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8D%83%E5%8D%83%E9%9F%B3%E4%B9%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8D%83%E5%8D%83%E9%9F%B3%E4%B9%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1240,7 +1240,7 @@
    "key": "华数",
    "name": "华数",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8D%8E%E6%95%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8D%8E%E6%95%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1249,7 +1249,7 @@
    "key": "华数TV",
    "name": "华数TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8D%8E%E6%95%B0TV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8D%8E%E6%95%B0TV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1258,7 +1258,7 @@
    "key": "印度短剧",
    "name": "印度短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8D%B0%E5%BA%A6%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8D%B0%E5%BA%A6%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1267,7 +1267,7 @@
    "key": "即看",
    "name": "即看",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8D%B3%E7%9C%8B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8D%B3%E7%9C%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1276,7 +1276,7 @@
    "key": "厂长影视",
    "name": "厂长影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8E%82%E9%95%BF%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8E%82%E9%95%BF%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1285,7 +1285,7 @@
    "key": "可可",
    "name": "可可",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8F%AF%E5%8F%AF.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8F%AF%E5%8F%AF.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1294,7 +1294,7 @@
    "key": "可可影视(1)",
    "name": "可可影视(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8F%AF%E5%8F%AF%E5%BD%B1%E8%A7%86%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8F%AF%E5%8F%AF%E5%BD%B1%E8%A7%86%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1303,7 +1303,7 @@
    "key": "可可影视",
    "name": "可可影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%8F%AF%E5%8F%AF%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8F%AF%E5%8F%AF%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1312,7 +1312,7 @@
    "key": "吃瓜718",
    "name": "吃瓜718",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%90%83%E7%93%9C718.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%83%E7%93%9C718.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1321,7 +1321,7 @@
    "key": "君念影院",
    "name": "君念影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%90%9B%E5%BF%B5%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%9B%E5%BF%B5%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1330,7 +1330,7 @@
    "key": "听书世界",
    "name": "听书世界",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%90%AC%E4%B9%A6%E4%B8%96%E7%95%8C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%AC%E4%B9%A6%E4%B8%96%E7%95%8C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1339,7 +1339,7 @@
    "key": "听友音乐",
    "name": "听友音乐",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%90%AC%E5%8F%8B%E9%9F%B3%E4%B9%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%AC%E5%8F%8B%E9%9F%B3%E4%B9%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1348,7 +1348,7 @@
    "key": "咕噜",
    "name": "咕噜",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%92%95%E5%99%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%92%95%E5%99%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1357,7 +1357,7 @@
    "key": "咕噜4K",
    "name": "咕噜4K",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%92%95%E5%99%9C4K.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%92%95%E5%99%9C4K.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1366,7 +1366,7 @@
    "key": "咖啡直播",
    "name": "咖啡直播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%92%96%E5%95%A1%E7%9B%B4%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%92%96%E5%95%A1%E7%9B%B4%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1375,7 +1375,7 @@
    "key": "咸鱼影视",
    "name": "咸鱼影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%92%B8%E9%B1%BC%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%92%B8%E9%B1%BC%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1384,7 +1384,7 @@
    "key": "哈密瓜",
    "name": "哈密瓜",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%93%88%E5%AF%86%E7%93%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%93%88%E5%AF%86%E7%93%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1393,7 +1393,7 @@
    "key": "哔哩直播",
    "name": "哔哩直播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%93%94%E5%93%A9%E7%9B%B4%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%93%94%E5%93%A9%E7%9B%B4%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1402,7 +1402,7 @@
    "key": "喜福短剧(1)",
    "name": "喜福短剧(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%96%9C%E7%A6%8F%E7%9F%AD%E5%89%A7%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%96%9C%E7%A6%8F%E7%9F%AD%E5%89%A7%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1411,7 +1411,7 @@
    "key": "喜福短剧",
    "name": "喜福短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%96%9C%E7%A6%8F%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%96%9C%E7%A6%8F%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1420,7 +1420,7 @@
    "key": "嘀嗒影视",
    "name": "嘀嗒影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%98%80%E5%97%92%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%98%80%E5%97%92%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1429,7 +1429,7 @@
    "key": "四虎视频",
    "name": "四虎视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%9B%9B%E8%99%8E%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%9B%9B%E8%99%8E%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1438,7 +1438,7 @@
    "key": "囧",
    "name": "囧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%9B%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%9B%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1447,7 +1447,7 @@
    "key": "在线短剧",
    "name": "在线短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%9C%A8%E7%BA%BF%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%9C%A8%E7%BA%BF%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1456,7 +1456,7 @@
    "key": "埋堆堆加分类",
    "name": "埋堆堆加分类",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%9F%8B%E5%A0%86%E5%A0%86%E5%8A%A0%E5%88%86%E7%B1%BB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%9F%8B%E5%A0%86%E5%A0%86%E5%8A%A0%E5%88%86%E7%B1%BB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1465,7 +1465,7 @@
    "key": "声阅[听]",
    "name": "声阅[听]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A3%B0%E9%98%85%5B%E5%90%AC%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A3%B0%E9%98%85%5B%E5%90%AC%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1474,7 +1474,7 @@
    "key": "夏日影院",
    "name": "夏日影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%8F%E6%97%A5%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%8F%E6%97%A5%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1483,7 +1483,7 @@
    "key": "多多影视",
    "name": "多多影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%9A%E5%A4%9A%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%9A%E5%A4%9A%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1492,7 +1492,7 @@
    "key": "多瑙影院",
    "name": "多瑙影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%9A%E7%91%99%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%9A%E7%91%99%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1501,7 +1501,7 @@
    "key": "夜勾心事",
    "name": "夜勾心事",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%9C%E5%8B%BE%E5%BF%83%E4%BA%8B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%9C%E5%8B%BE%E5%BF%83%E4%BA%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1510,7 +1510,7 @@
    "key": "夜晚的天空",
    "name": "夜晚的天空",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%9C%E6%99%9A%E7%9A%84%E5%A4%A9%E7%A9%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%9C%E6%99%9A%E7%9A%84%E5%A4%A9%E7%A9%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1519,7 +1519,7 @@
    "key": "大海影视",
    "name": "大海影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%A7%E6%B5%B7%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%A7%E6%B5%B7%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1528,7 +1528,7 @@
    "key": "大白鲨影院",
    "name": "大白鲨影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%A7%E7%99%BD%E9%B2%A8%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%A7%E7%99%BD%E9%B2%A8%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1537,7 +1537,7 @@
    "key": "大象短剧",
    "name": "大象短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%A7%E8%B1%A1%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%A7%E8%B1%A1%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1546,7 +1546,7 @@
    "key": "大马猴",
    "name": "大马猴",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%A7%E9%A9%AC%E7%8C%B4.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%A7%E9%A9%AC%E7%8C%B4.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1555,7 +1555,7 @@
    "key": "央卫点播带4k",
    "name": "央卫点播带4k",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%AE%E5%8D%AB%E7%82%B9%E6%92%AD%E5%B8%A64k.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%AE%E5%8D%AB%E7%82%B9%E6%92%AD%E5%B8%A64k.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1564,7 +1564,7 @@
    "key": "央卫点播无4k",
    "name": "央卫点播无4k",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%AE%E5%8D%AB%E7%82%B9%E6%92%AD%E6%97%A04k.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%AE%E5%8D%AB%E7%82%B9%E6%92%AD%E6%97%A04k.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1573,7 +1573,7 @@
    "key": "央视网",
    "name": "央视网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%AE%E8%A7%86%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%AE%E8%A7%86%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1582,7 +1582,7 @@
    "key": "央视节目",
    "name": "央视节目",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%AE%E8%A7%86%E8%8A%82%E7%9B%AE.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%AE%E8%A7%86%E8%8A%82%E7%9B%AE.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1591,7 +1591,7 @@
    "key": "央视频直播-yangshipin",
    "name": "央视频直播-yangshipin",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A4%AE%E8%A7%86%E9%A2%91%E7%9B%B4%E6%92%AD-yangshipin.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A4%AE%E8%A7%86%E9%A2%91%E7%9B%B4%E6%92%AD-yangshipin.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1600,7 +1600,7 @@
    "key": "奇优动漫",
    "name": "奇优动漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A5%87%E4%BC%98%E5%8A%A8%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A5%87%E4%BC%98%E5%8A%A8%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1609,7 +1609,7 @@
    "key": "奇优影院",
    "name": "奇优影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A5%87%E4%BC%98%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A5%87%E4%BC%98%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1618,7 +1618,7 @@
    "key": "奇点影视",
    "name": "奇点影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A5%87%E7%82%B9%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A5%87%E7%82%B9%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1627,7 +1627,7 @@
    "key": "奈飞",
    "name": "奈飞",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A5%88%E9%A3%9E.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A5%88%E9%A3%9E.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1636,7 +1636,7 @@
    "key": "好剧屋",
    "name": "好剧屋",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A5%BD%E5%89%A7%E5%B1%8B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A5%BD%E5%89%A7%E5%B1%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1645,7 +1645,7 @@
    "key": "威视TV",
    "name": "威视TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%A8%81%E8%A7%86TV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%A8%81%E8%A7%86TV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1654,7 +1654,7 @@
    "key": "小皮影院",
    "name": "小皮影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B0%8F%E7%9A%AE%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B0%8F%E7%9A%AE%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1663,7 +1663,7 @@
    "key": "小米dj",
    "name": "小米dj",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B0%8F%E7%B1%B3dj.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B0%8F%E7%B1%B3dj.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1672,7 +1672,7 @@
    "key": "小苹果",
    "name": "小苹果",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B0%8F%E8%8B%B9%E6%9E%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B0%8F%E8%8B%B9%E6%9E%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1681,7 +1681,7 @@
    "key": "小鸡暴走",
    "name": "小鸡暴走",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B0%8F%E9%B8%A1%E6%9A%B4%E8%B5%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B0%8F%E9%B8%A1%E6%9A%B4%E8%B5%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1690,7 +1690,7 @@
    "key": "小鸭子看看",
    "name": "小鸭子看看",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B0%8F%E9%B8%AD%E5%AD%90%E7%9C%8B%E7%9C%8B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B0%8F%E9%B8%AD%E5%AD%90%E7%9C%8B%E7%9C%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1699,7 +1699,7 @@
    "key": "居屋短剧",
    "name": "居屋短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B1%85%E5%B1%8B%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B1%85%E5%B1%8B%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1708,7 +1708,7 @@
    "key": "山水影视",
    "name": "山水影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B1%B1%E6%B0%B4%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B1%B1%E6%B0%B4%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1717,7 +1717,7 @@
    "key": "巨量",
    "name": "巨量",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%B7%A8%E9%87%8F.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%B7%A8%E9%87%8F.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1726,7 +1726,7 @@
    "key": "开心影院",
    "name": "开心影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BC%80%E5%BF%83%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BC%80%E5%BF%83%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1735,7 +1735,7 @@
    "key": "开心短剧",
    "name": "开心短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BC%80%E5%BF%83%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BC%80%E5%BF%83%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1744,7 +1744,7 @@
    "key": "开端影视",
    "name": "开端影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BC%80%E7%AB%AF%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BC%80%E7%AB%AF%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1753,7 +1753,7 @@
    "key": "影子音乐",
    "name": "影子音乐",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BD%B1%E5%AD%90%E9%9F%B3%E4%B9%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BD%B1%E5%AD%90%E9%9F%B3%E4%B9%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1762,7 +1762,7 @@
    "key": "影库",
    "name": "影库",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BD%B1%E5%BA%93.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BD%B1%E5%BA%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1771,7 +1771,7 @@
    "key": "快手",
    "name": "快手",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E5%BF%AB%E6%89%8B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%BF%AB%E6%89%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1780,7 +1780,7 @@
    "key": "怦然心动",
    "name": "怦然心动",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8A%A8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%80%A6%E7%84%B6%E5%BF%83%E5%8A%A8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1789,7 +1789,7 @@
    "key": "悟圣短剧",
    "name": "悟圣短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%82%9F%E5%9C%A3%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%82%9F%E5%9C%A3%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1798,7 +1798,7 @@
    "key": "悟空影视",
    "name": "悟空影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%82%9F%E7%A9%BA%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%82%9F%E7%A9%BA%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1807,7 +1807,7 @@
    "key": "悟空影院",
    "name": "悟空影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%82%9F%E7%A9%BA%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%82%9F%E7%A9%BA%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1816,7 +1816,7 @@
    "key": "悦听",
    "name": "悦听",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%82%A6%E5%90%AC.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%82%A6%E5%90%AC.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1825,7 +1825,7 @@
    "key": "戏曲多多",
    "name": "戏曲多多",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%88%8F%E6%9B%B2%E5%A4%9A%E5%A4%9A.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%88%8F%E6%9B%B2%E5%A4%9A%E5%A4%9A.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1834,7 +1834,7 @@
    "key": "手机影院",
    "name": "手机影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%89%8B%E6%9C%BA%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%89%8B%E6%9C%BA%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1843,7 +1843,7 @@
    "key": "抖音",
    "name": "抖音",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%8A%96%E9%9F%B3.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%8A%96%E9%9F%B3.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1852,7 +1852,7 @@
    "key": "搜剧AI",
    "name": "搜剧AI",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%90%9C%E5%89%A7AI.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%90%9C%E5%89%A7AI.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1861,7 +1861,7 @@
    "key": "搬运岛",
    "name": "搬运岛",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%90%AC%E8%BF%90%E5%B2%9B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%90%AC%E8%BF%90%E5%B2%9B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1870,7 +1870,7 @@
    "key": "撸一天",
    "name": "撸一天",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%92%B8%E4%B8%80%E5%A4%A9.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%92%B8%E4%B8%80%E5%A4%A9.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1879,7 +1879,7 @@
    "key": "新枫叶4K",
    "name": "新枫叶4K",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%96%B0%E6%9E%AB%E5%8F%B64K.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%96%B0%E6%9E%AB%E5%8F%B64K.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1888,7 +1888,7 @@
    "key": "无极电影)",
    "name": "无极电影)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%97%A0%E6%9E%81%E7%94%B5%E5%BD%B1%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%97%A0%E6%9E%81%E7%94%B5%E5%BD%B1%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1897,7 +1897,7 @@
    "key": "无水印资源_豆瓣版",
    "name": "无水印资源_豆瓣版",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%97%A0%E6%B0%B4%E5%8D%B0%E8%B5%84%E6%BA%90_%E8%B1%86%E7%93%A3%E7%89%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%97%A0%E6%B0%B4%E5%8D%B0%E8%B5%84%E6%BA%90_%E8%B1%86%E7%93%A3%E7%89%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1906,7 +1906,7 @@
    "key": "易听书网",
    "name": "易听书网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%98%93%E5%90%AC%E4%B9%A6%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%98%93%E5%90%AC%E4%B9%A6%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1915,7 +1915,7 @@
    "key": "星梦Asmr",
    "name": "星梦Asmr",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%98%9F%E6%A2%A6Asmr.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%98%9F%E6%A2%A6Asmr.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1924,7 +1924,7 @@
    "key": "星河影视",
    "name": "星河影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%98%9F%E6%B2%B3%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%98%9F%E6%B2%B3%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1933,7 +1933,7 @@
    "key": "映刻短剧",
    "name": "映刻短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%98%A0%E5%88%BB%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%98%A0%E5%88%BB%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1942,7 +1942,7 @@
    "key": "有声小说",
    "name": "有声小说",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9C%89%E5%A3%B0%E5%B0%8F%E8%AF%B4.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9C%89%E5%A3%B0%E5%B0%8F%E8%AF%B4.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1951,7 +1951,7 @@
    "key": "未来影院",
    "name": "未来影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9C%AA%E6%9D%A5%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9C%AA%E6%9D%A5%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1960,7 +1960,7 @@
    "key": "杏吧资源-xingbazy",
    "name": "杏吧资源-xingbazy",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9D%8F%E5%90%A7%E8%B5%84%E6%BA%90-xingbazy.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9D%8F%E5%90%A7%E8%B5%84%E6%BA%90-xingbazy.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1969,7 +1969,7 @@
    "key": "果果短剧",
    "name": "果果短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%9C%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%9C%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1978,7 +1978,7 @@
    "key": "枝枝影视",
    "name": "枝枝影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%9D%E6%9E%9D%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%9D%E6%9E%9D%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1987,7 +1987,7 @@
    "key": "枫叶4K",
    "name": "枫叶4K",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B64K.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B64K.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1996,7 +1996,7 @@
    "key": "枫叶4k(1)",
    "name": "枫叶4k(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B64k%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B64k%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2005,7 +2005,7 @@
    "key": "枫叶影视",
    "name": "枫叶影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2014,7 +2014,7 @@
    "key": "枫叶影院",
    "name": "枫叶影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2023,7 +2023,7 @@
    "key": "枫叶影院1",
    "name": "枫叶影院1",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A21.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A21.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2032,7 +2032,7 @@
    "key": "枫叶影院3",
    "name": "枫叶影院3",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A23.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9E%AB%E5%8F%B6%E5%BD%B1%E9%99%A23.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2041,7 +2041,7 @@
    "key": "柚子短剧-youzidj",
    "name": "柚子短剧-youzidj",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%9F%9A%E5%AD%90%E7%9F%AD%E5%89%A7-youzidj.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9F%9A%E5%AD%90%E7%9F%AD%E5%89%A7-youzidj.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2050,7 +2050,7 @@
    "key": "桃红视频",
    "name": "桃红视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%A1%83%E7%BA%A2%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%A1%83%E7%BA%A2%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2059,7 +2059,7 @@
    "key": "樱花传媒",
    "name": "樱花传媒",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%A8%B1%E8%8A%B1%E4%BC%A0%E5%AA%92.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%A8%B1%E8%8A%B1%E4%BC%A0%E5%AA%92.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2068,7 +2068,7 @@
    "key": "橘汁视频 新",
    "name": "橘汁视频 新",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%A9%98%E6%B1%81%E8%A7%86%E9%A2%91%20%E6%96%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%A9%98%E6%B1%81%E8%A7%86%E9%A2%91%20%E6%96%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2077,7 +2077,7 @@
    "key": "橙果短剧",
    "name": "橙果短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%A9%99%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%A9%99%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2086,7 +2086,7 @@
    "key": "欣赏AV",
    "name": "欣赏AV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AC%A3%E8%B5%8FAV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AC%A3%E8%B5%8FAV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2095,7 +2095,7 @@
    "key": "歪比 (1)",
    "name": "歪比 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AD%AA%E6%AF%94%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AD%AA%E6%AF%94%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2104,7 +2104,7 @@
    "key": "歪比巴卜",
    "name": "歪比巴卜",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AD%AA%E6%AF%94%E5%B7%B4%E5%8D%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AD%AA%E6%AF%94%E5%B7%B4%E5%8D%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2113,7 +2113,7 @@
    "key": "每日大赛",
    "name": "每日大赛",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AF%8F%E6%97%A5%E5%A4%A7%E8%B5%9B.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%8F%E6%97%A5%E5%A4%A7%E8%B5%9B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2122,7 +2122,7 @@
    "key": "毒舌短剧",
    "name": "毒舌短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AF%92%E8%88%8C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%92%E8%88%8C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2131,7 +2131,7 @@
    "key": "毒蛇",
    "name": "毒蛇",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%AF%92%E8%9B%87.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%92%E8%9B%87.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2140,7 +2140,7 @@
    "key": "永乐视频",
    "name": "永乐视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B0%B8%E4%B9%90%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B0%B8%E4%B9%90%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2149,7 +2149,7 @@
    "key": "河马短剧",
    "name": "河马短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B2%B3%E9%A9%AC%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B2%B3%E9%A9%AC%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2158,7 +2158,7 @@
    "key": "油条视频",
    "name": "油条视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B2%B9%E6%9D%A1%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B2%B9%E6%9D%A1%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2167,7 +2167,7 @@
    "key": "泡泡影院",
    "name": "泡泡影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B3%A1%E6%B3%A1%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B3%A1%E6%B3%A1%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2176,7 +2176,7 @@
    "key": "泥视频",
    "name": "泥视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B3%A5%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B3%A5%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2185,7 +2185,7 @@
    "key": "海角",
    "name": "海角",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B5%B7%E8%A7%92.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B5%B7%E8%A7%92.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2194,7 +2194,7 @@
    "key": "海角社区",
    "name": "海角社区",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%B5%B7%E8%A7%92%E7%A4%BE%E5%8C%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B5%B7%E8%A7%92%E7%A4%BE%E5%8C%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2203,7 +2203,7 @@
    "key": "源没有图标央视网",
    "name": "源没有图标央视网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%BA%90%E6%B2%A1%E6%9C%89%E5%9B%BE%E6%A0%87%E5%A4%AE%E8%A7%86%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%BA%90%E6%B2%A1%E6%9C%89%E5%9B%BE%E6%A0%87%E5%A4%AE%E8%A7%86%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2212,7 +2212,7 @@
    "key": "源管家重构版v11",
    "name": "源管家重构版v11",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E6%BA%90%E7%AE%A1%E5%AE%B6%E9%87%8D%E6%9E%84%E7%89%88v11.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%BA%90%E7%AE%A1%E5%AE%B6%E9%87%8D%E6%9E%84%E7%89%88v11.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2221,7 +2221,7 @@
    "key": "点众短剧",
    "name": "点众短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%82%B9%E4%BC%97%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%82%B9%E4%BC%97%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2230,7 +2230,7 @@
    "key": "熊猫直播",
    "name": "熊猫直播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%86%8A%E7%8C%AB%E7%9B%B4%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%86%8A%E7%8C%AB%E7%9B%B4%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2239,7 +2239,7 @@
    "key": "熊猫秒播",
    "name": "熊猫秒播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%86%8A%E7%8C%AB%E7%A7%92%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%86%8A%E7%8C%AB%E7%A7%92%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2248,7 +2248,7 @@
    "key": "爱听音乐",
    "name": "爱听音乐",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%88%B1%E5%90%AC%E9%9F%B3%E4%B9%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%88%B1%E5%90%AC%E9%9F%B3%E4%B9%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2257,7 +2257,7 @@
    "key": "爱壹帆影视",
    "name": "爱壹帆影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%88%B1%E5%A3%B9%E5%B8%86%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%88%B1%E5%A3%B9%E5%B8%86%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2266,7 +2266,7 @@
    "key": "爱看机器人",
    "name": "爱看机器人",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%88%B1%E7%9C%8B%E6%9C%BA%E5%99%A8%E4%BA%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%88%B1%E7%9C%8B%E6%9C%BA%E5%99%A8%E4%BA%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2275,7 +2275,7 @@
    "key": "牛牛短剧",
    "name": "牛牛短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%89%9B%E7%89%9B%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%89%9B%E7%89%9B%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2284,7 +2284,7 @@
    "key": "犀牛短剧",
    "name": "犀牛短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%8A%80%E7%89%9B%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8A%80%E7%89%9B%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2293,7 +2293,7 @@
    "key": "独播库",
    "name": "独播库",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%8B%AC%E6%92%AD%E5%BA%93.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8B%AC%E6%92%AD%E5%BA%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2302,7 +2302,7 @@
    "key": "猫咪TV",
    "name": "猫咪TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%8C%AB%E5%92%AATV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8C%AB%E5%92%AATV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2311,7 +2311,7 @@
    "key": "瓜娃子",
    "name": "瓜娃子",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%93%9C%E5%A8%83%E5%AD%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%93%9C%E5%A8%83%E5%AD%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2320,7 +2320,7 @@
    "key": "瓜娃子备用",
    "name": "瓜娃子备用",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%93%9C%E5%A8%83%E5%AD%90%E5%A4%87%E7%94%A8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%93%9C%E5%A8%83%E5%AD%90%E5%A4%87%E7%94%A8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2329,7 +2329,7 @@
    "key": "瓜子",
    "name": "瓜子",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%93%9C%E5%AD%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%93%9C%E5%AD%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2338,7 +2338,7 @@
    "key": "瓜子影视",
    "name": "瓜子影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%93%9C%E5%AD%90%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%93%9C%E5%AD%90%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2347,7 +2347,7 @@
    "key": "甜圈短剧",
    "name": "甜圈短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%94%9C%E5%9C%88%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%9C%E5%9C%88%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2356,7 +2356,7 @@
    "key": "电影云集[盘]",
    "name": "电影云集[盘]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%94%B5%E5%BD%B1%E4%BA%91%E9%9B%86%5B%E7%9B%98%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%B5%E5%BD%B1%E4%BA%91%E9%9B%86%5B%E7%9B%98%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2365,7 +2365,7 @@
    "key": "电影侠",
    "name": "电影侠",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%94%B5%E5%BD%B1%E4%BE%A0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%B5%E5%BD%B1%E4%BE%A0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2374,7 +2374,7 @@
    "key": "电视直播1-tvlive (1)",
    "name": "电视直播1-tvlive (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%94%B5%E8%A7%86%E7%9B%B4%E6%92%AD1-tvlive%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%B5%E8%A7%86%E7%9B%B4%E6%92%AD1-tvlive%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2383,7 +2383,7 @@
    "key": "界影视",
    "name": "界影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%95%8C%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%95%8C%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2392,7 +2392,7 @@
    "key": "番茄tv",
    "name": "番茄tv",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%95%AA%E8%8C%84tv.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%95%AA%E8%8C%84tv.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2401,7 +2401,7 @@
    "key": "白洋影院",
    "name": "白洋影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%99%BD%E6%B4%8B%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BD%E6%B4%8B%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2410,7 +2410,7 @@
    "key": "百年直播",
    "name": "百年直播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%99%BE%E5%B9%B4%E7%9B%B4%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BE%E5%B9%B4%E7%9B%B4%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2419,7 +2419,7 @@
    "key": "百度影视",
    "name": "百度影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%99%BE%E5%BA%A6%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BE%E5%BA%A6%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2428,7 +2428,7 @@
    "key": "百花影院",
    "name": "百花影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%99%BE%E8%8A%B1%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BE%E8%8A%B1%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2437,7 +2437,7 @@
    "key": "皮狗DJ站",
    "name": "皮狗DJ站",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9A%AE%E7%8B%97DJ%E7%AB%99.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9A%AE%E7%8B%97DJ%E7%AB%99.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2446,7 +2446,7 @@
    "key": "皮狗dj(3)",
    "name": "皮狗dj(3)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9A%AE%E7%8B%97dj%283%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9A%AE%E7%8B%97dj%283%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2455,7 +2455,7 @@
    "key": "看剧AI",
    "name": "看剧AI",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9C%8B%E5%89%A7AI.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9C%8B%E5%89%A7AI.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2464,7 +2464,7 @@
    "key": "看剧AI19",
    "name": "看剧AI19",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9C%8B%E5%89%A7AI19.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9C%8B%E5%89%A7AI19.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2473,7 +2473,7 @@
    "key": "看客(1)",
    "name": "看客(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9C%8B%E5%AE%A2%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9C%8B%E5%AE%A2%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2482,7 +2482,7 @@
    "key": "看戏影视",
    "name": "看戏影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9C%8B%E6%88%8F%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9C%8B%E6%88%8F%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2491,7 +2491,7 @@
    "key": "真狼影视",
    "name": "真狼影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9C%9F%E7%8B%BC%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9C%9F%E7%8B%BC%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2500,7 +2500,7 @@
    "key": "短剧·涩涩·黄果 (1)",
    "name": "短剧·涩涩·黄果 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9F%AD%E5%89%A7%C2%B7%E6%B6%A9%E6%B6%A9%C2%B7%E9%BB%84%E6%9E%9C%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%C2%B7%E6%B6%A9%E6%B6%A9%C2%B7%E9%BB%84%E6%9E%9C%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2509,7 +2509,7 @@
    "key": "短剧大全",
    "name": "短剧大全",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9F%AD%E5%89%A7%E5%A4%A7%E5%85%A8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%E5%A4%A7%E5%85%A8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2518,7 +2518,7 @@
    "key": "短剧巴士",
    "name": "短剧巴士",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9F%AD%E5%89%A7%E5%B7%B4%E5%A3%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%E5%B7%B4%E5%A3%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2527,7 +2527,7 @@
    "key": "短剧聚合",
    "name": "短剧聚合",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9F%AD%E5%89%A7%E8%81%9A%E5%90%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%E8%81%9A%E5%90%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2536,7 +2536,7 @@
    "key": "石榴短剧",
    "name": "石榴短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%9F%B3%E6%A6%B4%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%B3%E6%A6%B4%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2545,7 +2545,7 @@
    "key": "神秘电影",
    "name": "神秘电影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2554,7 +2554,7 @@
    "key": "禁片天堂",
    "name": "禁片天堂",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%A6%81%E7%89%87%E5%A4%A9%E5%A0%82.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A6%81%E7%89%87%E5%A4%A9%E5%A0%82.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2563,7 +2563,7 @@
    "key": "稀饭动漫",
    "name": "稀饭动漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%A8%80%E9%A5%AD%E5%8A%A8%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A8%80%E9%A5%AD%E5%8A%A8%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2572,7 +2572,7 @@
    "key": "第七影院",
    "name": "第七影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%AC%AC%E4%B8%83%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%AC%AC%E4%B8%83%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2581,7 +2581,7 @@
    "key": "第九短剧",
    "name": "第九短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%AC%AC%E4%B9%9D%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%AC%AC%E4%B9%9D%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2590,7 +2590,7 @@
    "key": "粤漫",
    "name": "粤漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%B2%A4%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B2%A4%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2599,7 +2599,7 @@
    "key": "糖心",
    "name": "糖心",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%B3%96%E5%BF%83.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2608,7 +2608,7 @@
    "key": "糖心次元",
    "name": "糖心次元",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%B3%96%E5%BF%83%E6%AC%A1%E5%85%83.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E6%AC%A1%E5%85%83.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2617,7 +2617,7 @@
    "key": "糖心网页",
    "name": "糖心网页",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%B3%96%E5%BF%83%E7%BD%91%E9%A1%B5.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E7%BD%91%E9%A1%B5.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2626,7 +2626,7 @@
    "key": "糖豆",
    "name": "糖豆",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%B3%96%E8%B1%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E8%B1%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2635,7 +2635,7 @@
    "key": "红果",
    "name": "红果",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2644,7 +2644,7 @@
    "key": "红果本地",
    "name": "红果本地",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E6%9C%AC%E5%9C%B0.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E6%9C%AC%E5%9C%B0.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2653,7 +2653,7 @@
    "key": "红果果",
    "name": "红果果",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E6%9E%9C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E6%9E%9C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2662,7 +2662,7 @@
    "key": "红果短剧(弹幕 显季)新_修复版",
    "name": "红果短剧(弹幕 显季)新_修复版",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%28%E5%BC%B9%E5%B9%95%20%E6%98%BE%E5%AD%A3%29%E6%96%B0_%E4%BF%AE%E5%A4%8D%E7%89%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%28%E5%BC%B9%E5%B9%95%20%E6%98%BE%E5%AD%A3%29%E6%96%B0_%E4%BF%AE%E5%A4%8D%E7%89%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2671,7 +2671,7 @@
    "key": "红果短剧",
    "name": "红果短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2680,7 +2680,7 @@
    "key": "红果短剧[短](1)",
    "name": "红果短剧[短](1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%5B%E7%9F%AD%5D%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%5B%E7%9F%AD%5D%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2689,7 +2689,7 @@
    "key": "红果短剧最终版",
    "name": "红果短剧最终版",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%E6%9C%80%E7%BB%88%E7%89%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7%E6%9C%80%E7%BB%88%E7%89%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2698,7 +2698,7 @@
    "key": "红豆短剧",
    "name": "红豆短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BA%A2%E8%B1%86%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BA%A2%E8%B1%86%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2707,7 +2707,7 @@
    "key": "网飞TV",
    "name": "网飞TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BD%91%E9%A3%9ETV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BD%91%E9%A3%9ETV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2716,7 +2716,7 @@
    "key": "网飞猫",
    "name": "网飞猫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BD%91%E9%A3%9E%E7%8C%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BD%91%E9%A3%9E%E7%8C%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2725,7 +2725,7 @@
    "key": "美剧网",
    "name": "美剧网",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E7%BE%8E%E5%89%A7%E7%BD%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%BE%8E%E5%89%A7%E7%BD%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2734,7 +2734,7 @@
    "key": "耐看点播",
    "name": "耐看点播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%80%90%E7%9C%8B%E7%82%B9%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%80%90%E7%9C%8B%E7%82%B9%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2743,7 +2743,7 @@
    "key": "聚合",
    "name": "聚合",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%81%9A%E5%90%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2752,7 +2752,7 @@
    "key": "聚合直播",
    "name": "聚合直播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%81%9A%E5%90%88%E7%9B%B4%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88%E7%9B%B4%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2761,7 +2761,7 @@
    "key": "聚合短剧_九合一",
    "name": "聚合短剧_九合一",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%81%9A%E5%90%88%E7%9F%AD%E5%89%A7_%E4%B9%9D%E5%90%88%E4%B8%80.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88%E7%9F%AD%E5%89%A7_%E4%B9%9D%E5%90%88%E4%B8%80.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2770,7 +2770,7 @@
    "key": "聚果鉴",
    "name": "聚果鉴",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%81%9A%E6%9E%9C%E9%89%B4.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E6%9E%9C%E9%89%B4.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2779,7 +2779,7 @@
    "key": "腾讯视频",
    "name": "腾讯视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2788,7 +2788,7 @@
    "key": "色播聚合",
    "name": "色播聚合",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%89%B2%E6%92%AD%E8%81%9A%E5%90%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E6%92%AD%E8%81%9A%E5%90%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2797,7 +2797,7 @@
    "key": "色花堂",
    "name": "色花堂",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%89%B2%E8%8A%B1%E5%A0%82.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E8%8A%B1%E5%A0%82.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2806,7 +2806,7 @@
    "key": "芒果TV (1)",
    "name": "芒果TV (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8A%92%E6%9E%9CTV%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8A%92%E6%9E%9CTV%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2815,7 +2815,7 @@
    "key": "芭蕉剧场",
    "name": "芭蕉剧场",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8A%AD%E8%95%89%E5%89%A7%E5%9C%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8A%AD%E8%95%89%E5%89%A7%E5%9C%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2824,7 +2824,7 @@
    "key": "茶杯狐",
    "name": "茶杯狐",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8C%B6%E6%9D%AF%E7%8B%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8C%B6%E6%9D%AF%E7%8B%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2833,7 +2833,7 @@
    "key": "草莓影视",
    "name": "草莓影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8D%89%E8%8E%93%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8D%89%E8%8E%93%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2842,7 +2842,7 @@
    "key": "荐片",
    "name": "荐片",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8D%90%E7%89%87.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8D%90%E7%89%87.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2851,7 +2851,7 @@
    "key": "莫小影",
    "name": "莫小影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8E%AB%E5%B0%8F%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8E%AB%E5%B0%8F%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2860,7 +2860,7 @@
    "key": "菠菜园",
    "name": "菠菜园",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%8F%A0%E8%8F%9C%E5%9B%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8F%A0%E8%8F%9C%E5%9B%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2869,7 +2869,7 @@
    "key": "萝莉AV",
    "name": "萝莉AV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%90%9D%E8%8E%89AV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%90%9D%E8%8E%89AV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2878,7 +2878,7 @@
    "key": "虎牙",
    "name": "虎牙",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%99%8E%E7%89%99.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%99%8E%E7%89%99.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2887,7 +2887,7 @@
    "key": "虎牙斗鱼网易",
    "name": "虎牙斗鱼网易",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%99%8E%E7%89%99%E6%96%97%E9%B1%BC%E7%BD%91%E6%98%93.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%99%8E%E7%89%99%E6%96%97%E9%B1%BC%E7%BD%91%E6%98%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2896,7 +2896,7 @@
    "key": "蚕驰短剧",
    "name": "蚕驰短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%9A%95%E9%A9%B0%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%9A%95%E9%A9%B0%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2905,7 +2905,7 @@
    "key": "蛋挞TV",
    "name": "蛋挞TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%9B%8B%E6%8C%9ETV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%9B%8B%E6%8C%9ETV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2914,7 +2914,7 @@
    "key": "蛋蛋赞影院",
    "name": "蛋蛋赞影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%9B%8B%E8%9B%8B%E8%B5%9E%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%9B%8B%E8%9B%8B%E8%B5%9E%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2923,7 +2923,7 @@
    "key": "蝶卡影视",
    "name": "蝶卡影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%9D%B6%E5%8D%A1%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%9D%B6%E5%8D%A1%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2932,7 +2932,7 @@
    "key": "袋鼠影视",
    "name": "袋鼠影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%A2%8B%E9%BC%A0%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%A2%8B%E9%BC%A0%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2941,7 +2941,7 @@
    "key": "西瓜影视",
    "name": "西瓜影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%A5%BF%E7%93%9C%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%A5%BF%E7%93%9C%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2950,7 +2950,7 @@
    "key": "西瓜短剧",
    "name": "西瓜短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%A5%BF%E7%93%9C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%A5%BF%E7%93%9C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2959,7 +2959,7 @@
    "key": "观风影视",
    "name": "观风影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%A7%82%E9%A3%8E%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%A7%82%E9%A3%8E%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2968,7 +2968,7 @@
    "key": "视觉影院",
    "name": "视觉影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%A7%86%E8%A7%89%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%A7%86%E8%A7%89%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2977,7 +2977,7 @@
    "key": "豆瓣导航",
    "name": "豆瓣导航",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B1%86%E7%93%A3%E5%AF%BC%E8%88%AA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B1%86%E7%93%A3%E5%AF%BC%E8%88%AA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2986,7 +2986,7 @@
    "key": "豆花影视",
    "name": "豆花影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B1%86%E8%8A%B1%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B1%86%E8%8A%B1%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -2995,7 +2995,7 @@
    "key": "贝乐虎",
    "name": "贝乐虎",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B4%9D%E4%B9%90%E8%99%8E.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B4%9D%E4%B9%90%E8%99%8E.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3004,7 +3004,7 @@
    "key": "资源管理",
    "name": "资源管理",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3013,7 +3013,7 @@
    "key": "资源管理备用",
    "name": "资源管理备用",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%A4%87%E7%94%A8.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%A4%87%E7%94%A8.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3022,7 +3022,7 @@
    "key": "资源管理老",
    "name": "资源管理老",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E8%80%81.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E8%80%81.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3031,7 +3031,7 @@
    "key": "追光影视",
    "name": "追光影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%BF%BD%E5%85%89%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%BF%BD%E5%85%89%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3040,7 +3040,7 @@
    "key": "追剧达人",
    "name": "追剧达人",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%BF%BD%E5%89%A7%E8%BE%BE%E4%BA%BA.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%BF%BD%E5%89%A7%E8%BE%BE%E4%BA%BA.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3049,7 +3049,7 @@
    "key": "追影",
    "name": "追影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E8%BF%BD%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%BF%BD%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3058,7 +3058,7 @@
    "key": "酒池肉林",
    "name": "酒池肉林",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%85%92%E6%B1%A0%E8%82%89%E6%9E%97.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%85%92%E6%B1%A0%E8%82%89%E6%9E%97.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3067,7 +3067,7 @@
    "key": "酷我(1)",
    "name": "酷我(1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%85%B7%E6%88%91%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%85%B7%E6%88%91%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3076,7 +3076,7 @@
    "key": "酷我",
    "name": "酷我",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%85%B7%E6%88%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%85%B7%E6%88%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3085,7 +3085,7 @@
    "key": "采集聚合 (1)",
    "name": "采集聚合 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%87%87%E9%9B%86%E8%81%9A%E5%90%88%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%87%87%E9%9B%86%E8%81%9A%E5%90%88%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3094,7 +3094,7 @@
    "key": "采集聚合",
    "name": "采集聚合",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%87%87%E9%9B%86%E8%81%9A%E5%90%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%87%87%E9%9B%86%E8%81%9A%E5%90%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3103,7 +3103,7 @@
    "key": "金牌",
    "name": "金牌",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%87%91%E7%89%8C.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%87%91%E7%89%8C.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3112,7 +3112,7 @@
    "key": "金牌APP",
    "name": "金牌APP",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%87%91%E7%89%8CAPP.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%87%91%E7%89%8CAPP.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3121,7 +3121,7 @@
    "key": "鉴黄师_v5",
    "name": "鉴黄师_v5",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%89%B4%E9%BB%84%E5%B8%88_v5.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%89%B4%E9%BB%84%E5%B8%88_v5.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3130,7 +3130,7 @@
    "key": "集百",
    "name": "集百",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9B%86%E7%99%BE.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9B%86%E7%99%BE.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3139,7 +3139,7 @@
    "key": "青桔短剧",
    "name": "青桔短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9D%92%E6%A1%94%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9D%92%E6%A1%94%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3148,7 +3148,7 @@
    "key": "青牛影视",
    "name": "青牛影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9D%92%E7%89%9B%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9D%92%E7%89%9B%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3157,7 +3157,7 @@
    "key": "青空次元",
    "name": "青空次元",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9D%92%E7%A9%BA%E6%AC%A1%E5%85%83.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9D%92%E7%A9%BA%E6%AC%A1%E5%85%83.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3166,7 +3166,7 @@
    "key": "青蛙影视",
    "name": "青蛙影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9D%92%E8%9B%99%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9D%92%E8%9B%99%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3175,7 +3175,7 @@
    "key": "青鸟影视",
    "name": "青鸟影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9D%92%E9%B8%9F%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9D%92%E9%B8%9F%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3184,7 +3184,7 @@
    "key": "韩国色情电影",
    "name": "韩国色情电影",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9F%A9%E5%9B%BD%E8%89%B2%E6%83%85%E7%94%B5%E5%BD%B1.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9F%A9%E5%9B%BD%E8%89%B2%E6%83%85%E7%94%B5%E5%BD%B1.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3193,7 +3193,7 @@
    "key": "韩小圈",
    "name": "韩小圈",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%9F%A9%E5%B0%8F%E5%9C%88.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%9F%A9%E5%B0%8F%E5%9C%88.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3202,7 +3202,7 @@
    "key": "飞快TV",
    "name": "飞快TV",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A3%9E%E5%BF%ABTV.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A3%9E%E5%BF%ABTV.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3211,7 +3211,7 @@
    "key": "飞快TV[推]",
    "name": "飞快TV[推]",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A3%9E%E5%BF%ABTV%5B%E6%8E%A8%5D.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A3%9E%E5%BF%ABTV%5B%E6%8E%A8%5D.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3220,7 +3220,7 @@
    "key": "飞牛影视",
    "name": "飞牛影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A3%9E%E7%89%9B%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A3%9E%E7%89%9B%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3229,7 +3229,7 @@
    "key": "饭团影视",
    "name": "饭团影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A5%AD%E5%9B%A2%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A5%AD%E5%9B%A2%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3238,7 +3238,7 @@
    "key": "饭搭子影视",
    "name": "饭搭子影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A5%AD%E6%90%AD%E5%AD%90%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A5%AD%E6%90%AD%E5%AD%90%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3247,7 +3247,7 @@
    "key": "香肠派对",
    "name": "香肠派对",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A6%99%E8%82%A0%E6%B4%BE%E5%AF%B9.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A6%99%E8%82%A0%E6%B4%BE%E5%AF%B9.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3256,7 +3256,7 @@
    "key": "香蕉视频",
    "name": "香蕉视频",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%A6%99%E8%95%89%E8%A7%86%E9%A2%91.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A6%99%E8%95%89%E8%A7%86%E9%A2%91.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3265,7 +3265,7 @@
    "key": "骚火影视",
    "name": "骚火影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%AA%9A%E7%81%AB%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%AA%9A%E7%81%AB%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3274,7 +3274,7 @@
    "key": "高清点播",
    "name": "高清点播",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%AB%98%E6%B8%85%E7%82%B9%E6%92%AD.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%AB%98%E6%B8%85%E7%82%B9%E6%92%AD.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3283,7 +3283,7 @@
    "key": "鬼片之家",
    "name": "鬼片之家",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%AC%BC%E7%89%87%E4%B9%8B%E5%AE%B6.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%AC%BC%E7%89%87%E4%B9%8B%E5%AE%B6.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3292,7 +3292,7 @@
    "key": "魔法影视",
    "name": "魔法影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%AD%94%E6%B3%95%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%AD%94%E6%B3%95%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3301,7 +3301,7 @@
    "key": "鲍鱼盒子",
    "name": "鲍鱼盒子",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%B2%8D%E9%B1%BC%E7%9B%92%E5%AD%90.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%B2%8D%E9%B1%BC%E7%9B%92%E5%AD%90.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3310,7 +3310,7 @@
    "key": "麒麟影视",
    "name": "麒麟影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%92%E9%BA%9F%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%92%E9%BA%9F%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3319,7 +3319,7 @@
    "key": "麦田影视",
    "name": "麦田影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%A6%E7%94%B0%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%A6%E7%94%B0%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3328,7 +3328,7 @@
    "key": "麦田影院",
    "name": "麦田影院",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%A6%E7%94%B0%E5%BD%B1%E9%99%A2.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%A6%E7%94%B0%E5%BD%B1%E9%99%A2.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3337,7 +3337,7 @@
    "key": "麻花影视",
    "name": "麻花影视",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%BB%E8%8A%B1%E5%BD%B1%E8%A7%86.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%8A%B1%E5%BD%B1%E8%A7%86.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3346,7 +3346,7 @@
    "key": "麻豆免费在线播放 (1)",
    "name": "麻豆免费在线播放 (1)",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%BB%E8%B1%86%E5%85%8D%E8%B4%B9%E5%9C%A8%E7%BA%BF%E6%92%AD%E6%94%BE%20%281%29.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%B1%86%E5%85%8D%E8%B4%B9%E5%9C%A8%E7%BA%BF%E6%92%AD%E6%94%BE%20%281%29.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3355,7 +3355,7 @@
    "key": "麻豆短剧",
    "name": "麻豆短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%BB%E8%B1%86%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%B1%86%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3364,7 +3364,7 @@
    "key": "麻豆社",
    "name": "麻豆社",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BA%BB%E8%B1%86%E7%A4%BE.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%B1%86%E7%A4%BE.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3373,7 +3373,7 @@
    "key": "黄果短剧",
    "name": "黄果短剧",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BB%84%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%84%E6%9E%9C%E7%9F%AD%E5%89%A7.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3382,7 +3382,7 @@
    "key": "黄色仓库",
    "name": "黄色仓库",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BB%84%E8%89%B2%E4%BB%93%E5%BA%93.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%84%E8%89%B2%E4%BB%93%E5%BA%93.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3391,7 +3391,7 @@
    "key": "黑料不打烊",
    "name": "黑料不打烊",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BB%91%E6%96%99%E4%B8%8D%E6%89%93%E7%83%8A.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%91%E6%96%99%E4%B8%8D%E6%89%93%E7%83%8A.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -3400,7 +3400,7 @@
    "key": "黑猫动漫",
    "name": "黑猫动漫",
    "type": 3,
-   "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/%E9%BB%91%E7%8C%AB%E5%8A%A8%E6%BC%AB.py",
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%91%E7%8C%AB%E5%8A%A8%E6%BC%AB.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
