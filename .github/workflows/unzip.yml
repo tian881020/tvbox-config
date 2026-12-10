@@ -1,0 +1,26 @@
+name: unzip-sources
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '单源-清理版.zip'
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip py sources into py/
+        run: |
+          mkdir -p py
+          unzip -o '单源-清理版.zip' '单源/*.py' -d /tmp/unzipped
+          cp /tmp/unzipped/单源/*.py py/
+          ls py | wc -l
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add py
+          git diff --cached --quiet || git commit -m "Unzip py sources into py/"
+          git push
