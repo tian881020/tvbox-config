@@ -1,0 +1,19 @@
+name: add-sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip new sources
+        run: |
+          unzip -o new_sources.zip
+          rm new_sources.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add py/
+          git commit -m "add 65 playable sources" || echo "nothing to commit"
+          git push
