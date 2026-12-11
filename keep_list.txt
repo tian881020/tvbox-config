@@ -101,6 +101,7 @@ start.py
 ximalaya.py
 一起影视.py
 七猫影视.py
+二小免登录夸克.py
 低端影视.py
 兔岛影院.py
 共和国动漫.py
@@ -130,6 +131,7 @@ ximalaya.py
 撸一天.py
 星梦Asmr.py
 有声小说.py
+木偶免登录夸克.py
 杏吧资源-xingbazy.py
 杏色吧.py
 橘汁视频 新.py
@@ -146,6 +148,7 @@ ximalaya.py
 牛牛短剧.py
 独播库.py
 猫咪TV.py
+玩偶免登录夸克.py
 电视直播1-tvlive (1).py
 界影视.py
 百年直播.py
@@ -163,9 +166,11 @@ ximalaya.py
 聚合短剧_九合一.py
 色播聚合.py
 色花堂.py
+花卷免登录夸克.py
 茶杯狐.py
 荐片.py
 菠菜园.py
+虎斑免登录夸克.py
 虎牙斗鱼网易.py
 蚕驰短剧.py
 袋鼠影视.py

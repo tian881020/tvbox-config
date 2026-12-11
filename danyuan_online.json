@@ -928,6 +928,15 @@
    "filterable": 1
   },
   {
+   "key": "二小免登录夸克",
+   "name": "二小免登录夸克",
+   "type": 3,
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E4%BA%8C%E5%B0%8F%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
    "key": "低端影视",
    "name": "低端影视",
    "type": 3,
@@ -1189,6 +1198,15 @@
    "filterable": 1
   },
   {
+   "key": "木偶免登录夸克",
+   "name": "木偶免登录夸克",
+   "type": 3,
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9C%A8%E5%81%B6%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
    "key": "杏吧资源-xingbazy",
    "name": "杏吧资源-xingbazy",
    "type": 3,
@@ -1328,6 +1346,15 @@
    "name": "猫咪TV",
    "type": 3,
    "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8C%AB%E5%92%AATV.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "玩偶免登录夸克",
+   "name": "玩偶免登录夸克",
+   "type": 3,
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8E%A9%E5%81%B6%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
@@ -1486,6 +1513,15 @@
    "filterable": 1
   },
   {
+   "key": "花卷免登录夸克",
+   "name": "花卷免登录夸克",
+   "type": 3,
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8A%B1%E5%8D%B7%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
    "key": "茶杯狐",
    "name": "茶杯狐",
    "type": 3,
@@ -1508,6 +1544,15 @@
    "name": "菠菜园",
    "type": 3,
    "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8F%A0%E8%8F%9C%E5%9B%AD.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "虎斑免登录夸克",
+   "name": "虎斑免登录夸克",
+   "type": 3,
+   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%99%8E%E6%96%91%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
