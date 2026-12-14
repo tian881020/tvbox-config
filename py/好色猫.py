@@ -75,21 +75,23 @@ class Spider(_Base):
         for host in hosts:
             url = path if path.startswith("http") else host + path
             headers["Referer"] = host + "/"
-            for _ in range(2):
-                try:
-                    if self._sess is not None:
-                        r = self._sess.get(url, headers=headers, timeout=15, verify=False)
-                        if r.status_code == 200 and len(r.content) > 2000:
-                            self.host = host
-                            return _html.unescape(r.content.decode("utf-8", "ignore"))
-                        last = Exception("HTTP %s" % r.status_code)
-                        break
-                    req = urllib.request.Request(url, headers=headers)
-                    with urllib.request.urlopen(req, timeout=15) as resp:
+            try:
+                if self._sess is not None:
+                    r = self._sess.get(url, headers=headers, timeout=8, verify=False)
+                    if r.status_code == 200 and len(r.content) > 2000:
                         self.host = host
-                        return _html.unescape(resp.read().decode("utf-8", "ignore"))
-                except Exception as e:
-                    last = e
+                        return _html.unescape(r.content.decode("utf-8", "ignore"))
+                    last = Exception("HTTP %s" % r.status_code)
+                    continue
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    body = resp.read()
+                    if len(body) > 2000:
+                        self.host = host
+                        return _html.unescape(body.decode("utf-8", "ignore"))
+                    last = Exception("short body")
+            except Exception as e:
+                last = e
         raise last
 
     def _cards(self, text):
