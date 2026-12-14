@@ -91,15 +91,6 @@
       "filterable": 1
     },
     {
-      "key": "VPorn",
-      "name": "[影视]VPorn",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/VPorn.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "VS影院",
       "name": "[影视]VS影院",
       "type": 3,
@@ -131,15 +122,6 @@
       "name": "[瑟]618",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5D618.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "[瑟]VPorn",
-      "name": "[瑟]VPorn",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%5B%E7%91%9F%5DVPorn.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1

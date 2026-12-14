@@ -8,12 +8,10 @@
 E佬苹果.py
 FoFo影院.py
 Pandalive.py
-VPorn.py
 VS影院.py
 YouTube.py
 ZIP0影视.py
 [瑟]618.py
-[瑟]VPorn.py
 [瑟]YouTube.py
 [瑟]神秘电影.py
 [瑟]黄豆短剧.py
