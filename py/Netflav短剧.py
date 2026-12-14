@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Netflav短剧 MacCMS/同类站源，OK影视/Py影视 type=3（2026-12-14 实测）
+# Netflav短剧 MacCMS/同类站源，OK影视/Py影视 type=3（2026-12-14 实测，手机端修复版）
 # 域名轮换时改 HOST，或在配置 extend 里传新域名（http 开头即可）
 import html as _html
 import json
@@ -18,8 +18,9 @@ except Exception:
 
 class Spider(_Base):
     HOST = "https://hdnetflav.com"
-    UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-          "(KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36")
+    UA = ("Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36")
+    HOSTS = ["https://hdnetflav.com", "https://www.hdnetflav.com"]
     def __init__(self):
         try: super().__init__()
         except Exception: pass
@@ -37,23 +38,31 @@ class Spider(_Base):
     def localProxy(self, param): return [404, "text/plain", b"", {}]
     def action(self, action=""): return ""
     def _get(self, path):
-        url = path if path.startswith("http") else self.host + path
-        headers = {"User-Agent": self.UA, "Accept-Language": "zh-CN,zh;q=0.9", "Referer": self.host + "/"}
+        # 手机端修复：站响应慢且偶发超时，原版15秒x2同域名重试会一直转圈后抛错。
+        # 改为超时8秒、失败立刻换域名、非200/短响应视为失败。
+        if path.startswith("http"):
+            urls = [path]
+        else:
+            hosts = [self.host] + [h for h in self.HOSTS if h != self.host]
+            urls = [h + path for h in hosts]
+        headers = {"User-Agent": self.UA, "Accept-Language": "zh-CN,zh;q=0.9",
+                   "Accept-Encoding": "gzip, deflate", "Referer": self.host + "/"}
         last = None
-        for _ in range(2):
+        for url in urls:
             try:
                 if self._sess is not None:
-                    r = self._sess.get(url, headers=headers, timeout=15, verify=False)
-                    if r.url:
-                        u = urllib.parse.urlparse(r.url)
-                        if u.netloc and u.netloc == urllib.parse.urlparse(self.host).netloc:
-                            pass
-                        elif u.netloc and "play.php" not in r.url:
-                            self.host = u.scheme + "://" + u.netloc
+                    r = self._sess.get(url, headers=headers, timeout=(4, 8), verify=False)
+                    if r.status_code != 200 or len(r.text) < 3000:
+                        last = Exception("HTTP %s len %s" % (r.status_code, len(r.text)))
+                        continue
                     return _html.unescape(r.text)
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    return _html.unescape(resp.read().decode("utf-8", "ignore"))
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    text = resp.read().decode("utf-8", "ignore")
+                    if len(text) < 3000:
+                        last = Exception("short response")
+                        continue
+                    return _html.unescape(text)
             except Exception as e:
                 last = e
         raise last
@@ -95,13 +104,14 @@ class Spider(_Base):
                     out.append({"vod_id": vid, "vod_name": vid, "vod_pic": "", "vod_remarks": ""})
         return out
     def homeContent(self, filter=None):
-        try: lst = self._cards(self._get("/"))
+        try: lst = self._cards(self._get("/"))[:30]
         except Exception: lst = []
         return {"class": [{"type_id": "1", "type_name": "全部短剧"}], "filters": {}, "list": lst}
     def homeVideoContent(self): return {"list": []}
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
         pg = int(pg or 1)
-        lst = self._cards(self._get("/vod/show/id/1/page/%d.html" % pg))
+        try: lst = self._cards(self._get("/vod/show/id/1/page/%d.html" % pg))[:36]
+        except Exception: lst = []
         return {"list": lst, "page": pg, "pagecount": pg + 1 if lst else pg, "limit": len(lst), "total": 999999}
     def detailContent(self, ids):
         vid = str(ids[0]) if isinstance(ids, (list, tuple)) and ids else str(ids or "")
@@ -123,7 +133,7 @@ class Spider(_Base):
         return {"list": [vod]}
     def searchContent(self, key, quick=False, pg="1"):
         pg = int(pg or 1)
-        try: lst = self._cards(self._get("/vod/search/wd/%s.html" % urllib.parse.quote(str(key))))
+        try: lst = self._cards(self._get("/vod/search/wd/%s.html" % urllib.parse.quote(str(key))))[:36]
         except Exception: lst = []
         return {"list": lst, "page": pg, "pagecount": pg, "limit": len(lst), "total": len(lst)}
     def playerContent(self, flag, ids, vipFlags=None):
