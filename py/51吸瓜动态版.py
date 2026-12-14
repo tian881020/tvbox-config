@@ -318,6 +318,8 @@ class Spider(Spider):
         """Get working host from known dynamic URLs"""
         # Known working URLs from the dynamic gateway
         dynamic_urls = [
+            'https://51cg1.com/',
+            'https://chigua.com/',
             'https://advise.nlwkmsv.cc/',
             'advise.nlwkmsv.cc', 
           #  'https://am.vgwtswi.xyz'
