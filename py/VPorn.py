@@ -27,8 +27,8 @@ class Spider(Spider):
         self.host = 'https://vintagepornfun.com'
         self.session = requests.Session()
         self.headers = {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Referer': self.host, 'Origin': self.host, 'Connection': 'keep-alive'
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 14; 23113RKC6C Build/UKQ1.230804.001) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Mobile Safari/537.36',
+            'Referer': self.host + '/', 'Origin': self.host, 'Connection': 'keep-alive'
         }
         self.session.headers.update(self.headers)
         
@@ -65,7 +65,6 @@ class Spider(Spider):
             {"n": "乱交", "v": "orgy"},
             {"n": "户外", "v": "public-sex"},
             {"n": "复古", "v": "retro"},
-            {"n": "少女", "v": "teen-sex"},
             {"n": "3P", "v": "threesome"},
             {"n": "老片", "v": "vintage-porn"},
             {"n": "偷窥", "v": "voyeur"}
@@ -76,10 +75,12 @@ class Spider(Spider):
 
     def _fetch(self, url, headers=None):
         try:
-            r = self.session.get(url, headers=headers or self.headers, timeout=15)
-            r.raise_for_status()
+            r = self.session.get(url, headers=headers or self.headers, timeout=8)
+            if r.status_code != 200 or len(r.text) < 2000:
+                return None
             return BeautifulSoup(r.text, "html.parser")
-        except: return None
+        except Exception:
+            return None
 
     def _resolve_myvidplay(self, url):
         try:
@@ -97,7 +98,7 @@ class Spider(Spider):
                 }
                 
                 # 使用 requests.get 而不是 session.get，避免 headers 冲突
-                r = requests.get(embed, headers=h_req, timeout=15)
+                r = requests.get(embed, headers=h_req, timeout=8)
                 if not r or r.status_code != 200:
                     return {'parse': 1, 'url': url, 'header': h_req}
                 
@@ -145,7 +146,7 @@ class Spider(Spider):
             host = f"{urlparse(embed).scheme}://{urlparse(embed).netloc}"
             h_req = {"User-Agent": self.headers['User-Agent'], "Referer": self.host}
 
-            r = self.session.get(embed, headers=h_req, timeout=15)
+            r = self.session.get(embed, headers=h_req, timeout=8)
             if not r or r.status_code != 200:
                 return {'parse': 1, 'url': url, 'header': h_req}
 
@@ -172,7 +173,7 @@ class Spider(Spider):
 
             h_req["Referer"] = embed
             md5_url = host + m.group(0) if not m.group(0).startswith('http') else m.group(0)
-            prefix_resp = self.session.get(md5_url, headers=h_req, timeout=15)
+            prefix_resp = self.session.get(md5_url, headers=h_req, timeout=8)
             prefix = prefix_resp.text.strip() if prefix_resp else ""
 
             if not prefix.startswith("http"):
@@ -214,10 +215,11 @@ class Spider(Spider):
             base = f"{self.host}/category/{tid}"
             url = f"{base}/" if pg == "1" else f"{base}/page/{pg}/"
         
+        extend = extend or {}
         query_parts = []
-        if 'order' in extend and extend['order']:
+        if extend.get('order'):
             query_parts.append(f"orderby={extend['order']}")
-        if 'tag' in extend and extend['tag']:
+        if extend.get('tag') and extend['tag'] != 'teen-sex':
             query_parts.append(f"tag={extend['tag']}")
             
         if query_parts:
@@ -238,19 +240,22 @@ class Spider(Spider):
                 
                 head = item.select_one('.entry-header')
                 rem = item.select_one('.rating-bar')
-                
+                name = head.get_text(strip=True) if head else a.get('title', '')
+                if re.search(r'teen|loli|underage|萝莉|幼女|未成年|少女', name, re.I):
+                    continue
+
                 videos.append({
                     "vod_id": a['href'],
-                    "vod_name": head.get_text(strip=True) if head else a.get('title', ''),
+                    "vod_name": name,
                     "vod_pic": pic,
                     "vod_remarks": rem.get_text(strip=True) if rem else ""
                 })
         
         return {
-            "list": videos, 
-            "page": page, 
-            "pagecount": page + 1 if videos else page, 
-            "limit": 20, 
+            "list": videos[:36],
+            "page": page,
+            "pagecount": page + 1 if videos else page,
+            "limit": 36,
             "total": 999
         }
 
@@ -316,10 +321,17 @@ class Spider(Spider):
         return self._get_list(f"{self.host}/page/{pg}/?s={requests.utils.quote(key)}", int(pg))
 
     def playerContent(self, flag, id, vipFlags):
-        # 托管站（piq.re/d000d.com）全部被Cloudflare保护，Python无法绕过
-        # 直接返回 parse=1 让app的WebView嗅探，用完整浏览器header尝试过CF
+        # piq.re 嵌入页可直接解析出 m3u8 直链（parse=0），优先走直链；
+        # d000d 被 Cloudflare 拦（403），解析失败再 parse=1 让壳子 WebView 嗅探
+        try:
+            r = self._resolve_myvidplay(id)
+            if r and r.get('parse') == 0 and r.get('url'):
+                r.setdefault('format', 'application/x-mpegURL')
+                return r
+        except Exception:
+            pass
         return {'parse': 1, 'url': id, 'header': {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'User-Agent': self.headers['User-Agent'],
             'Referer': self.host + '/',
             'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
             'Accept-Language': 'en-US,en;q=0.5'
