@@ -20,7 +20,7 @@
     },
     {
       "key": "51吸瓜动态版",
-      "name": "[影视]51吸瓜动态版",
+      "name": "[吃瓜]51吃瓜",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E5%90%B8%E7%93%9C%E5%8A%A8%E6%80%81%E7%89%88.py",
       "searchable": 1,
