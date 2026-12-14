@@ -1,4 +1,3 @@
-1234影视.py
 123av.py
 4K影视.py
 51吸瓜动态版.py
@@ -36,7 +35,6 @@ ximalaya.py
 吃瓜718.py
 咕噜.py
 咸鱼影视.py
-哈密瓜.py
 喜福短剧(1).py
 喜福短剧.py
 声阅[听].py
@@ -59,15 +57,11 @@ ximalaya.py
 杏吧资源-xingbazy.py
 杏色吧.py
 橘汁视频 新.py
-欣赏AV.py
 欧歌.py
 每日大赛.py
 毒舌短剧.py
-毒蛇.py
 海角社区.py
-点众短剧.py
 熊猫秒播.py
-独播库.py
 猫咪TV.py
 玩偶免登录夸克.py
 电视直播1-tvlive (1).py
@@ -99,17 +93,12 @@ ximalaya.py
 采集聚合.py
 鉴黄师_v5.py
 集百.py
-飞快TV.py
-飞快TV[推].py
 饭团影视.py
-饭搭子影视.py
-香肠派对.py
 香蕉视频.py
-骚火影视.py
 鬼片之家.py
 魔法影视.py
 鲍鱼盒子.py
-麒麟影视.py
 麻豆社.py
 黑料不打烊.py
 黑猫动漫.py
+久久爽爽.py
