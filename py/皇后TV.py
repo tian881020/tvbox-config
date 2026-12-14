@@ -18,8 +18,9 @@ except Exception:
 
 class Spider(_Base):
     HOST = "https://www.suzuka-tv.com"
-    UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-          "(KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36")
+    HOSTS = ["https://www.suzuka-tv.com", "https://suzuka-tv.com"]
+    UA = ("Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36")
     def __init__(self):
         try: super().__init__()
         except Exception: pass
@@ -28,6 +29,7 @@ class Spider(_Base):
     def init(self, extend=""):
         if extend and isinstance(extend, str) and extend.startswith("http"):
             self.host = extend.rstrip("/")
+            self.HOSTS = [self.host] + [h for h in self.HOSTS if h != self.host]
         return None
     def getName(self): return "皇后TV"
     def isVideoFormat(self, url): return bool(re.search(r"\.(m3u8|mp4)(\?|$)", url or ""))
@@ -37,25 +39,32 @@ class Spider(_Base):
     def localProxy(self, param): return [404, "text/plain", b"", {}]
     def action(self, action=""): return ""
     def _get(self, path):
-        url = path if path.startswith("http") else self.host + path
-        headers = {"User-Agent": self.UA, "Accept-Language": "zh-CN,zh;q=0.9", "Referer": self.host + "/"}
+        headers = {"User-Agent": self.UA, "Accept-Language": "zh-CN,zh;q=0.9",
+                   "Accept": "text/html,application/xhtml+xml"}
+        hosts = [self.host] + [h for h in self.HOSTS if h != self.host]
         last = None
-        for _ in range(2):
+        for host in hosts:
+            url = path if path.startswith("http") else host + path
+            headers["Referer"] = host + "/"
             try:
                 if self._sess is not None:
-                    r = self._sess.get(url, headers=headers, timeout=15, verify=False)
-                    if r.url:
-                        u = urllib.parse.urlparse(r.url)
-                        if u.netloc and u.netloc == urllib.parse.urlparse(self.host).netloc:
-                            pass
-                        elif u.netloc and "play.php" not in r.url:
-                            self.host = u.scheme + "://" + u.netloc
-                    return _html.unescape(r.text)
+                    r = self._sess.get(url, headers=headers, timeout=8, verify=False)
+                    if r.status_code == 200 and len(r.content) > 2000:
+                        self.host = host
+                        return _html.unescape(r.content.decode("utf-8", "ignore"))
+                    last = Exception("HTTP %s" % r.status_code)
+                    continue
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    return _html.unescape(resp.read().decode("utf-8", "ignore"))
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    body = resp.read()
+                    if len(body) > 2000:
+                        self.host = host
+                        return _html.unescape(body.decode("utf-8", "ignore"))
+                    last = Exception("short body")
             except Exception as e:
                 last = e
+            if path.startswith("http"):
+                break
         raise last
     def _play(self, play):
         return {"parse": 0 if play else 1, "jx": 0, "url": play,
@@ -123,4 +132,7 @@ class Spider(_Base):
         return {"list": lst, "page": pg, "pagecount": pg, "limit": len(lst), "total": len(lst)}
     def playerContent(self, flag, ids, vipFlags=None):
         url = str(ids[0]) if isinstance(ids, (list, tuple)) and ids else str(ids or "")
+        # play.php 直接返回 m3u8 清单但地址无 .m3u8 后缀，补后缀帮壳子识别格式（服务端忽略该参数，2026-12-14 实测）
+        if "play.php" in url and ".m3u8" not in url:
+            url += ("&" if "?" in url else "?") + "x=.m3u8"
         return self._play(url)
