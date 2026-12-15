@@ -1160,6 +1160,33 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "Glimmer-PornOne",
+      "name": "[瑟]PornOne-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/pornone.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Xozilla",
+      "name": "[瑟]Xozilla-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/xozilla.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-XBabe",
+      "name": "[瑟]XBabe-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/xbabe.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
