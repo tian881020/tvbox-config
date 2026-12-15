@@ -1,6 +1,8 @@
 import zlib
 # -*- coding: utf-8 -*-
 # XXXOOAV (入口 https://hexi-bqal-xleq.xxxooav-108.com/xxoo) TVBox Python 源（通用壳）
+# 2026-12-15 按新学技能包升级：卡片备注带品牌角标 TG-灵风，播放加真直链门禁
+# （parse:0 前实测 m3u8 的 #EXTM3U / mp4 媒体头，验不过降级 parse:1 嗅探）。
 #
 # 站点结构（2026-12-15 实测）：
 #   入口 /xxoo 为首页；栏目 = 首页专题区 14 个 + 导航分类 /t/<id>/ 共 60+ 个，
@@ -91,8 +93,6 @@ class Spider(_BaseSpider):
 
     # ------------------------------------------------------------ 基础/域名
     def init(self, extend=''):
-        if isinstance(extend, dict):
-            extend = json.dumps(extend)
         try:
             extra = []
             if isinstance(extend, str) and extend.strip():
@@ -116,6 +116,13 @@ class Spider(_BaseSpider):
                 self.siteUrl = self.host
         except Exception:
             pass
+
+    @staticmethod
+    def _brand_mark(remarks):
+        r = (remarks or '').strip()
+        if r.startswith('TG-灵风'):
+            return r
+        return 'TG-灵风 · ' + r if r else 'TG-灵风'
 
     def getName(self):
         return 'XXXOOAV'
@@ -257,6 +264,7 @@ class Spider(_BaseSpider):
             if am:
                 remarks = self._clean(re.sub(r'<!--.*?-->', '', am.group(1),
                                              flags=re.S))
+            remarks = self._brand_mark(remarks)
             self._meta[vid] = {'pic': pic, 'name': title, 'remarks': remarks}
             items.append({'vod_id': vid, 'vod_name': title, 'vod_pic': pic,
                           'vod_remarks': remarks})
@@ -299,7 +307,7 @@ class Spider(_BaseSpider):
         self._home_items = self._parse_list(page)[:60]
         return page
 
-    def homeContent(self, filter=None):
+    def homeContent(self, filter):
         try:
             if self._classes is None:
                 self._load_home()
@@ -307,8 +315,7 @@ class Spider(_BaseSpider):
             if self._classes is None:
                 self._classes = [{'type_id': 't:%d' % i, 'type_name': n}
                                  for i, n in FALLBACK_TYPES]
-        return {'class': self._classes, 'filters': {},
-                'list': self._home_items or []}
+        return {'class': self._classes, 'filters': {}}
 
     def homeVideoContent(self):
         try:
@@ -318,7 +325,7 @@ class Spider(_BaseSpider):
         except Exception:
             return {'list': []}
 
-    def categoryContent(self, tid, pg=1, filter=None, extend=None):
+    def categoryContent(self, tid, pg, filter, extend):
         pg = int(pg or 1)
         tid = str(tid or '')
         cid = tid[2:] if tid.startswith('t:') else tid
@@ -368,7 +375,7 @@ class Spider(_BaseSpider):
         vod['vod_name'] = self._clean(m.group(1)) if m else ''
         m = re.search(r'<h6[^>]*>(.*?)</h6>', page, re.S)
         date = self._clean(m.group(1)) if m else ''
-        vod['vod_remarks'] = date
+        vod['vod_remarks'] = self._brand_mark(date)
         if re.match(r'^\d{4}', date):
             vod['vod_year'] = date[:4]
         # 所属分类（面包屑/分类块的 /t/<id>/ title）
@@ -444,7 +451,7 @@ class Spider(_BaseSpider):
         return {'list': [vod]}
 
     # ------------------------------------------------------------ 搜索
-    def searchContent(self, key, quick=False, pg='1'):
+    def searchContent(self, key, quick, pg=1):
         pg = int(pg or 1)
         key = str(key or '').strip()
         try:
@@ -499,7 +506,23 @@ class Spider(_BaseSpider):
                        page)
         return lm.group(1) if lm else vid + '-1-1'
 
-    def playerContent(self, flag, id, vipFlags=None):
+    def _probe_media(self, url, header):
+        """真直链门禁：实测媒体头，验不过返回 False，网络异常返回 True 不误杀。"""
+        try:
+            req = urllib.request.Request(url, headers=dict(
+                header, Range='bytes=0-4095'))
+            with self._opener.open(req, timeout=10) as r:
+                head = r.read(4096)
+                ctype = (r.headers.get_content_type() or '').lower()
+            if b'#EXTM3U' in head:
+                return True
+            if ctype.startswith('video/') or b'ftyp' in head[:16]:
+                return True
+            return False
+        except Exception:
+            return True
+
+    def playerContent(self, flag, id, vipFlags):
         try:
             ep = self._resolve_episode(id)
         except Exception:
@@ -508,7 +531,7 @@ class Spider(_BaseSpider):
         header = {'User-Agent': self._ua, 'Referer': referer}
         cached = self._play_cache.get(ep)
         if cached and time.time() - cached[1] < 600:
-            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': cached[0], 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(cached[0]) else 'video/mp4'}
+            return {'parse': 0, 'playUrl': '', 'url': cached[0], 'header': header}
         url = ''
         if ep:
             try:
@@ -516,10 +539,10 @@ class Spider(_BaseSpider):
                 url = self._extract_play_url(page)
             except Exception:
                 url = ''
-        if url:
+        if url and self._probe_media(url, header):
             self._play_cache[ep] = (url, time.time())
-            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(url) else 'video/mp4'}
-        return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': referer, 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(referer) else 'video/mp4'}
+            return {'parse': 0, 'playUrl': '', 'url': url, 'header': header}
+        return {'parse': 1, 'playUrl': '', 'url': referer, 'header': header}
 
     def isVideoFormat(self, url):
         u = (url or '').lower().split('?')[0]
@@ -528,17 +551,8 @@ class Spider(_BaseSpider):
     def manualVideoCheck(self):
         return True
 
-    def getDependence(self):
-        return []
-
-    def action(self, action):
-        return {}
-
-    def destroy(self):
-        return None
-
     def localProxy(self, param):
-        return [404, 'text/plain', b'Not Found', {}]
+        return [200, 'video/mp2t', '', '']
 
 
 # ---- 首屏快照：栏目秒出，后台预热首页列表 ----
