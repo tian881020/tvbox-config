@@ -967,7 +967,7 @@
       "key": "XVideos",
       "name": "[瑟]XVideos",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/XVideos.py",
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/xvideos2.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
