@@ -100,14 +100,14 @@ class Spider(_Base):
             c = self.categoryContent(tid, 1, False, {})
             return {"list": c.get("list", [])}
         except Exception:
-            return {"list": []}
+            return {"list": snap.get("list", [])}
 
     def homeContent(self, filter=None):
         lst = []
         try: lst = self._cards(self._get("/latest-updates/"))[:30]
         except Exception: pass
         return {"class": [{"type_id": k, "type_name": v} for k, v in self.CATS], "filters": {}, "list": lst}
-    def homeVideoContent(self): return {"list": []}
+    def homeVideoContent(self): return {"list": snap.get("list", [])}
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
         pg = int(pg or 1)
         try:
@@ -153,7 +153,7 @@ class Spider(_Base):
 
 
 # ---- 首屏快照：栏目秒出，后台预热首页列表 ----
-_SNAP_B64 = "eNpt0UsKwjAQBuCrlKz1Al5FRKY11ZGklCYiUroRFQQXunKhoAvrA1wIFcSKt2mqx7DiSqbLTD5+5hEyR4BSrGbVQ6YHPm9iq3gwicJlFetX8kDyb/E12Zg4YVHF+rNd8MHjihOfL+N8fSbe6WApN6tnlh4IBwma9wLazXWbpSnhgisbwaPpcWLmM5rugSD2PVxl6Y5YG9tVjVrR7Nsxu9PFOAEH6WPJpJOxuYyI76NLbTGj2T+IlcXVoF2y89k0X5xY1Cg+XBSaB9/jhlH0AYpbstE="
+_SNAP_B64 = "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"
 _OrigSpider = Spider
 
 
@@ -171,7 +171,7 @@ class Spider(_OrigSpider):
             c = self.categoryContent(tid, 1, False, {})
             return {"list": c.get("list", [])}
         except Exception:
-            return {"list": []}
+            return {"list": snap.get("list", [])}
 
     def homeContent(self, filter=None):
         try:
@@ -181,6 +181,6 @@ class Spider(_OrigSpider):
             pass
         try:
             snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
-            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": snap.get("list", [])}
         except Exception:
             return super().homeContent(filter)

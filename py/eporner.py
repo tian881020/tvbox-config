@@ -175,7 +175,7 @@ class Spider(_Base):
             c = self.categoryContent(tid, 1, False, {})
             return {"list": c.get("list", [])}
         except Exception:
-            return {"list": []}
+            return {"list": snap.get("list", [])}
 
     def homeContent(self, filter=None):
         lst = []
@@ -187,7 +187,7 @@ class Spider(_Base):
                 "filters": self._filters(), "list": lst}
 
     def homeVideoContent(self):
-        return {"list": []}
+        return {"list": snap.get("list", [])}
 
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
         try:
@@ -348,7 +348,7 @@ class Spider(_Base):
 
 
 # ---- 首屏快照：栏目秒出，后台预热首页列表 ----
-_SNAP_B64 = "eNrt3Ntu2zYYB/BXCXy7CnDSohv2CnuEoRhoi7bVSKKqQzwjCJB1zcFJ08RBtwytsTaLU3ur1waN0bpO0b2MRctvMUqyFNsfH4AX36XFv2SK+ulMcbNQNonnFb5f+XGz4Dcc+pOhix8FYpqFOyvpFJtYNJ4W7vSmv/YKW3dWFqL31jWHuTaI3/sBRGu6tlr8ruiAbDJ1+vYPPtwBMxGL+DRwwTyTwevxaATiD4lDbOpRkOdnl7zdh4v3DAIrPx694IMPIGwZZgVWZPdVeHkNs6JdSVVSj6dN3vpbEvcDV5LePxHLB2mTeiVRbw9upMvr8OQpXEubwA0aPX45HnVAtmRUNd/wJcv+1Bt/vpbmY0OgXb4+i/a2QbzsUmI5BlzVcHcnvHoCF2+y+kNWgvHjC1nta8TVy0zSkpPzPn89hHlmUYvoMB/t/cMPj2D1meeYpAHj3dOo+YE33/Evz+GfUNsnBlyFgx7/8hakaYnZ8A+mNy2Zd5P4hk2gm8PmePgLSBu2LuMeHl2FozeyprclLTPda4XHLZh2A5v6vqQlOyeyvEv1GiU63FCjv6SLL9Xhbjq84jfnIOrXXEo9sWElMzRljVh1WeBoHv1ZgrgjU8bcKtxCfPA1fP8ZZB22IT9CTvr98XA76u4KO5It5VPXJWVDtuN+6k26R/zsGGow7Cp15TtXdH4B8oFtVJhrwfj+R96G+O3AlR1ZDzrhBWTMKhWjLKnJwZ/hTj98Bxu1TktlAusyeTngp/9OuuJQ8kCUVQxTtEx8ytpMTlPJqWudNuKox1w/nj+v2bPTcHQcT9kgZkDTrJ2UtLf571dJSfwzrUtSErZ6/E07L/GZo9UpXTcbcxne3l/OWMz2a0uhbXFKi94/Cfd3F6KuOKHpi8Gw8yLqPp60D/OgxTxf2zBofTk6/e2/PCT2zyr1fNEwSWTWCo8CYhp+Y74hJs9vokFP1hDpWX2ufKk5vl0rOt/kBeLXXFly2r4tjH/OlYoLgKxkbfV+camSeiCawWD2wuY6+5itnbSWc+VLtVwtikaenr4SzPPiorjYWIhoa7PUXI21hRVaK2p3lzPJtLlMFhjfXI6HB3nsblG7vxqvY2w0uyZCm2hTNZv5RTjiRJyq4cxu9tAm2lTNZv5kAXEiTuUOnMljLJSJMlWTmTwzRZgIUzmYswf0aBNtqmczeRuENJGmajTzV4+IE3EqdxsUv+dGmAhTNZh5pwrEiThVxJn3AkObaFMhm3l3McSJOJU7cM76JqJNtKlcP4+sIyziRJzK4cx6XSNOxKncJeesiz/aRJvKHTjTL0mQJtJUjWb62RLKRJnKvbJMv5FDmkhTNZqzDzKRJtJU8OGmjXfoSFNFmtmn5ogTcaqGMxvXAG2iTeUOnKU6ukSXyrm8HbEFdaJO1XTeDg+EOlGnajqTsagQJsJUDWY+8BniRJzqPXi/HV8PfaJP5d5ZZiM5Ik7EqRrObNhQtIk2VbOZjlGLMlGmcjfq6YDISBNpqkZzNvQ20kSaStHc2vofpkyzwA=="
+_SNAP_B64 = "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"
 _OrigSpider = Spider
 
 
@@ -366,7 +366,7 @@ class Spider(_OrigSpider):
             c = self.categoryContent(tid, 1, False, {})
             return {"list": c.get("list", [])}
         except Exception:
-            return {"list": []}
+            return {"list": snap.get("list", [])}
 
     def homeContent(self, filter=None):
         try:
@@ -376,6 +376,6 @@ class Spider(_OrigSpider):
             pass
         try:
             snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
-            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": snap.get("list", [])}
         except Exception:
             return super().homeContent(filter)
