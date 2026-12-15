@@ -53,7 +53,7 @@ except Exception:
 UA = ('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36')
 ENTRY_HOST = 'https://hexi-bqal-xleq.xxxooav-108.com'
-PORTAL_DOMAINS = ['xxxooav01.com', 'xxxooav-108.com']
+PORTAL_DOMAINS = ['xxxooav.com', 'xxxooav01.com', 'xxxooav-108.com']
 # 首页取不到时的兜底栏目表（id, 名称）：专题区在前，其余分类随后
 FALLBACK_TYPES = [
     (247, 'AI短剧'), (2, '国产传媒'), (163, '国产视频'), (232, '网曝黑料'),
@@ -78,7 +78,7 @@ FALLBACK_TYPES = [
 
 class Spider(_BaseSpider):
     def __init__(self):
-        self.hosts = [ENTRY_HOST, 'https://xxxooav01.com', 'https://xxxooav-108.com']
+        self.hosts = ['https://xxxooav.com', ENTRY_HOST, 'https://xxxooav01.com']
         self.host = ENTRY_HOST
         self.siteUrl = self.host
         self._ua = UA
