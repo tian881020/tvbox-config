@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # RedTube (https://www.redtube.com) TVBox Python 源（通用壳）
 #
@@ -489,3 +491,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNp9WM1uKzUUfpVRFqw6Qvxt2CVpc1vU0qgprRBCyDPjJL7xjAfb095QVULiHWDDA7BB4qku4i049nhyw3wnLLro9312zvj8+By/TEotnJt8mX33MvH7Vv6gKvpnUkjnJ2dZDzWilgH8+5c///ntj8nrWfYfbSOfQfr+95/f//oXSAu1yb3yDvQztcnuAzFe4aVsUH4f0bFWS1co0YD6OuFgjTbPb02BxiR8rBeN0CCeBhCUtfCysyhOOOgdZ/fUcVa3XaFVCeJlD4/VZVe7rUFfzhM+1svCNHtQX0R0rN1Y07WgfRPRsXYrGy8UiC97eKymY+qsBPVND4/Va+mV24J60cNj9VvRikY63P2rgYD9RamExihcJBysV3qNtl9dLzBihVeNwIDtYThv0WwK+sMjH4jxCvdjpyzthUtWB2a8RjVeWhs/DVZdHXHoM0feKch00zCeOyKZPGwqyaVhgCGirRR1q1A/H4jxispQbsi8lY30lrfvPEqy5ZEEfEWHJS3zu9cDAZlqnjBNbx9AZ2W1laIC7V3Cx/oncpHYoCEPCYfqYgUWuWkAwRNW/KQ0V4tmBwYyGw2/PGdstr4TOicfaeX3jO2Rz+4SD1435FrNO29+xME6Cjwu/ucJBzvJk2slqzyVcMz6h6TIpoNivMfedM0mF02VG42H821gM2KzW10x2Vdxx3/Vw+CvAq/e2ewRI8zUovHMrXE3EEw2Oy7GbhKO52y94XyTcKipVjYlU7N7GL6TKgFnzSzhkHnKOc7ry4TjDSI9c39Iz2RIRyXCM6YMBJyM1LKwXMzPDwxUemlrJgre9DB6t9tsGdcGlOvAQsPHNWBTh7G87hqmH1hEFHq1rZXSmRoP5/7AQL/RWdNK5lsvBmK8wtgNGnQbQKyrfK05XWO0lkyUzRMOZ9ntdmLHhELCISopF9CaZUTRFtdqwcRMwsf6Z1mUogb5Yw9zUVCpcseGwXkgoJPwss3XVCuEQ6NWRGaLRGJu1YJuX3KbcDWTZIHNbnsWIsrsmeY/gGCf0SYPW6FxxGQ3gcFTcPJduJTYdbPE8ms9DUh5SRfAxlg8kMBmBxbuY61zGpr65YpZToKMBNlBwO0wbB+2+uTTzz7/gt1mUGUHFdxWEo84YHBa3Nh2vzp5qicPlJlRyh13U84TDhHVN1xMfV8cGFzD9wELxfcBW7qgudnwMuFwX3auZILopoeZSmAqthQEGPvIttPC5s/Kb/NnqqJYLZe9JHskSfYYJTg3OrfPaUbcsTdjYLPrxEJ2rbHPWC2wz3B1iEx2wl8Fip/xY+5SnGs+dyOD9ciq1kvBzHGrDxRkrfDUjTAlJeFwO1nDdU0XPYwxY6vSMHPr5UCwX8F/AGq3kq9vCWcrVEsBxVenyEBdiXXJNPgrIhakwOCriKLfd7HfbSXj+WkviC3vUjL+L6To/D5usBZuy7X4syiJWyySBKrIlgJMUv73pnjqJCs0Zn5Qxc3uexU3Y3r1JPPS0MTbeHbWDIJsngRY03R4q8idKZXker+ezz7KVkkBsVd1ZZxp6II6ZcbFB81JS2SY2b1QDRUFurKoNjCV5+JY9PG8F+E7SK107ycqYCRkC2oU9c4+iGAnY6q4T2kMW44WJIh7zJMA30Jqxb6E1JxaB1+eWHId3HhiHVV1Jv1vIso8g7r0TXU4RcFc7F+TJn3WQQN1WloXnU7DOE19XK1Oimw2KGAPSu6u9DRtP6nBrK4pzDsSY04sezXN3lEdDfzmoMY6ZKzPaU6mEvg/obkKsuwhyU5Gp/PUnHipNftIdUzCpK4N8y0PEYVaSAflNpTqEt9k74+41+/PQqugKRnCm/jL6+u/51inEQ=="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

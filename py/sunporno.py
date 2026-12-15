@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # SunPorno (https://www.sunporno.com) TVBox Python 源（通用壳）
 #
@@ -424,3 +426,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNqrVkrOSSwuVrJSiK5WKqksSI3PTAFylJJSi0uUdBQgQnmJuakgwefNa19OX6FUq6OAojYvtRxD6bM5Dc+mbcBQWpJfUJRYkpqCTf3L1TNerG952tGGoSuxODMxD0PLk12znm3ZhKE4K7EgMS+1OBXTiulLn81Zg6E+O78oFYvpL+evfDp7L4bq5IxMrIY/2bEWm/LEXKBvS4swQ3LLgie7dmEozwVGRWI6Fqf3dD6buBKL8pLSIkzVz9vmP126GVN1Zk4ahlpfTx83TE/mFxfkJFZiKHaGitfGAmXSMnNKUotAKae6thYArZzSnQ=="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

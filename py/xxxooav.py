@@ -1,3 +1,4 @@
+import zlib
 # -*- coding: utf-8 -*-
 # XXXOOAV (入口 https://hexi-bqal-xleq.xxxooav-108.com/xxoo) TVBox Python 源（通用壳）
 #
@@ -538,3 +539,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNqVV9tOWkEU/RXCs0nhAAJ9I2ljSESTUk2TpmlMaxMT2zTVl8aYaKlcbFDwwkWggFwOokTxUg6Hiz9zZuacv+jQvnXW2JjwAq6VPXuvtdeMG/Z3q0tra/anttcb9vWvn5ffrrznX+zrTxW31z5l+/vbp6WPy5NfA0FW7pCEat+csv0LF8CkMDJ01RhWSPsAEJzTLgnFVKPWaRrVcIlV2ChNCyVrkKaZPKRMCxRDG9CDDqmrTN2CFI/sYLH2E7Ldoz+SkCb2E1g01Zp5eQvgPvFcpHFjDHNoVG6nAKbZBi1esOO2mS8jioRAiwlW2QYEj4yQrWCCyyEyLlQ23oNau0VwPGXoOtlt0eE5mo94IGPYZKkoO7ojoy5guH1y2WSSgTHtZqzc7QMW9AsU61qzukOp0f2i0qyg0XGdJLOoDe9j18IpY7DrMTlE2jllo+K7TSM7qG9FLMIGQ5KKS/t2iUUsfWB2o5xkFaLoWE5RD1I/456Sp4hTjAT6s0iigwcoohn5pAytyH1laCeIooi9sJsMuY8szs7PIALajlyZnekP5KFYIxR89hxZBAYUbVWZuo2dPg3UO9OJmpqQEn3E8Mss0mmyIxQ5XrHlyYI3Byxa5tGGGG5JDdv8LILLcpmkkrwSsiAK/5J5WuSWMnfuUQy6gM1LHE6u0rgJj0+SnGS/xuJRmCFi32aqZO4lpEXAZTHUSUMz+l2eimhWskP1WkYfVQByx3/RYtK87NIITJ1Hy+2UXUrmVYQe5+HeydqI6eaoBRcPKN6hmRjpZEn/GO6d7G69rUhcBd46f8Yqvys9kulKGT5RD3pzSuonVmyPDQ7Nag2RvKD5hKHt0m+8FRRsPpDR5zlabZBijXRSyCei7Gb6juxrCCuKQasRox+hxZbVzJNGHPoKsEpjLoihbXEWWiiHOF92WWFHV+R7G+GdQI9eiQ+KH4l/8CNGUTySK5C/wsh+Dz7cRKsoDsdMYC4A0aIVFY9/duHVAkSLc3I5HKHgQgii/RAdCMwhNFA5FAzAQ/vFrQ6Hg2H46hD7C78MvEBYxf+fB+Mb/ucPK6vry18m/7xsbG7+BoRr16Y="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

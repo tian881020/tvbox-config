@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # Eporner (https://www.eporner.com) TVBox Python 源（通用壳）
 #
@@ -500,3 +502,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNpt0s1Kw0AQAOBXCXvuzZtXQRQUvIvINJma6CZZdjdICQFRKYo96MVKDdSDRYsWRXuQgG+Tn+YtTFEPOnvc2W92Z3Y2ZjYHpdiytR0z3RW46znNgrVRadayvkMB+LgIVifTevDIkpb1xwZ4SGiZHpXXr4SKUEQcpIkX98P5w3GVXpAkHQoJGh1TVv10M385Lc56JAuUBwFJybNhOXsjeB8EBKiQXjEYl+kz8QehRMPp9WhS3H4Sbbue8fD8Y2ri4DfdRvSRqtldnmWE+838YM9Qev+8vJoYuI4k1VVvVIzfqfZ4h9jN9Y1V2mSoBIcuwSs/8f+eo2qbJtRUUVz26SdwJaIKfVr50hbBLkjHDg1drv1uJDvNVsfjGuXi88dJ8gWJcxfe"
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

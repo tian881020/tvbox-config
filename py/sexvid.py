@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # SexVid (https://www.sexvid.xxx) TVBox Python 源（通用壳）
 #
@@ -431,3 +433,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNpt0tEKAUEUBuBX2eaaF/Aqks5y2GF3aWckbVtKlHLBDUJxowglFLa8ze5o38LKlc5czpmvv9Pf8VnJBiFYzsj7THaaWOTl9MFMFJJljN/IBQe/w3fvlMx2LMgYf9bFNqFq1VXTM6FWmcjkMFePPpEgOLgER+FC3S4E16AJLgqka8y2anUkvt7wUJOerPfx8kV0yeLa8Ohx0nFwQGLLo+3dNlEYEu6k9UNVs/poqCZ7DZctj+r3YB1vr0SbvJqVXAri4/suelJvozB1vafZ8XjEgkL6UeG2RO97Mn4QfAAXzdJG"
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

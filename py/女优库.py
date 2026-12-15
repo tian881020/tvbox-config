@@ -1,3 +1,6 @@
+import base64
+import zlib
+import json
 # -*- coding: utf-8 -*-
 # 女优库 (avporn.co) OK壳 py 源 — 游客免费播放，同源 JSON API
 import re, json, time, gzip, zlib, base64
@@ -561,3 +564,22 @@ class Spider(BaseSpider):
 
     def action(self, action):
         return ""
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNrVWd9P21YU/ldQnvtAYjuBvk17bbdqnfoyocpK3YJIYuQYKoSQQFlD3LWBpoT0hzcoLYSipYMylcwBKu1v8b12/ovdxPHtcX1jS5Om+T5F9vnO8XfPPfb5Tu5KKl+Qy+XU9YmfVlL68oJyd+4euUjlZf16OnVtwrtXkovK4C5uHWDz92/upFavTYTgwlj43+e4tefsraPLU8fYYDqLEc52t4N3NlCnhf5qMp2lCGfnzz3bsphu2Qg3ZLRx5RHTLRdF1bLQYc+p7qKDM6bzVNQza5+w+ZTpNh3h5q4/Qab1/Q2mY3oyyrPdcI2P2PiAL7bZ3uko75MKbr68fZPtmYmqhtoWSZTTu3AN9s6ko2qp39nuN020ec6uwijK3/34A7v6otiid68IW/fzFnp8xPQOO6PXl7bVdj5e9dcMNsupSB+/bFF9F9VesyNIMRG8K3fjGP/CrilxMiYCru+7j0+dsx6qtdgRsjER+lbPPa3aF3vouMGOEJuHsx30ubJUUB+wsxDHgLzE9tXbiCwIuTgGl88ca9/u9nCjw/6MxOXR7hoOuRrz5ROm4zZy/KdIjPN1TRO/qURsgBRbBC92nfdWVIR0HP93752relSETFwZHb50m4bbrvb3n7EjCHGr+M1E1V4UBzEuwq+baKtNXkjHqLEjxL2Q5NfumqQH2t1XoQjlWVXTQwGc3c6YVS8Ul0LoWzfv4HNSLsch9D1NLsqs6KS2QmA5r2sKkQSh1Ryc2RcvkPU85KHJpfkxcFxvuG+epFZniPn+XEFXtIHWWBnpi6HqmFeWRzkcxKDunS1UqzqnvcHNJbmwqHjo0tD46KhfORpaBpceoZL32QZCw7cLABAQEz5ABICRYPBNEjCN3kTflIVhYeP3ATno6zV33zQFTLSB+8ZpaIQ92geQrg4Qfh+m1jRMCOy1FJEBiC/9lJphwgY9kyYSRg70RZpJEnlmiBlta3lU17Sv1hvI2mRtKjbX8M4JjVSQdaWsw5WYa06lQ+0L6sJiQdYCgBo+NCmgqJb02cLyXQqcGVahJ1Vh5SWSoph8ilLyKWaTTzGXfIpTyac4nXyK5KOdfI5pDjhmOODIQYcRONhrkYO9zvwHMjYw/lP1BUVjYLynCKhWA+M71WdQOQbGc4qAshaM39QOWQTGa8oiEAGOzxSRCyhyfzymwnpyvOgWAuIYjreUIEQExleq6QPx4XhKEVDoBsZPioASOjBeUgRU0YHxkSICcwccDylC4kJOcyAQBA7UqsiBQhA5kNQiD/XIQR4FDmaTLAfvjMDBdCJywFHiYK8lDlS1xIGqljiYoCQe/qRLuO7xDj4STXFw1pJogt7xzv9FcfuT29qkgPvykqrN6Qqc0v74mczAFFHOq5riU/cPm/4deTIj45Ptr8nN6ctwvLw00fN13PyyxoeqNv+tulj6apkwDSXl4TANHsnh+RZk6B94UYaHJnraZDEkueu3juAezqqB5+6cDBYB7OTRebWoeJu7uvoPKvURhw=="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

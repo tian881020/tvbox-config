@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # xHamster (https://xhamster.com) TVBox Python 源（通用壳）
 #
@@ -481,3 +483,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNqNmNFu2zYUhl+F8HWFIkAvigLFsNhNnDVugzhoUQzDcCQdS2wkUiCpuV4QoMDeYb3pA+xmwJ6qw95iFCWnLnjcw7vk/8//gRLFQ9J3s6IBa2fPxM93M7fr8FdZ+n9mOVo3eyRGSUGLg/jvH3//9+mv2f0j8U2twm1U+uXzxy9//hOVduDqZ48LcFhpI9E+9uVGFqAiwI97g0Y8uf1ho00L7szo31E9P4kAT16KK22O5euSyy8X4o0sUdsjhN8MR3hz/b0RHLwEV2NWgyp3EeKmRrEMDgs5eZrtEEymmzLCnDwV77wnXnuPn5LNkRnZfG9CvplT/3dviCkddR6goInTg8hHDeRxdBD5qJXUUwc1IWyJqOWDOeQYJU8HMSGqqgZKtLUkCF89HpQXMeB0nhLcEsG3CcHStnFysV4lRGWVUW/7VFYi7Y17QKGLW5IwH4wkhALXG2gyJx09mFdjgbgZCpKQR1GpCIsfemLpnO4NHtEA9WKCmhDWqiQ+5lFOiW/f65zKB50HmN75CfHPGjOCJdbeYjEFGKd13Anmk84DsMHcSBe38/mDw0NqBCdVFTP2RgJCKrRIEEadBzTaYtZ3MWFv8Ajd6DanGuv8wUmAtJ1s/FNTs3LgJYD6CgzBCHJKvGuQig8yHzcIfrAEYG/wiL64pTb4+aQnANpMqqzVvasJSiukEqtgJqHsFhq/PMnv1MPWX+0UnK21ozhBZwElYpe52miIIQvviZvR40HSuF3m+0XcCReDJW4Gi8foqtpl1u2IT2YxeGIdvARQnzeYdajQGXoVLEKJuDooYbFjG8m63tq4U70IprgKJovaYAt+hC1Yv+Xl9BDPQo1YHdakgEvdUqxBZuOVPwUNp6QIcL43aEQFOyKySzzOV+ivBfELOB9lPi6bTRy+uDxLiBpQihj6KCfEfScj98/zwUnbPmuQJh7CMqgJYVVSZ4DlpCcATFlogwRhMngEKgfxiXo5ynxct/5LJ85By73BIqQqqR3zYpRT4tpv8EcQeysB49AYKCRxorw48FjQe+iAPIj8tDdYxLDBK4gAl6PMx9GSZ5DLSWcBvrNZqOInWE16AsB3PSofZD6OH8g7+WrSeQDVVFZJTaUlGvAqpfuqnlgFr/qUFaBNBcQN8fUos/EObqV1oOJVfPXg0BAHlY8PbT5KJvX+IZpttMm2frXTEOFt8TbYLM747VxHlOug8mG/eVNf/fWkswC7ia/367OE673161ra+IC5nnQaYOtwRIh/BPPbl63QXyLNtAP/4ks2svE9aPjl8u7+/n8iaAiy"
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # Pornhub (https://www.pornhub.com) TVBox Python 源（通用壳）
 #
@@ -490,3 +492,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNp9WEuO20YQvQqhVQIbiCiJ+ng3kq3xJCOMIAozCILAaJJlqaMmm+lPPPJggAC5Q7LJAbIJkFM5yC3SA3tj1CsvtBD1il2fV6+q9TCojfJ+8CL74WEQzj290U36MqjIh8Hz7OOjTrX09PDf3/7+74+/Bo/Ps8+wHb1j0A9//vrh938YtFbhxWjO0BsVoiOMXnD01fUaYvMZw76qbHeG4HHBwBedMvjF85yBb0zzzfc2dofsq3z+7GvsPHfomnylVQfhU+7S/uiIvG1xcvKc+/Wt6lVHHhvw1C/1Idvr4LH/E4bfxsroGr98ytAr5YK1ONp8yJ2xXaMOQqw8OStHqu21ECp//aXqDlX6QPwMpualrk84NSPAYp9oXKmghYinnMvlz1G7gNHcoeUdRE4W3JnSGputqVVGog7P56v72kSvfxE6kRtcdYGcU7UW+qYAASePjMy4fMhPmQ7X2xL3MG/hVgWKDqIXnP0XTlXYDw71UtvOeZRLVZ29Dik7X1CHfMJPWdJRd022P1JW1pT6GBcccvXCY/QMMEl7uo/KZBuJHyAmk7pTINMYod/9ZIXkDjlfl06910ZK8QKE4HTQ/iiQG8BjR6kgQiU4Pp5O6iTkZgiEzgctKEvOo12RoSoFgEfTbAwsjPXUZCvVP8kLLnTBNWxlk0AaWZJGgIMr63ujzgIeuBbrkzUNjh3MhNj6ow0CM0Bq31ONyzzjvry0aT5Rtk2tE5wcdgHELzqLq83JvSbC/heA2R9FOLtxB+VbYb0ARiK5C6D268Q9ciIBF8BA5uuCd8PaUScUAXB1HTth6ZqDRepStaInvEyX5FpBJEacO69V10gqNMoB3DW1FTbRfJiDAdiIksWb8SooUeHyIafZd8kVKVbeV9eJ7p3CjYJWbu+lVasAirWJvo5GuWxDQgAgn8lI2BX5Aak/BMkBed8qZxsML8YILSjtCEyKrfZeIuR8AfC2qZP640EN4De3wgwF2Oj9ObtOO6jkEDDaUWKZEC9Q712aKq9JYfkG7bqzT/oqzYcC7MU7mzo2CESYzgA+Ho5ZSfe4r7iY7VKaxOWMU7+sj9aaLyxmoMhla8UaSNu3uFtNJlxhy0B9tk55Ul7ILKhdmWZcn93gyMdjhNd9ICXcDospP2KvQrrBJY7cpUuooEX8oL09C/v9mNfjNk2utzod8Wl5F3be+Ui2XNnYG5KOXMiGG9uQEQ7kYd3qVB9BNKecNHdU1SqN/B/TD2+1SbeBpz9aHh4f/wdLFXH8"
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

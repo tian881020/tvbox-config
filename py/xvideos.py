@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # XVideos (https://www.xvideos.com) TVBox Python 源（通用壳）
 #
@@ -422,3 +424,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNp1ls1q20AQgF9F6JzFleS/5hYH0hpqWuKEHEoRK2ntbC3tutIKNwRDoe/QXvoAvRT6VCl9i85mbUOZmUMO2W8+zezs7uDHuKxl18Xn0fvH2D1sVa4r+CcuVOfisygsGdkov/jn66+/33/G+7Pov1ijdij06ceXp2+/UWh5PigHF3ORZi+RcjFnwhvpVN+K8QgrATGekbVIUizBOmO0shDJiCgNAKN0Wpr8zjbSiIzI5TFjLhfXIk2JZAC4ZJ1IhkSSjo4vip0YJSh+Nruj42c6X6rPPbRtjLcy05y0zn1h6ZBQ1hFbnPcubbkRGS16xps32kHKjDQ9Y8xalpvjab3AssecaU2lREpJnrDW7qP1d4rSPGK8tjfKOchHiAdGm5eyyd/Z1ojRFJnAIs8Ys1Wy2WolhniPR8aYfbmxdQXHMcFmYIPX1u30iv1A091bJxKi5oBo70o1lW0gL+5SQIymO6fNWiTERDkwRoTNqCq/3eZXstH1g5jixxViotttFGLoL72SZl3Anxjj939knLlVMAXGE8IDQktzU8EcElOcLBDOcqptZalhIKQTQj1h2n8joZUSakVqIIylusIXmxJaQIwHx6ZauL9TPBWOjDYX0vWtEhm+fYEwlq5XIsEd9eu08VbXCl4JHq3PgHauVXWvZCUyfNMOiPaWtra5NFW+kB3soYCGW5h5uDU+kPnEp163zw9lhI/iBBnXwfQGCjMad/UEafdGKSMSXKlfj/cfYHmla7h6/kfL437/Dwmqu/M="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)

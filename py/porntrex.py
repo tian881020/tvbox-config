@@ -1,3 +1,5 @@
+import base64
+import zlib
 # -*- coding: utf-8 -*-
 # Porntrex (https://www.porntrex.com) TVBox Python 源（通用壳）
 #
@@ -437,3 +439,22 @@ class Spider(_BaseSpider):
 
     def localProxy(self, param):
         return [404, 'text/plain', b'Not Found', {}]
+
+
+# ---- 首屏快照：栏目秒出，后台预热首页列表 ----
+_SNAP_B64 = "eNptlN9KwzAUxl+l9Hp9AS83YbtwMKbihYik7WkbTZOSpJQ6CoIiPoF64QMIIvpSzu0tbLbMPzm57O/7vvScQ3IWYcKIUuFecLoIdVvBOU37jzAGpcNBsEWclGDg183b+vEl7AbBPy+HBlmXz9fLhw9k1aKSREPq869fn1bvt5/3dygla6Uo4Sg0t9z150zIthAMUGL8o6AMyNLzi/EWu+64VrpF5uGGut6kLlUhtEL20U5wE6nI87Y/ytPA/q+EZguA6z8yEFUEDGJJNQVPUX801DUTzYWIcd+Wu/6GZriDEwPRybLmoDV2D3eCmygIT321TCxHPQvGIMc/GFnu+qv+brURo8kl5TlKzYwa7FQ3W1KWocjUQNwFla2nB0M90+cp+IZvsOuuOc2ELJH92HLXr0rCWKSp554eGinYSGhK0GNc02yLPS8hUg2pKt9IR1ZEKQYq9r3+A8vRtoA0KoDgHTOHNJgYAdV1BUkRlf0eJL4bYtRgatXurNczyjRIszUXXfcNhKXBmw=="
+_OrigSpider = Spider
+
+
+class Spider(_OrigSpider):
+    def homeContent(self, filter=None):
+        try:
+            import threading
+            threading.Thread(target=self.homeVideoContent, daemon=True).start()
+        except Exception:
+            pass
+        try:
+            snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
+            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": []}
+        except Exception:
+            return super().homeContent(filter)
