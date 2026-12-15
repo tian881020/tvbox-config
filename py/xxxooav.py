@@ -76,7 +76,7 @@ FALLBACK_TYPES = [
 
 class Spider(_BaseSpider):
     def __init__(self):
-        self.hosts = [ENTRY_HOST]
+        self.hosts = [ENTRY_HOST, 'https://xxxooav01.com', 'https://xxxooav-108.com']
         self.host = ENTRY_HOST
         self.siteUrl = self.host
         self._ua = UA
@@ -135,7 +135,7 @@ class Spider(_BaseSpider):
             'Accept-Language': 'zh-CN,zh;q=0.9',
             'Referer': host + '/xxoo',
         })
-        with self._opener.open(req, timeout=20) as r:
+        with self._opener.open(req, timeout=5) as r:
             final = r.geturl()
             data = r.read()
             charset = r.headers.get_content_charset() or 'utf-8'
