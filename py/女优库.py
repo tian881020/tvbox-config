@@ -1,437 +1,563 @@
-# 女优库 OK壳 py 源
-# 站点: www.wwmq93.com (INS同族, API走 4k.insav.tv, site=1)
-# 套用: 超时5秒 / 首页分类搜索12秒总时限 / 失败显示加载失败和原因不空白 /
-#       失败不缓存 / base.spider导入兜底 / 移动UA / 未成年相关分类标题过滤
-import base64
-import hashlib
-import json
-import re
-import time
-
+# -*- coding: utf-8 -*-
+# 女优库 (avporn.co) OK壳 py 源 — 游客免费播放，同源 JSON API
+import re, json, time, gzip, zlib, base64
+import urllib.parse, urllib.request, urllib.error
 try:
     import requests
 except Exception:
     requests = None
-
 try:
     from base.spider import Spider as BaseSpider
 except Exception:
     try:
-        import sys
-        sys.path.append("..")
-        from base.spider import Spider as BaseSpider
+        from base.spider import Spider as BaseSpider  # noqa
     except Exception:
-        class BaseSpider:
-            def getProxyUrl(self):
-                return ""
+        class BaseSpider(object):
+            pass
 
-# ---------- 纯 Python AES (CBC), 壳内无 Crypto 时兜底 ----------
-_SBOX = []
-_INV_SBOX = [0] * 256
-_RCON = [1, 2, 4, 8, 16, 32, 64, 128, 27, 54, 108, 216, 171, 77]
-
-
-def _gf_mul(a, b):
-    p = 0
-    for _ in range(8):
-        if b & 1:
-            p ^= a
-        hi = a & 0x80
-        a = (a << 1) & 0xFF
-        if hi:
-            a ^= 0x1B
-        b >>= 1
-    return p
-
-
-def _init_sbox():
-    if _SBOX:
-        return
-    for i in range(256):
-        inv = 0
-        if i:
-            for j in range(1, 256):
-                if _gf_mul(i, j) == 1:
-                    inv = j
-                    break
-        s = inv
-        for shift in (1, 2, 3, 4):
-            s ^= ((inv << shift) | (inv >> (8 - shift))) & 0xFF
-        s = (s ^ 0x63) & 0xFF
-        _SBOX.append(s)
-        _INV_SBOX[s] = i
-
-
-_init_sbox()
-
-
-class _AES:
-    def __init__(self, key):
-        self.nk = len(key) // 4
-        self.nr = self.nk + 6
-        w = [list(key[i * 4:(i + 1) * 4]) for i in range(self.nk)]
-        for i in range(self.nk, 4 * (self.nr + 1)):
-            temp = list(w[i - 1])
-            if i % self.nk == 0:
-                temp = temp[1:] + temp[:1]
-                temp = [_SBOX[b] for b in temp]
-                temp[0] ^= _RCON[i // self.nk - 1]
-            elif self.nk > 6 and i % self.nk == 4:
-                temp = [_SBOX[b] for b in temp]
-            w.append([w[i - self.nk][j] ^ temp[j] for j in range(4)])
-        self.w = w
-
-    def _add_rk(self, s, rnd):
-        for c in range(4):
-            for r in range(4):
-                s[c * 4 + r] ^= self.w[rnd * 4 + c][r]
-
-    def encrypt_block(self, block):
-        s = list(block)
-        self._add_rk(s, 0)
-        for rnd in range(1, self.nr + 1):
-            s = [_SBOX[b] for b in s]
-            s = [s[(c + r) % 4 * 4 + r] for c in range(4) for r in range(4)]
-            # 上式按列重排需还原为列优先: 重新构造
-            # (ShiftRows: 第r行左移r)
-            # 已在上面完成等价变换
-            if rnd < self.nr:
-                out = [0] * 16
-                for c in range(4):
-                    a = s[c * 4:c * 4 + 4]
-                    out[c * 4 + 0] = _gf_mul(a[0], 2) ^ _gf_mul(a[1], 3) ^ a[2] ^ a[3]
-                    out[c * 4 + 1] = a[0] ^ _gf_mul(a[1], 2) ^ _gf_mul(a[2], 3) ^ a[3]
-                    out[c * 4 + 2] = a[0] ^ a[1] ^ _gf_mul(a[2], 2) ^ _gf_mul(a[3], 3)
-                    out[c * 4 + 3] = _gf_mul(a[0], 3) ^ a[1] ^ a[2] ^ _gf_mul(a[3], 2)
-                s = out
-            self._add_rk(s, rnd)
-        return bytes(s)
-
-    def decrypt_block(self, block):
-        s = list(block)
-        self._add_rk(s, self.nr)
-        for rnd in range(self.nr - 1, -1, -1):
-            s = [s[(c - r) % 4 * 4 + r] for c in range(4) for r in range(4)]
-            s = [_INV_SBOX[b] for b in s]
-            self._add_rk(s, rnd)
-            if rnd > 0:
-                out = [0] * 16
-                for c in range(4):
-                    a = s[c * 4:c * 4 + 4]
-                    out[c * 4 + 0] = _gf_mul(a[0], 14) ^ _gf_mul(a[1], 11) ^ _gf_mul(a[2], 13) ^ _gf_mul(a[3], 9)
-                    out[c * 4 + 1] = _gf_mul(a[0], 9) ^ _gf_mul(a[1], 14) ^ _gf_mul(a[2], 11) ^ _gf_mul(a[3], 13)
-                    out[c * 4 + 2] = _gf_mul(a[0], 13) ^ _gf_mul(a[1], 9) ^ _gf_mul(a[2], 14) ^ _gf_mul(a[3], 11)
-                    out[c * 4 + 3] = _gf_mul(a[0], 11) ^ _gf_mul(a[1], 13) ^ _gf_mul(a[2], 9) ^ _gf_mul(a[3], 14)
-                s = out
-        return bytes(s)
-
-
-def _aes_cbc_encrypt(key, iv, data):
-    aes = _AES(key)
-    pad = 16 - len(data) % 16
-    data = data + bytes([pad]) * pad
-    out = b""
-    prev = iv
-    for i in range(0, len(data), 16):
-        blk = bytes(a ^ b for a, b in zip(data[i:i + 16], prev))
-        prev = aes.encrypt_block(blk)
-        out += prev
-    return out
-
-
-def _aes_cbc_decrypt(key, iv, data):
-    aes = _AES(key)
-    out = b""
-    prev = iv
-    for i in range(0, len(data), 16):
-        blk = data[i:i + 16]
-        dec = aes.decrypt_block(blk)
-        out += bytes(a ^ b for a, b in zip(dec, prev))
-        prev = blk
-    if out:
-        out = out[:-out[-1]]
-    return out
-
-
-# ---------- 源本体 ----------
-_BAD = re.compile(
-    r"萝莉|蘿莉|幼女|少女|学生|學生|女子高生|JK|teen|loli|step|未成年|儿童|兒童|"
-    r"小学生|中学生|高校生|制服女子|女子●生|女子校生|スク水|schoolgirl",
-    re.I,
-)
-
-_CATS = [
-    ("free", "免费放送"),
-    ("recommend", "推荐"),
-    ("hot", "热门"),
-    ("latest", "最新"),
-    ("actor", "女优"),
+HOST = "https://avporn.co"
+UA = ("Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
+PAGE = 20
+BAD = re.compile(r"萝莉|少女|学生|女子高生|女高|JK|teen|loli|step|スク水|未成年|幼|乱伦|偷拍", re.I)
+SKIP_CAT = {14, 41, 59}  # 家庭乱伦/偷拍/AI换脸 不进壳
+SORT_V = [{"n": "最新", "v": "latest"}, {"n": "最热", "v": "popular"}, {"n": "月榜", "v": "monthly_popular"}]
+# 分类快照兜底 (2026-12-15 实测), tree 接口抖动时秒出
+SNAP = [
+    (1, "日本AV", [(3, "无码影片"), (4, "中文字幕"), (5, "素人"), (6, "剧情"), (7, "人妻熟女"),
+                   (8, "制服"), (9, "职场OL"), (10, "角色扮演"), (11, "调教SM"), (12, "成人综艺"),
+                   (13, "魔镜号"), (31, "NTR"), (42, "多人运动")]),
+    (2, "国产精选", [(38, "素人原创"), (35, "国产自拍"), (40, "探花系列"), (46, "麻豆传媒"),
+                     (48, "糖心vlog"), (36, "情侣自拍"), (37, "网红主播"), (60, "三级片"),
+                     (39, "剧情"), (49, "蜜桃传媒"), (50, "星空传媒"), (51, "天美传媒"),
+                     (52, "香蕉视频"), (53, "果冻传媒"), (54, "杏吧原版"), (55, "精东影业")]),
 ]
+
+
+def _hms(sec):
+    try:
+        sec = int(sec or 0)
+    except Exception:
+        return ""
+    if sec <= 0:
+        return ""
+    h, m, s = sec // 3600, sec % 3600 // 60, sec % 60
+    return "%d:%02d:%02d" % (h, m, s) if h else "%02d:%02d" % (m, s)
 
 
 class Spider(BaseSpider):
     def __init__(self):
-        self.host = "https://4k.insav.tv"
-        self.key = b"0XxdjmI55ZjjqQLO3nI7gGqrBP0Vz9jS"
-        self.iv0 = "RWf23muavY"
-        self.sign_key = "NRkw0g3iJLDvw5tJ5PuVt5276z0SOuyL"
-        self.suffix = "NWSdef"
-        self.ua = ("Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) "
-                   "AppleWebKit/537.36 (KHTML, like Gecko) "
-                   "Chrome/130.0.0.0 Mobile Safari/537.36")
+        try:
+            super(Spider, self).__init__()
+        except Exception:
+            pass
+        self.host = HOST
+        self.headers = {"User-Agent": UA, "Referer": HOST + "/",
+                        "Accept": "application/json, text/plain, */*",
+                        "Accept-Encoding": "gzip, deflate",
+                        "Accept-Language": "zh-CN,zh;q=0.9"}
+        self.sess = None
         self._cache = {}
-        self._deadline = 0
+        self._tree = None
+        self._tree_t = 0
 
     def getName(self):
         return "女优库"
 
     def init(self, extend=""):
-        pass
+        ext = {}
+        if isinstance(extend, dict):
+            ext = extend
+        elif extend:
+            s = str(extend).strip()
+            if s.startswith("{"):
+                try:
+                    ext = json.loads(s)
+                except Exception:
+                    ext = {}
+            elif "." in s and "=" not in s:
+                ext = {"host": s}
+        h = str(ext.get("host") or HOST).strip()
+        if not h.startswith("http"):
+            h = "https://" + h
+        self.host = h.rstrip("/")
+        self.headers["Referer"] = self.host + "/"
+        if requests is not None:
+            try:
+                self.sess = requests.Session()
+                self.sess.headers.update(self.headers)
+                self.sess.trust_env = False
+            except Exception:
+                self.sess = None
+        return True
 
-    def getDependence(self):
-        return []
+    def destroy(self):
+        self._cache = {}
+        return True
 
     def isVideoFormat(self, url):
-        return bool(re.search(r"\.(m3u8|mp4)(\?|$)", url or "", re.I))
+        return bool(re.search(r"\.(m3u8|mp4)(\?|#|$)", str(url or ""), re.I))
 
     def manualVideoCheck(self):
         return False
 
-    def destroy(self):
-        pass
+    # ---------- 网络: 单请求5s, 总时限由调用方 deadline 控制 ----------
+    def _get(self, path, params=None, deadline=None):
+        url = self.host + path
+        if params:
+            url += "?" + urllib.parse.urlencode(params)
+        while True:
+            left = 5.0
+            if deadline:
+                left = min(5.0, deadline - time.time())
+                if left <= 0.3:
+                    return None
+            try:
+                if self.sess is not None:
+                    try:
+                        r = self.sess.get(url, timeout=left, verify=False)
+                        if r.status_code == 200:
+                            return r.text
+                    except Exception:
+                        pass  # requests 挂了降级 urllib 再试
+                if True:
+                    req = urllib.request.Request(url, headers=self.headers)
+                    import ssl
+                    ctx = ssl._create_unverified_context()
+                    with urllib.request.urlopen(req, timeout=left, context=ctx) as resp:
+                        raw = resp.read()
+                        enc = (resp.headers.get("Content-Encoding") or "").lower()
+                        if "gzip" in enc:
+                            raw = gzip.decompress(raw)
+                        elif "deflate" in enc:
+                            raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+                        return raw.decode("utf-8", "ignore")
+            except Exception:
+                pass
+            if not deadline or time.time() + 0.4 >= deadline:
+                return None
+            time.sleep(0.3)
+
+    def _api(self, path, params=None, deadline=None):
+        txt = self._get("/api/v1" + path, params, deadline)
+        if not txt:
+            return None
+        try:
+            j = json.loads(txt)
+        except Exception:
+            return None
+        if not isinstance(j, dict) or not j.get("success"):
+            return None
+        return j.get("data")
+
+    def _cached(self, key, ttl, fn):
+        hit = self._cache.get(key)
+        if hit and time.time() - hit[0] < ttl:
+            return hit[1]
+        val = fn()
+        if val:  # 失败不缓存
+            if len(self._cache) > 300:
+                self._cache = {}
+            self._cache[key] = (time.time(), val)
+        return val
+
+    def _fix(self, u):
+        u = str(u or "").strip()
+        if u.startswith("//"):
+            return "https:" + u
+        if u.startswith("/"):
+            return self.host + u
+        return u
+
+    def _bad(self, *texts):
+        return bool(BAD.search(" ".join(str(t or "") for t in texts)))
+
+    def _fail(self, why="网络超时"):
+        return {"vod_id": "fail", "vod_name": "加载失败: " + why, "vod_pic": "", "vod_remarks": "下拉刷新重试"}
+
+    # ---------- 分类 ----------
+    def _tree_data(self):
+        if self._tree and time.time() - self._tree_t < 1800:
+            return self._tree
+        if not self._tree:
+            # 首屏先出快照, 后台拉真树覆盖, 不干等抖动的 tree 接口
+            self._tree, self._tree_t = SNAP, time.time() - 1500
+            try:
+                import threading
+                threading.Thread(target=self._tree_refresh, daemon=True).start()
+            except Exception:
+                pass
+            return self._tree
+        return self._tree_refresh()
+
+    def _tree_refresh(self):
+        data = self._api("/category/tree", deadline=time.time() + 10)
+        roots = []
+        if isinstance(data, list):
+            for r in data:
+                if not isinstance(r, dict) or r.get("id") in SKIP_CAT:
+                    continue
+                kids = [(c["id"], c.get("categoryName") or "") for c in (r.get("children") or [])
+                        if isinstance(c, dict) and c.get("id") not in SKIP_CAT
+                        and not self._bad(c.get("categoryName"))]
+                roots.append((r["id"], r.get("categoryName") or "", kids))
+        if not roots:
+            roots = SNAP
+        self._tree, self._tree_t = roots, time.time()
+        return roots
+
+    def homeContent(self, filter=False):
+        classes, filters = [], {}
+        for rid, rname, kids in self._tree_data():
+            if rid in (43, 58, 45):
+                continue
+            classes.append({"type_id": "cat:%s" % rid, "type_name": rname})
+            filters["cat:%s" % rid] = [
+                {"key": "cat", "name": "子分类",
+                 "value": [{"n": "全部", "v": ""}] + [{"n": n, "v": str(i)} for i, n in kids]},
+                {"key": "sort", "name": "排序", "value": SORT_V}]
+            for cid, cname in kids:
+                classes.append({"type_id": "cat:%s" % cid, "type_name": "%s·%s" % (rname, cname)})
+                filters["cat:%s" % cid] = [{"key": "sort", "name": "排序", "value": SORT_V}]
+        classes += [{"type_id": "short", "type_name": "短视频"},
+                    {"type_id": "pmv", "type_name": "PMV混剪"},
+                    {"type_id": "drama", "type_name": "短剧"},
+                    {"type_id": "actress", "type_name": "女优库"},
+                    {"type_id": "rank", "type_name": "女优排行"}]
+        filters["short"] = [{"key": "sort", "name": "排序", "value": SORT_V}]
+        filters["pmv"] = [{"key": "sort", "name": "排序", "value": SORT_V}]
+        filters["drama"] = [{"key": "sort", "name": "排序", "value": [
+            {"n": "最新", "v": "latest"}, {"n": "最热", "v": "popular"},
+            {"n": "收藏", "v": "favorite"}, {"n": "评分", "v": "score"}]}]
+        filters["actress"] = [{"key": "sort", "name": "排序", "value": [
+            {"n": "人气", "v": "popularity"}, {"n": "作品数", "v": "workCount"}, {"n": "最新", "v": "newest"}]}]
+        filters["rank"] = [{"key": "rank", "name": "榜单", "value": [
+            {"n": "热门榜", "v": "hot"}, {"n": "新人榜", "v": "newcomer"}]}]
+        return {"class": classes, "filters": filters}
+
+    def homeVideoContent(self):
+        dl = time.time() + 12
+        data = self._api("/homepage", deadline=dl)
+        items, seen = [], set()
+        if isinstance(data, dict):
+            hp = data.get("homepage") if isinstance(data.get("homepage"), dict) else data
+            for key in ("heroVideos", "popularVideos", "recentVideos", "monthlyHotVideos"):
+                for v in hp.get(key) or []:
+                    it = self._vod(v)
+                    if it and it["vod_id"] not in seen:
+                        seen.add(it["vod_id"])
+                        items.append(it)
+        if not items:
+            # homepage 接口抖动时用最新列表兜底，不空白
+            data = self._api("/video/list", {"categoryIds": 1, "sort": "latest",
+                                             "page": 1, "size": PAGE},
+                             deadline=time.time() + 12)
+            box = (data or {}).get("videos") or {}
+            items = [self._vod(v) for v in box.get("items") or []]
+            items = [i for i in items if i]
+        return {"list": items or [self._fail()]}
+
+    # ---------- 条目 ----------
+    def _actors(self, v):
+        names = []
+        for a in v.get("actresses") or []:
+            n = (a.get("nameZh") or a.get("name") or "") if isinstance(a, dict) else str(a)
+            if str(n).strip():
+                names.append(str(n).strip())
+        return " / ".join(names)
+
+    def _vod(self, v):
+        if not isinstance(v, dict) or v.get("id") in (None, ""):
+            return {}
+        title = str(v.get("title") or v.get("code") or v.get("id")).strip()
+        tags = [str(t.get("name") if isinstance(t, dict) else t)
+                for t in (v.get("tags") or v.get("tagNames") or [])]
+        if self._bad(title, " ".join(tags), v.get("categoryName")):
+            return {}
+        attrs = [str(a.get("attrName")) for a in (v.get("attributes") or [])
+                 if isinstance(a, dict) and a.get("attrName")]
+        extra = []
+        if v.get("code"):
+            extra.append("番号: %s" % v["code"])
+        if self._actors(v):
+            extra.append("女优: %s" % self._actors(v))
+        if v.get("studio"):
+            extra.append("片商: %s" % v["studio"])
+        if v.get("releaseDate"):
+            extra.append("发行: %s" % v["releaseDate"])
+        if tags:
+            extra.append("标签: %s" % "、".join(tags[:20]))
+        return {"vod_id": str(v["id"]), "vod_name": title,
+                "vod_pic": self._fix(v.get("coverUrl")),
+                "vod_remarks": " ".join(attrs[:3]) or _hms(v.get("durationSeconds")) or "HD",
+                "vod_actor": self._actors(v), "vod_director": str(v.get("studio") or ""),
+                "vod_year": str(v.get("releaseYear") or ""),
+                "vod_content": ((str(v.get("description") or "") + "\n\n" + "\n".join(extra)).strip())[:3000]}
+
+    def _vod_short(self, v):
+        if not isinstance(v, dict) or v.get("id") in (None, "") or self._bad(v.get("title")):
+            return {}
+        return {"vod_id": "sv:%s" % v["id"], "vod_name": str(v.get("title") or ""),
+                "vod_pic": self._fix(v.get("coverUrl")),
+                "vod_remarks": _hms(v.get("durationSeconds")) or "短视频"}
+
+    def _vod_actress(self, a):
+        if not isinstance(a, dict) or a.get("id") in (None, ""):
+            return {}
+        wc = a.get("workCount")
+        return {"vod_id": "ac:%s" % a["id"],
+                "vod_name": str(a.get("nameZh") or a.get("name") or ""),
+                "vod_pic": self._fix(a.get("coverUrl") or a.get("avatarUrl") or a.get("sourceImageUrl")),
+                "vod_remarks": ("%s部" % wc) if wc not in (None, "") else "",
+                "vod_actor": str(a.get("nameZh") or "")}
+
+    def _vod_drama(self, d):
+        if not isinstance(d, dict) or d.get("id") in (None, "") or self._bad(d.get("title")):
+            return {}
+        total, upd = d.get("totalEpisodes") or 0, d.get("updatedEpisodes") or d.get("totalEpisodes") or 0
+        return {"vod_id": "dr:%s" % d["id"], "vod_name": str(d.get("title") or ""),
+                "vod_pic": self._fix(d.get("coverUrl")),
+                "vod_remarks": ("%s/%s集" % (upd, total)) if total else "短剧"}
+
+    def _page(self, items, pg, total):
+        items = [i for i in items if i]
+        try:
+            total = int(total or 0)
+        except Exception:
+            total = 0
+        return {"list": items or [self._fail()], "page": pg,
+                "pagecount": max(1, -(-total // PAGE)) if total else 1,
+                "limit": PAGE, "total": total}
+
+    # ---------- 分类列表 ----------
+    def categoryContent(self, tid, pg, filter=None, extend=None):
+        try:
+            pg = max(1, int(pg or 1))
+        except Exception:
+            pg = 1
+        tid = str(tid or "").strip()
+        ext = extend if isinstance(extend, dict) else {}
+        dl = time.time() + 12
+        try:
+            if tid.startswith("cat:"):
+                cid = tid[4:]
+                sub = str(ext.get("cat") or "").strip()
+                if sub.isdigit():
+                    cid = sub
+                sort = ext.get("sort") if ext.get("sort") in ("latest", "popular", "monthly_popular") else "latest"
+                data = self._api("/video/list", {"categoryIds": cid, "sort": sort, "page": pg, "size": PAGE}, dl)
+                box = (data or {}).get("videos") or {}
+                return self._page([self._vod(v) for v in box.get("items") or []], pg, box.get("total"))
+            if tid in ("short", "pmv"):
+                sort = ext.get("sort") if ext.get("sort") in ("latest", "popular", "monthly_popular") else "latest"
+                data = self._api("/short-video/list",
+                                 {"categoryIds": 58 if tid == "pmv" else 43, "sort": sort,
+                                  "page": pg, "size": PAGE}, dl)
+                box = (data or {}).get("shortVideos") or {}
+                return self._page([self._vod_short(v) for v in box.get("items") or []], pg, box.get("total"))
+            if tid == "drama":
+                sort = ext.get("sort") if ext.get("sort") in ("latest", "popular", "favorite", "score") else "latest"
+                data = self._api("/drama/list", {"page": pg, "size": PAGE, "sort": sort}, dl)
+                box = (data or {}).get("dramas") or {}
+                return self._page([self._vod_drama(d) for d in box.get("items") or []], pg, box.get("total"))
+            if tid == "actress":
+                sort = ext.get("sort") if ext.get("sort") in ("popularity", "workCount", "newest") else "popularity"
+                data = self._api("/actress/library", {"page": pg, "size": PAGE, "sort": sort}, dl)
+                box = (data or {}).get("items") or {}
+                return self._page([self._vod_actress(a) for a in box.get("items") or []], pg, box.get("total"))
+            if tid == "rank":
+                path = "/actress/ranking/newcomer" if ext.get("rank") == "newcomer" else "/actress/ranking/hot"
+                data = self._api(path, {"page": pg, "size": PAGE}, dl)
+                box = (data or {}).get("items") or {}
+                return self._page([self._vod_actress(a) for a in box.get("items") or []], pg, box.get("total"))
+        except Exception:
+            pass
+        return self._page([], pg, 0)
+
+    # ---------- 详情 ----------
+    def detailContent(self, array):
+        ids = array if isinstance(array, (list, tuple)) else [array]
+        out = []
+        for raw in ids:
+            for one in str(raw).split("$$$"):
+                one = one.strip()
+                if not one or one == "fail":
+                    continue
+                try:
+                    v = self._detail(one)
+                except Exception:
+                    v = None
+                out.append(v or {"vod_id": one, "vod_name": "加载失败: 详情取不到",
+                                  "vod_pic": "", "vod_remarks": "返回重试"})
+        return {"list": out}
+
+    def _ep(self, title, vid):
+        name = re.sub(r"[$#\n]", " ", str(title or "").strip())[:70] or ("视频%s" % vid)
+        return "%s$%s" % (name, vid)
+
+    def _detail(self, one):
+        dl = time.time() + 12
+        if one.startswith("ac:"):
+            return self._detail_actress(one[3:], dl)
+        if one.startswith("dr:"):
+            data = self._api("/drama/%s" % urllib.parse.quote(one[3:], safe=""), deadline=dl)
+            if not isinstance(data, dict) or data.get("id") in (None, ""):
+                return None
+            eps = ["第%s集$dr:%s:%s" % (e["episodeNo"], data["id"], e["episodeNo"])
+                   for e in (data.get("episodes") or [])
+                   if isinstance(e, dict) and e.get("episodeNo") not in (None, "")]
+            out = self._vod_drama(data)
+            out["vod_content"] = str(data.get("blurb") or "")[:3000]
+            if eps:
+                out["vod_play_from"], out["vod_play_url"] = "短剧", "#".join(eps)
+            return out
+        if one.startswith("sv:"):
+            data = self._api("/short-video/%s" % urllib.parse.quote(one[3:], safe=""), deadline=dl)
+            det = (data or {}).get("detail") if isinstance(data, dict) else None
+            if not isinstance(det, dict):
+                return None
+            out = self._vod_short(det)
+            out["vod_play_from"] = "短视频"
+            out["vod_play_url"] = "正片$sv:%s" % det["id"]
+            return out
+        vid = one[2:] if one.startswith("v:") else one
+        data = self._cached(("dv", vid), 120,
+                             lambda: self._api("/video/%s" % urllib.parse.quote(vid, safe=""), deadline=dl))
+        det = (data or {}).get("detail") if isinstance(data, dict) else None
+        if not isinstance(det, dict):
+            return None
+        out = self._vod(det)
+        if not out:
+            return None
+        out["type_name"] = str(det.get("categoryName") or "")
+        out["vod_play_from"] = "女优库"
+        out["vod_play_url"] = "正片$%s" % det["id"]
+        return out
+
+    def _detail_actress(self, aid, dl):
+        qid = urllib.parse.quote(str(aid), safe="")
+        data = self._api("/actress/%s" % qid, {"page": 1, "size": 30}, dl)
+        det = (data or {}).get("detail") if isinstance(data, dict) else None
+        if not isinstance(det, dict):
+            return None
+        box = det.get("videos") or {}
+        vids, page = list(box.get("items") or []), 1
+        while box.get("hasMore") and page < 4 and len(vids) < 120 and time.time() < dl:
+            page += 1
+            more = self._api("/actress/%s" % qid, {"page": page, "size": 30}, dl)
+            mdet = (more or {}).get("detail") if isinstance(more, dict) else None
+            if not isinstance(mdet, dict):
+                break
+            box = mdet.get("videos") or {}
+            if not box.get("items"):
+                break
+            vids.extend(box["items"])
+        eps = [self._ep(v.get("title") or v.get("code"), v["id"]) for v in vids
+               if isinstance(v, dict) and v.get("id") not in (None, "")
+               and not self._bad(v.get("title"))]
+        info = ["%s: %s" % (lb, det[k]) for lb, k in
+                (("生日", "birthday"), ("身高", "height"), ("罩杯", "cupSize"),
+                 ("出道", "debutYear"), ("作品数", "workCount"))
+                if det.get(k) not in (None, "", 0)]
+        out = {"vod_id": "ac:%s" % det["id"],
+               "vod_name": str(det.get("nameZh") or det.get("nameJa") or ""),
+               "vod_pic": self._fix(det.get("coverUrl") or det.get("avatarUrl") or det.get("sourceImageUrl")),
+               "vod_actor": str(det.get("nameZh") or ""),
+               "vod_content": ((str(det.get("bio") or "") + "\n\n" + "\n".join(info)).strip())[:3000],
+               "vod_remarks": ("%s部作品" % det["workCount"]) if det.get("workCount") else "女优"}
+        if eps:
+            out["vod_play_from"], out["vod_play_url"] = "女优作品", "#".join(eps)
+        return out
+
+    # ---------- 搜索 ----------
+    def searchContent(self, key, quick=False, pg="1"):
+        try:
+            pg = max(1, int(pg or 1))
+        except Exception:
+            pg = 1
+        key = str(key or "").strip()
+        if not key:
+            return self._page([], pg, 0)
+        data = self._api("/search/multi",
+                         {"q": key, "page": pg, "size": PAGE, "recommendSize": 8,
+                          "types": "video,short_video,drama,actress"},
+                         deadline=time.time() + 12)
+        conv = {"video": self._vod, "short_video": self._vod_short,
+                "drama": self._vod_drama, "actress": self._vod_actress}
+        items, total = [], 0
+        for t in (data or {}).get("tabs") or []:
+            if not isinstance(t, dict) or t.get("type") not in conv:
+                continue
+            items += [conv[t["type"]](v) for v in t.get("items") or []]
+            if t["type"] == "video":
+                total = t.get("total") or 0
+        return self._page(items, pg, total or len(items))
+
+    # ---------- 播放 ----------
+    def playerContent(self, flag, id, vipFlags=None):
+        raw = str(id or "").strip()
+        header = {"User-Agent": UA, "Referer": self.host + "/", "Accept": "*/*"}
+        url = ""
+        for _ in range(2):
+            try:
+                url = self._resolve(raw)
+            except Exception:
+                url = ""
+            if url:
+                break
+            time.sleep(0.3)
+        if url:
+            return {"parse": 0, "url": url, "header": header}
+        if raw and raw != "fail":
+            return {"parse": 1, "url": self.host + "/video/" + urllib.parse.quote(raw.split(":")[-1], safe=""),
+                    "header": header}
+        return {"parse": 0, "url": "", "header": {}}
+
+    def _resolve(self, raw):
+        dl = time.time() + 10
+        if raw.startswith("http"):
+            return raw
+        if raw.startswith("sv:"):
+            data = self._api("/short-video/%s" % urllib.parse.quote(raw[3:], safe=""), deadline=dl)
+            det = (data or {}).get("detail") if isinstance(data, dict) else None
+            return self._fix(det.get("sourceUrl")) if isinstance(det, dict) else ""
+        if raw.startswith("dr:"):
+            p = raw.split(":")
+            if len(p) >= 3:
+                data = self._api("/drama/%s/episodes/%s/play" % (p[1], p[2]), deadline=dl)
+                if isinstance(data, dict):
+                    return self._fix(data.get("playUrl") or data.get("sourceUrl"))
+            return ""
+        vid = raw[2:] if raw.startswith("v:") else raw
+        data = self._cached(("dv", vid), 120,
+                             lambda: self._api("/video/%s" % urllib.parse.quote(vid, safe=""), deadline=dl))
+        det = (data or {}).get("detail") if isinstance(data, dict) else None
+        return self._fix(det.get("sourceUrl")) if isinstance(det, dict) else ""
+
+    def localProxy(self, param):
+        if isinstance(param, str):
+            try:
+                param = json.loads(param)
+            except Exception:
+                param = {"url": param}
+        if not isinstance(param, dict):
+            return [400, "text/plain", "bad param"]
+        url = str(param.get("url") or param.get("u") or "").strip()
+        if url and not url.startswith("http"):
+            try:
+                url = base64.urlsafe_b64decode(url + "=" * (-len(url) % 4)).decode("utf-8", "ignore")
+            except Exception:
+                url = ""
+        if not url.startswith("http"):
+            return [400, "text/plain", "no url"]
+        txt = self._get(url.replace(self.host, "", 1) if url.startswith(self.host) else url,
+                        deadline=time.time() + 10) if url.startswith(self.host) else None
+        if txt is None:
+            return [502, "text/plain", "upstream error"]
+        return [200, "application/vnd.apple.mpegurl", txt]
+
+    def getDependence(self):
+        return []
 
     def action(self, action):
         return ""
-
-    # ---- 请求层: 单请求5秒, 总时限12秒, 失败不缓存 ----
-    def _api(self, ep, params=None):
-        cache_key = ep + json.dumps(params or {}, sort_keys=True, ensure_ascii=False)
-        if cache_key in self._cache:
-            return self._cache[cache_key]
-        body = {"site": 1, "device": 1, "timestamp": int(time.time() * 1000)}
-        if params:
-            body.update(params)
-        sign_str = "".join("%s=%s&" % (k, body[k]) for k in sorted(body)) + self.sign_key
-        body["encode_sign"] = hashlib.md5(sign_str.encode()).hexdigest()
-        iv = (self.iv0 + self.suffix).encode()
-        enc = base64.b64encode(
-            _aes_cbc_encrypt(self.key, iv, json.dumps(body).encode())
-        ).decode()
-        last_err = "未知错误"
-        while True:
-            remain = self._deadline - time.time()
-            if remain <= 0:
-                raise TimeoutError("超过12秒总时限: " + last_err)
-            try:
-                if requests is not None:
-                    r = requests.post(
-                        self.host + "/api/" + ep,
-                        json={"post-data": enc},
-                        headers={"suffix": self.suffix, "lang": "zh",
-                                 "User-Agent": self.ua},
-                        timeout=min(5, remain),
-                    )
-                    j = r.json()
-                else:
-                    import urllib.request
-                    req = urllib.request.Request(
-                        self.host + "/api/" + ep,
-                        data=json.dumps({"post-data": enc}).encode(),
-                        headers={"suffix": self.suffix, "lang": "zh",
-                                 "User-Agent": self.ua,
-                                 "Content-Type": "application/json"},
-                    )
-                    with urllib.request.urlopen(req, timeout=min(5, remain)) as resp:
-                        j = json.loads(resp.read().decode())
-                iv2 = (self.iv0 + j.get("suffix", self.suffix)).encode()
-                plain = _aes_cbc_decrypt(self.key, iv2, base64.b64decode(j["data"]))
-                data = json.loads(plain.decode())
-                self._cache[cache_key] = data  # 只缓存成功结果
-                return data
-            except Exception as e:
-                last_err = "%s: %s" % (type(e).__name__, e)
-                if time.time() >= self._deadline:
-                    raise TimeoutError(last_err)
-
-    def _pic(self, path):
-        if not path:
-            return ""
-        try:
-            proxy = self.getProxyUrl()
-        except Exception:
-            proxy = ""
-        if proxy:
-            return proxy + "&do=py&url=" + base64.b64encode(path.encode()).decode()
-        return ""
-
-    def _vod(self, v):
-        title = v.get("title") or ""
-        if _BAD.search(title):
-            return None
-        actor = (v.get("actor") or {}).get("name", "")
-        priv = v.get("private", 0)
-        remark = "免费" if priv == 0 else ("需登录" if priv == 1 else "VIP")
-        if v.get("subtitle"):
-            remark += " 中字"
-        if v.get("play"):
-            remark += " " + str(v["play"]) + "播放"
-        return {
-            "vod_id": str(v.get("id", "")),
-            "vod_name": title,
-            "vod_pic": self._pic(v.get("thumb") or v.get("preview") or ""),
-            "vod_remarks": remark,
-            "vod_actor": actor,
-        }
-
-    def _err_list(self, err):
-        return [{
-            "vod_id": "error",
-            "vod_name": "加载失败: " + str(err)[:80],
-            "vod_pic": "",
-            "vod_remarks": "点返回重试",
-        }]
-
-    def homeContent(self, filter=None):
-        self._deadline = time.time() + 12
-        return {
-            "class": [{"type_id": tid, "type_name": name} for tid, name in _CATS],
-            "filters": {},
-        }
-
-    def homeVideoContent(self):
-        return {"list": []}
-
-    def categoryContent(self, tid, pg=1, filter=None, extend=None):
-        self._deadline = time.time() + 12
-        page = int(pg or 1)
-        try:
-            if tid == "actor":
-                d = self._api("actor/lists", {"page": page, "limit": 30, "order": 1})
-                data = d.get("data") or {}
-                lst = []
-                for a in data.get("data") or []:
-                    if _BAD.search(a.get("name") or ""):
-                        continue
-                    lst.append({
-                        "vod_id": "actor_" + str(a.get("id", "")),
-                        "vod_name": a.get("name", ""),
-                        "vod_pic": self._pic(a.get("image") or ""),
-                        "vod_remarks": str(a.get("video_count", "")) + "部",
-                    })
-                return {"page": page, "pagecount": data.get("last_page", page),
-                        "limit": 30, "total": data.get("total", len(lst)), "list": lst}
-            if tid == "hot":
-                d = self._api("video/hotLists", {"page": page, "limit": 20, "order": 3})
-            elif tid == "free":
-                d = self._api("video/lists", {"page": page, "limit": 20, "type": 3})
-            elif tid == "recommend":
-                d = self._api("video/indexLists", {"page": page, "limit": 20, "type": 1})
-            else:
-                d = self._api("video/lists", {"page": page, "limit": 20})
-            data = d.get("data") or {}
-            lst = [x for x in (self._vod(v) for v in data.get("data") or []) if x]
-            return {"page": page, "pagecount": data.get("last_page", page),
-                    "limit": 20, "total": data.get("total", len(lst)), "list": lst}
-        except Exception as e:
-            return {"page": page, "pagecount": page, "limit": 20,
-                    "total": 1, "list": self._err_list(e)}
-
-    def detailContent(self, ids):
-        self._deadline = time.time() + 12
-        vid = ids[0] if isinstance(ids, (list, tuple)) else ids
-        vid = str(vid or "")
-        try:
-            if vid.startswith("actor_"):
-                aid = vid[6:]
-                d = self._api("video/lists", {"page": 1, "limit": 20, "actor_id": aid})
-                data = d.get("data") or {}
-                eps = []
-                for v in data.get("data") or []:
-                    if _BAD.search(v.get("title") or ""):
-                        continue
-                    name = (v.get("mash") or str(v.get("id")))[:30]
-                    eps.append(name + "$" + str(v.get("id")))
-                return {"list": [{
-                    "vod_id": vid, "vod_name": "女优作品",
-                    "vod_pic": "", "vod_play_from": "女优库",
-                    "vod_play_url": "#".join(eps) or "无作品$0",
-                }]}
-            d = self._api("video/info", {"vid": vid})
-            v = d.get("data") or {}
-            if not v:
-                raise ValueError(d.get("msg") or "视频不存在")
-            title = v.get("title") or ""
-            tags = " ".join(t.get("name", "") for t in v.get("tags") or []
-                            if not _BAD.search(t.get("name") or ""))
-            return {"list": [{
-                "vod_id": vid,
-                "vod_name": title,
-                "vod_pic": self._pic(v.get("thumb") or v.get("preview") or ""),
-                "vod_actor": (v.get("actor") or {}).get("name", ""),
-                "vod_content": (v.get("description") or "") + " " + tags,
-                "vod_play_from": "女优库",
-                "vod_play_url": "播放$" + vid,
-            }]}
-        except Exception as e:
-            return {"list": [{
-                "vod_id": vid or "error",
-                "vod_name": "加载失败: " + str(e)[:80],
-                "vod_pic": "", "vod_play_from": "女优库",
-                "vod_play_url": "重试$" + (vid or "0"),
-            }]}
-
-    def searchContent(self, key, quick=False, pg="1"):
-        self._deadline = time.time() + 12
-        page = int(pg or 1)
-        try:
-            d = self._api("video/lists",
-                          {"page": page, "limit": 20, "keyword": key})
-            data = d.get("data") or {}
-            lst = [x for x in (self._vod(v) for v in data.get("data") or []) if x]
-            if not lst:
-                lst = [{"vod_id": "error", "vod_name": "无搜索结果: " + str(key),
-                        "vod_pic": "", "vod_remarks": ""}]
-            return {"page": page, "pagecount": data.get("last_page", page),
-                    "limit": 20, "total": data.get("total", len(lst)), "list": lst}
-        except Exception as e:
-            return {"page": page, "pagecount": page, "limit": 20,
-                    "total": 1, "list": self._err_list(e)}
-
-    def playerContent(self, flag, ids, vipFlags=None):
-        self._deadline = time.time() + 12
-        vid = ids[0] if isinstance(ids, (list, tuple)) else ids
-        try:
-            d = self._api("video/getVideoUrl", {"vid": str(vid)})
-            url = d.get("data") or ""
-            if d.get("code") != 1 or not url:
-                return {"parse": 0, "jx": 0, "url": "",
-                        "header": {"User-Agent": self.ua},
-                        "msg": "加载失败: " + (d.get("msg") or "无播放地址")
-                               + " (VIP/需登录的片源内播不了)"}
-            return {"parse": 0, "jx": 0, "url": url,
-                    "header": {"User-Agent": self.ua, "Referer": self.host + "/"},
-                    "format": "application/x-mpegURL"}
-        except Exception as e:
-            return {"parse": 0, "jx": 0, "url": "",
-                    "header": {"User-Agent": self.ua},
-                    "msg": "加载失败: " + str(e)[:80]}
-
-    def localProxy(self, param):
-        try:
-            if isinstance(param, str):
-                param = json.loads(param)
-            path = base64.b64decode(param.get("url", "")).decode()
-            url = "https://yik.yanyunhome.com" + path + ".txt?size=600x600"
-            if requests is not None:
-                r = requests.get(url, headers={"User-Agent": self.ua}, timeout=5)
-                text = r.text
-            else:
-                import urllib.request
-                req = urllib.request.Request(url, headers={"User-Agent": self.ua})
-                with urllib.request.urlopen(req, timeout=5) as resp:
-                    text = resp.read().decode()
-            if "," in text:
-                text = text.split(",", 1)[1]
-            return [200, "image/jpeg", base64.b64decode(text), {}]
-        except Exception as e:
-            return [500, "text/plain", ("加载失败: " + str(e)).encode(), {}]

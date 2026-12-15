@@ -1,0 +1,540 @@
+# -*- coding: utf-8 -*-
+# XXXOOAV (入口 https://hexi-bqal-xleq.xxxooav-108.com/xxoo) TVBox Python 源（通用壳）
+#
+# 站点结构（2026-12-15 实测）：
+#   入口 /xxoo 为首页；栏目 = 首页专题区 14 个 + 导航分类 /t/<id>/ 共 60+ 个，
+#         每次从首页动态取并集，站方增删栏目自动跟随；取不到时用内置兜底表。
+#   分类：/t/<id>/ 每页 50 条，翻页 /t/<id>-<页>/；个别栏目走
+#         /show/<id>/（翻页 /show/<id>/page/<页>/），本源自动兜底切换。
+#   列表：section.item-box 内有 /voddetail/<id>/、标题、封面、时长。
+#   详情：/voddetail/<id>/ —— h1 标题、日期、所属分类（/t/<id>/）、演员、
+#         简介、海报、播放线路区（vod-episodes，可多条线路多集，
+#         集链接 /v/<id>-<sid>-<nid>/）、相关推荐区（info-xg-box）。
+#         本源详情字段与原站一一对应。
+#   播放：/v/<id>-<sid>-<nid>/ 页 player_aaaa JSON 的 url 为 m3u8 直链
+#         （encrypt 0 明文/1 base64/2 base64+unescape 均已处理）。
+#   搜索：/s/?wd=<词>&page=<页>；标签搜索 /s/wd/<词>/。
+#
+# 相关跳转与返回栈（C -> B -> A）：
+#   通用壳协议没有"详情页内再推一个详情页"的接口，所以相关推荐做成详情 B
+#   下面的最后一条线路「相关推荐」，每集就是一条相关视频。点相关视频打开
+#   播放页 C 压在详情 B 之上：C 返回 -> B，B 返回 -> 列表 A；
+#   不会把 B 替换掉（那才会 C 直接回 A），也不会退出。
+#   所属分类填在 type_name、演员填在 vod_actor，壳子点它们走搜索/分类
+#   新页面，返回同样回详情 B。vod_id 只存站内数字 id，换域名后仍能打开。
+#
+# 自动更换域名（本站是轮换镜像域名）：
+#   页面里带 data-domain 永久域名标记（实测 xxxooav01.com）。本源每次拿到
+#   页面都更新永久域名；当前镜像失效时，依次访问永久域名/www/入口根域名的
+#   /xxoo 入口跟随跳转发现新镜像，校验通过后自动切过去重试同一路径；
+#   失败域名冷却 10 分钟。extend 可传 JSON：
+#   {"host": "https://新镜像", "hosts": ["https://备用1", "https://备用2"]}
+#   或直接传一个域名 URL 字符串，新镜像优先使用。
+import sys
+import re
+import json
+import time
+import base64
+import html as _html
+import urllib.request
+import urllib.error
+import urllib.parse
+import http.cookiejar
+
+sys.path.append('..')
+try:
+    from base.spider import Spider as _BaseSpider
+except Exception:
+    _BaseSpider = object
+
+UA = ('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36')
+ENTRY_HOST = 'https://hexi-bqal-xleq.xxxooav-108.com'
+PORTAL_DOMAINS = ['xxxooav01.com', 'xxxooav-108.com']
+# 首页取不到时的兜底栏目表（id, 名称）：专题区在前，其余分类随后
+FALLBACK_TYPES = [
+    (247, 'AI短剧'), (2, '国产传媒'), (163, '国产视频'), (232, '网曝黑料'),
+    (236, '主播大秀'), (235, '国产自/偷拍'), (233, 'AV解说'), (86, '女优'),
+    (141, '日本番號'), (1, '日本有码'), (5, '日本无码'), (30, '欧美'),
+    (164, '成人动漫'), (85, '伦理电影'), (48, '国产自拍'), (231, '抖阴视频'),
+    (239, '鲸鱼传媒'), (96, '相澤南'), (17, '国产精品'), (18, '国产剧情'),
+    (227, '综合传媒'), (38, '麻豆合集'), (111, '天美传媒'), (112, '果冻传媒'),
+    (114, '精东影业'), (128, '糖心VLOG'), (130, '星空传媒'), (168, 'MIDE'),
+    (45, '国模私拍'), (67, '空姐模特'), (69, '国产学生'), (70, '人妻熟女'),
+    (74, '国产 OL'), (75, '国产名人'), (36, '丝袜美腿'), (53, '绝美少女'),
+    (58, '日本口爆'), (234, '萝莉少女'), (6, '强奸乱伦'), (7, '日本巨乳'),
+    (9, '制服诱惑'), (10, '人妻熟女'), (11, '日本调教'), (12, '日本出轨'),
+    (13, '中文字幕'), (16, '日本素人'), (32, '巨乳无码'), (35, '制服无码'),
+    (89, '波多野结衣'), (87, '三上悠亚'), (88, '高桥圣子'), (90, '葵司'),
+    (93, '桃乃木香奈'), (103, '松本一香'), (205, '篠田優'), (215, '川上奈奈美'),
+    (225, '综合番号'), (142, '200GANA'), (146, '259LUXU'), (143, '300MIUM'),
+    (149, '300MAAN'), (190, 'MIAA'), (191, 'SSIS'), (186, 'STARS'),
+    (29, '成人动漫'),
+]
+
+
+class Spider(_BaseSpider):
+    def __init__(self):
+        self.hosts = [ENTRY_HOST]
+        self.host = ENTRY_HOST
+        self.siteUrl = self.host
+        self._ua = UA
+        self._portal = list(PORTAL_DOMAINS)
+        self._bad_until = {}
+        self._classes = None
+        self._home_items = None
+        self._meta = {}
+        self._play_cache = {}
+        self._opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    # ------------------------------------------------------------ 基础/域名
+    def init(self, extend=''):
+        if isinstance(extend, dict):
+            extend = json.dumps(extend)
+        try:
+            extra = []
+            if isinstance(extend, str) and extend.strip():
+                ext = extend.strip()
+                if ext.startswith('{'):
+                    cfg = json.loads(ext)
+                    if isinstance(cfg, dict):
+                        if cfg.get('host'):
+                            extra.append(str(cfg['host']))
+                        for h in cfg.get('hosts') or []:
+                            extra.append(str(h))
+                elif ext.startswith('http'):
+                    extra.append(ext)
+            extra = [h.rstrip('/') for h in extra if h.startswith('http')]
+            # extend 里可能带 /xxoo 入口路径，只保留域名部分
+            extra = ['%s://%s' % (urllib.parse.urlparse(h).scheme,
+                                  urllib.parse.urlparse(h).netloc) for h in extra]
+            if extra:
+                self.hosts = extra + [h for h in self.hosts if h not in extra]
+                self.host = self.hosts[0]
+                self.siteUrl = self.host
+        except Exception:
+            pass
+
+    def getName(self):
+        return 'XXXOOAV'
+
+    @staticmethod
+    def _valid(page):
+        if not page or len(page) < 2000:
+            return False
+        if 'Just a moment' in page or 'cf_chl' in page:
+            return False
+        return ('/voddetail/' in page) or ('player_aaaa' in page)
+
+    def _fetch_once(self, host, path):
+        req = urllib.request.Request(host + path, headers={
+            'User-Agent': self._ua,
+            'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8',
+            'Accept-Language': 'zh-CN,zh;q=0.9',
+            'Referer': host + '/xxoo',
+        })
+        with self._opener.open(req, timeout=20) as r:
+            final = r.geturl()
+            data = r.read()
+            charset = r.headers.get_content_charset() or 'utf-8'
+        page = data.decode(charset, 'ignore')
+        real_host = host
+        try:
+            u = urllib.parse.urlparse(final)
+            if u.netloc:
+                real_host = u.scheme + '://' + u.netloc
+        except Exception:
+            pass
+        return real_host, page
+
+    def _adopt(self, host, page):
+        self.host = host
+        self.siteUrl = host
+        if host not in self.hosts:
+            self.hosts.insert(0, host)
+        self._bad_until.pop(host, None)
+        # 更新永久域名标记，下次镜像失效时靠它发现新镜像
+        m = re.search(r'data-domain="([\w.-]+)"', page or '')
+        if m and m.group(1) not in self._portal:
+            self._portal.insert(0, m.group(1))
+
+    def _discover(self):
+        """当前镜像失效时，经永久域名入口发现新镜像，返回新 host 或 ''。"""
+        candidates = []
+        for domain in self._portal:
+            candidates.append('https://' + domain)
+            candidates.append('https://www.' + domain)
+        for host in candidates:
+            if self._bad_until.get(host, 0) > time.time():
+                continue
+            try:
+                real_host, page = self._fetch_once(host, '/xxoo')
+                if self._valid(page):
+                    self._adopt(real_host, page)
+                    return real_host
+                self._bad_until[host] = time.time() + 600
+            except Exception:
+                self._bad_until[host] = time.time() + 600
+        return ''
+
+    def _get(self, path):
+        """带自动换域名的 GET：当前镜像 -> 备用镜像 -> 永久域名发现新镜像。"""
+        now = time.time()
+        order = [self.host] + [h for h in self.hosts if h != self.host]
+        order.sort(key=lambda h: 1 if self._bad_until.get(h, 0) > now else 0)
+        last_err = None
+        for host in order:
+            try:
+                real_host, page = self._fetch_once(host, path)
+                if self._valid(page):
+                    self._adopt(real_host, page)
+                    return page
+                self._bad_until[host] = time.time() + 600
+            except Exception as e:
+                last_err = e
+                self._bad_until[host] = time.time() + 600
+        # 已知镜像全失效：经永久域名入口找新镜像，再重试同一路径
+        new_host = self._discover()
+        if new_host:
+            real_host, page = self._fetch_once(new_host, path)
+            if self._valid(page):
+                self._adopt(real_host, page)
+                return page
+        if last_err:
+            raise last_err
+        return ''
+
+    @staticmethod
+    def _clean(s):
+        s = re.sub(r'<[^>]+>', ' ', s or '')
+        return re.sub(r'\s+', ' ', _html.unescape(s)).strip()
+
+    def _abs(self, u):
+        if not u:
+            return ''
+        u = _html.unescape(u.strip())
+        if u.startswith('//'):
+            return 'https:' + u
+        return urllib.parse.urljoin(self.host + '/', u)
+
+    @staticmethod
+    def _vid_of(raw):
+        m = re.search(r'/voddetail/(\d+)', str(raw or ''))
+        if m:
+            return m.group(1)
+        m = re.search(r'^(\d+)(?:-\d+-\d+)?$', str(raw or '').strip())
+        return m.group(1) if m else ''
+
+    # ------------------------------------------------------------ 列表解析
+    def _parse_list(self, page):
+        items = []
+        seen = set()
+        for chunk in re.split(r'class="item-box"', page or '')[1:]:
+            m = re.search(r'href="/voddetail/(\d+)/"', chunk)
+            if not m:
+                continue
+            vid = m.group(1)
+            if vid in seen:
+                continue
+            seen.add(vid)
+            title = ''
+            tm = re.search(r'<h2[^>]*>\s*<a[^>]+title="([^"]+)"', chunk)
+            if not tm:
+                tm = re.search(r'<a[^>]+href="/voddetail/\d+/"[^>]*title="([^"]+)"', chunk)
+            if tm:
+                title = _html.unescape(tm.group(1)).strip()
+            if not title:
+                hm = re.search(r'<h2[^>]*>(.*?)</h2>', chunk, re.S)
+                title = self._clean(hm.group(1)) if hm else vid
+            pic = ''
+            pm = re.search(r'<img[^>]+(?:data-src|data-original|src)="([^"]+)"', chunk)
+            if pm:
+                pic = self._abs(pm.group(1))
+            remarks = ''
+            am = re.search(r'class="item-auxiliary">(.*?)</span>', chunk, re.S)
+            if am:
+                remarks = self._clean(re.sub(r'<!--.*?-->', '', am.group(1),
+                                             flags=re.S))
+            self._meta[vid] = {'pic': pic, 'name': title, 'remarks': remarks}
+            items.append({'vod_id': vid, 'vod_name': title, 'vod_pic': pic,
+                          'vod_remarks': remarks})
+        return items
+
+    @staticmethod
+    def _pagecount(page, pg):
+        nums = [int(x) for x in re.findall(r'/page/(\d+)/', page or '')]
+        nums += [int(x) for x in re.findall(r'/t/\d+-(\d+)/', page or '')]
+        return max(nums) if nums else pg
+
+    # ------------------------------------------------------------ 首页/栏目
+    def _load_home(self):
+        page = self._get('/xxoo')
+        # 专题区：section 标题（f-180）与紧随的 /show/<id>/ 更多链接配对
+        heads = [self._clean(x) for x in
+                 re.findall(r'class="[^"]*f-180[^"]*"[^>]*>(.*?)</', page, re.S)]
+        shows = re.findall(r'href="/show/(\d+)/"', page)
+        ordered = []
+        names = {}
+        for sid, head in zip(shows, heads):
+            if sid not in ordered:
+                ordered.append(sid)
+            if head:
+                names.setdefault(sid, head)
+        # 导航分类 /t/<id>/
+        for m in re.finditer(r'href="/t/(\d+)/"[^>]*>(.*?)</a>', page, re.S):
+            tid, txt = m.group(1), self._clean(m.group(2))
+            if tid not in ordered:
+                ordered.append(tid)
+            if txt and len(txt) <= 10 and tid not in names:
+                names[tid] = txt
+        if len(ordered) >= 20:
+            self._classes = [{'type_id': 't:' + tid,
+                              'type_name': names.get(tid, '栏目' + tid)}
+                             for tid in ordered]
+        else:
+            self._classes = [{'type_id': 't:%d' % i, 'type_name': n}
+                             for i, n in FALLBACK_TYPES]
+        self._home_items = self._parse_list(page)[:60]
+        return page
+
+    def homeContent(self, filter=None):
+        try:
+            if self._classes is None:
+                self._load_home()
+        except Exception:
+            if self._classes is None:
+                self._classes = [{'type_id': 't:%d' % i, 'type_name': n}
+                                 for i, n in FALLBACK_TYPES]
+        return {'class': self._classes, 'filters': {},
+                'list': self._home_items or []}
+
+    def homeVideoContent(self):
+        try:
+            if self._home_items is None:
+                self._load_home()
+            return {'list': self._home_items or []}
+        except Exception:
+            return {'list': []}
+
+    def categoryContent(self, tid, pg=1, filter=None, extend=None):
+        pg = int(pg or 1)
+        tid = str(tid or '')
+        cid = tid[2:] if tid.startswith('t:') else tid
+        if not cid.isdigit():
+            cid = '163'
+        try:
+            path = '/t/%s/' % cid if pg <= 1 else '/t/%s-%d/' % (cid, pg)
+            page = self._get(path)
+            items = self._parse_list(page)
+            if not items:
+                # 个别栏目只在 /show/ 下有列表
+                path = ('/show/%s/' % cid if pg <= 1
+                        else '/show/%s/page/%d/' % (cid, pg))
+                page = self._get(path)
+                items = self._parse_list(page)
+            return {'list': items, 'page': pg,
+                    'pagecount': self._pagecount(page, pg),
+                    'limit': 90, 'total': 999999}
+        except Exception:
+            return {'list': [], 'page': pg, 'pagecount': 1, 'limit': 90, 'total': 0}
+
+    # ------------------------------------------------------------ 详情
+    @staticmethod
+    def _ep_name(title):
+        name = re.sub(r'[$#]+', ' ', title or '').strip()
+        return name[:30] or '相关视频'
+
+    def detailContent(self, ids):
+        raw = ids[0] if isinstance(ids, (list, tuple)) and ids else ids
+        vid = self._vid_of(raw)
+        vod = {'vod_id': vid, 'vod_name': '', 'vod_pic': '', 'vod_remarks': '',
+               'vod_content': '', 'type_name': '', 'vod_year': '', 'vod_area': '',
+               'vod_actor': '', 'vod_director': '',
+               'vod_play_from': '播放', 'vod_play_url': '正片$' + vid}
+        if not vid:
+            return {'list': [vod]}
+        try:
+            page = self._get('/voddetail/%s/' % vid)
+        except Exception:
+            meta = self._meta.get(vid) or {}
+            vod['vod_name'] = meta.get('name', '')
+            vod['vod_pic'] = meta.get('pic', '')
+            vod['vod_remarks'] = meta.get('remarks', '')
+            return {'list': [vod]}
+
+        m = re.search(r'<h1[^>]*>(.*?)</h1>', page, re.S)
+        vod['vod_name'] = self._clean(m.group(1)) if m else ''
+        m = re.search(r'<h6[^>]*>(.*?)</h6>', page, re.S)
+        date = self._clean(m.group(1)) if m else ''
+        vod['vod_remarks'] = date
+        if re.match(r'^\d{4}', date):
+            vod['vod_year'] = date[:4]
+        # 所属分类（面包屑/分类块的 /t/<id>/ title）
+        tm = re.search(r'class="detail-info-type".*?href="/t/\d+/" title="([^"]+)"',
+                       page, re.S)
+        if not tm:
+            tm = re.search(r'class="place[^"]*">.*?href="/t/\d+/" title="([^"]+)"',
+                           page, re.S)
+        if tm:
+            vod['type_name'] = _html.unescape(tm.group(1)).strip()
+        # 演员（mdym 标签盒）
+        am = re.search(r'id="mdym"[^>]*>(.*?)</li>', page, re.S)
+        if am:
+            actor = self._clean(am.group(1))
+            if actor and actor != '未知':
+                vod['vod_actor'] = actor
+        # 简介
+        dm = re.search(r'class="tx-text[^"]*">\s*<p>(.*?)</p>', page, re.S)
+        desc = self._clean(dm.group(1)) if dm else ''
+        parts = []
+        if desc and desc != vod['vod_name']:
+            parts.append(desc)
+        if vod['type_name']:
+            parts.append('分类：' + vod['type_name'])
+        if date:
+            parts.append('日期：' + date)
+        vod['vod_content'] = '\n'.join(parts)
+        # 海报
+        pm = re.search(r'detail-image-wrapper.*?<img[^>]+src="([^"]+)"', page, re.S)
+        vod['vod_pic'] = self._abs(pm.group(1)) if pm else \
+            (self._meta.get(vid) or {}).get('pic', '')
+        if not vod['vod_name']:
+            vod['vod_name'] = (self._meta.get(vid) or {}).get('name', '')
+
+        # 播放线路区：每条线路一个 vod-episodes section
+        lines = []
+        episodes = []
+        for sec in re.finditer(r'class="vod-episodes"[^>]*>(.*?)</section>',
+                               page, re.S):
+            body = sec.group(1)
+            sm = re.search(r'vod-episodes-source">(.*?)</p>', body, re.S)
+            source = self._clean(sm.group(1)) if sm else ''
+            source = re.sub(r'^播放[線线]路[:：]\s*', '', source) or '播放'
+            eps = []
+            for lm in re.finditer(
+                    r'class="vod-episode-link[^"]*" href="/v/(\d+-\d+-\d+)/"'
+                    r'(?:[^>]*title="([^"]*)")?[^>]*>(.*?)</a>', body, re.S):
+                ep_id = lm.group(1)
+                ep_name = self._clean(lm.group(3)) or '播放'
+                if ep_name in ('播放影片', '播放'):
+                    ep_name = '正片'
+                eps.append('%s$%s' % (self._ep_name(ep_name), ep_id))
+            if eps:
+                lines.append(source)
+                episodes.append('#'.join(eps))
+        if not lines:
+            lines, episodes = ['播放'], ['正片$' + vid]
+
+        # 相关推荐（info-xg-box）-> 最后一条线路，返回栈 C->B->A
+        related = []
+        rm = re.search(r'class="info-xg-box"(.*)', page, re.S)
+        if rm:
+            for item in self._parse_list(rm.group(1)):
+                if item['vod_id'] != vid:
+                    related.append(item)
+        if related:
+            lines.append('相关推荐')
+            episodes.append('#'.join('%s$%s' % (self._ep_name(i['vod_name']),
+                                                i['vod_id'])
+                                     for i in related))
+        vod['vod_play_from'] = '$$$'.join(lines)
+        vod['vod_play_url'] = '$$$'.join(episodes)
+        return {'list': [vod]}
+
+    # ------------------------------------------------------------ 搜索
+    def searchContent(self, key, quick=False, pg='1'):
+        pg = int(pg or 1)
+        key = str(key or '').strip()
+        try:
+            path = '/s/?wd=%s&page=%d' % (urllib.parse.quote(key), pg)
+            page = self._get(path)
+            items = self._parse_list(page)
+            if not items and pg == 1:
+                page = self._get('/s/wd/%s/' % urllib.parse.quote(key, safe=''))
+                items = self._parse_list(page)
+            return {'list': items, 'page': pg,
+                    'pagecount': self._pagecount(page, pg),
+                    'limit': 90, 'total': 999999}
+        except Exception:
+            return {'list': []}
+
+    # ------------------------------------------------------------ 播放
+    @staticmethod
+    def _extract_play_url(page):
+        m = re.search(r'player_aaaa\s*=\s*(\{.*?\})\s*</script>', page or '', re.S)
+        if not m:
+            m = re.search(r'var player_aaaa\s*=\s*(\{.*?\});', page or '', re.S)
+        if not m:
+            return ''
+        try:
+            data = json.loads(m.group(1))
+        except Exception:
+            return ''
+        url = str(data.get('url') or '')
+        encrypt = str(data.get('encrypt') or '0')
+        try:
+            if encrypt == '1' and url:
+                url = base64.b64decode(url).decode('utf-8', 'ignore')
+            elif encrypt == '2' and url:
+                url = urllib.parse.unquote(
+                    base64.b64decode(url).decode('utf-8', 'ignore'))
+        except Exception:
+            pass
+        return url
+
+    def _resolve_episode(self, raw_id):
+        """集 id 可能是 '<id>-<sid>-<nid>'，也可能是相关推荐的纯 '<id>'。"""
+        raw = str(raw_id or '').strip()
+        m = re.search(r'(\d+-\d+-\d+)', raw)
+        if m:
+            return m.group(1)
+        vid = self._vid_of(raw)
+        if not vid:
+            return ''
+        # 相关推荐点进来：取它详情页的第一集
+        page = self._get('/voddetail/%s/' % vid)
+        lm = re.search(r'class="vod-episode-link[^"]*" href="/v/(\d+-\d+-\d+)/"',
+                       page)
+        return lm.group(1) if lm else vid + '-1-1'
+
+    def playerContent(self, flag, id, vipFlags=None):
+        try:
+            ep = self._resolve_episode(id)
+        except Exception:
+            ep = ''
+        referer = '%s/v/%s/' % (self.host, ep) if ep else self.host + '/xxoo'
+        header = {'User-Agent': self._ua, 'Referer': referer}
+        cached = self._play_cache.get(ep)
+        if cached and time.time() - cached[1] < 600:
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': cached[0], 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(cached[0]) else 'video/mp4'}
+        url = ''
+        if ep:
+            try:
+                page = self._get('/v/%s/' % ep)
+                url = self._extract_play_url(page)
+            except Exception:
+                url = ''
+        if url:
+            self._play_cache[ep] = (url, time.time())
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(url) else 'video/mp4'}
+        return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': referer, 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(referer) else 'video/mp4'}
+
+    def isVideoFormat(self, url):
+        u = (url or '').lower().split('?')[0]
+        return u.endswith(('.mp4', '.m3u8', '.mov', '.mkv'))
+
+    def manualVideoCheck(self):
+        return True
+
+    def getDependence(self):
+        return []
+
+    def action(self, action):
+        return {}
+
+    def destroy(self):
+        return None
+
+    def localProxy(self, param):
+        return [404, 'text/plain', b'Not Found', {}]
