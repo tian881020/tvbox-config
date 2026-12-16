@@ -1205,6 +1205,15 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "Glimmer-MeiRiDaSai",
+      "name": "[瑟]每日大赛-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/meiridasai.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
