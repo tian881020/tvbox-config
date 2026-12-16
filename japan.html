@@ -37,6 +37,17 @@
   video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
   #playTitle{font-size:16px;line-height:1.5;margin:12px 0 4px}
   #playMeta{color:var(--muted);font-size:13px;line-height:1.7;white-space:pre-line}
+
+  .thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#26262a,#17171a);overflow:hidden}
+  .thumb video{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;aspect-ratio:auto}
+  .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font-size:15px;font-weight:700;letter-spacing:1px}
+  .vwrap{position:relative}
+  .vwrap video{display:block}
+  #bigPlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);border:0;border-radius:12px;cursor:pointer}
+  #bigPlay span{width:68px;height:68px;border-radius:50%;background:rgba(229,72,77,.95);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;padding-left:5px}
+  #playStatus{color:#ffb3b5;font-size:13px;line-height:1.7;margin-top:6px;white-space:pre-line}
+  #playStatus button,#unmute{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 18px;font-size:14px;margin-top:6px}
+  #unmute{display:none}
 </style>
 </head>
 <body>
@@ -53,7 +64,8 @@
     <button id="back">‹ 返回</button>
     <div id="listTitle"></div>
     <div id="playerWrap">
-      <video id="video" controls playsinline></video>
+      <div class="vwrap"><video id="video" controls playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="true" x-webkit-airplay="allow" preload="auto" muted></video><button id="bigPlay" aria-label="播放"><span>▶</span></button></div>
+      <div id="playStatus"></div><button id="unmute">🔊 点这里开声音</button>
       <div id="playTitle"></div>
       <div id="playMeta"></div>
     </div>
@@ -83,7 +95,7 @@ const hms = sec => { sec = +sec || 0; if (!sec) return "";
   return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
 
 // API 直连，失败自动换公开 CORS 代理重试（实测直连通，代理只是兜底）
-const PROXIES = [u => u,
+const PROXIES = [u => u, u => u,
   u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
   u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)];
 async function api(path, params) {
@@ -178,6 +190,7 @@ async function loadMore(first) {
       c.dataset.bound = 1;
       c.onclick = () => play(+c.dataset.id);
     });
+    bindThumbs($("grid"));
     if (!$("grid").children.length) {
       $("status").innerHTML = "没抓到作品，换个女优或关键词试试。";
     } else {
@@ -192,9 +205,124 @@ async function loadMore(first) {
 function cardHtml(v) {
   const meta = [v.code, hms(v.durationSeconds)].filter(Boolean).join(" · ");
   return `<div class="card" data-id="${v.id}">
-    <img loading="lazy" src="${esc(fix(v.coverUrl))}" alt="" referrerpolicy="no-referrer">
+${thumbHtml(v)}
     <div class="t">${esc(v.title || v.code || v.id)}</div>
     <div class="m">${esc(meta)}</div></div>`;
+}
+
+
+// ---------- 封面：coverUrl 是加密数据不是图片（实测 octet-stream 乱码），改用 previewClip 预览MP4做封面 ----------
+const thumbIO = ("IntersectionObserver" in window) ? new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    const v = e.target; thumbIO.unobserve(v);
+    if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); }
+  }
+}, {rootMargin: "300px"}) : null;
+function bindThumbs(scope) {
+  scope.querySelectorAll("video.thumbv:not([data-tb])").forEach(v => {
+    v.dataset.tb = 1;
+    v.addEventListener("loadedmetadata", () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch (e) {} });
+    v.addEventListener("seeked", () => v.pause());
+    v.addEventListener("error", () => v.remove(), true);
+    if (thumbIO) thumbIO.observe(v);
+    else if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); }
+  });
+}
+function thumbHtml(v) {
+  const clip = v.previewClip && fix(v.previewClip.url);
+  const ph = `<div class="ph">${esc(v.code || "▶")}</div>`;
+  return clip
+    ? `<div class="thumb">${ph}<video class="thumbv" muted playsinline webkit-playsinline x5-playsinline preload="metadata" data-src="${esc(clip)}"></video></div>`
+    : `<div class="thumb">${ph}</div>`;
+}
+
+// ---------- 播放器增强 ----------
+let playSeq = 0, curPlayId = null, frameTimer = null;
+function setPlayStatus(html) { $("playStatus").innerHTML = html || ""; }
+async function ensureHls() {
+  if (window.Hls) return true;
+  for (const src of ["https://unpkg.com/hls.js@1.5.13/dist/hls.min.js",
+                     "https://cdn.staticfile.org/hls.js/1.5.13/hls.min.js"]) {
+    try {
+      await new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = src; s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+        setTimeout(rej, 8000);
+      });
+      if (window.Hls) return true;
+    } catch (e) {}
+  }
+  return !!window.Hls;
+}
+function tryPlay() {
+  const video = $("video");
+  video.muted = true;
+  const p = video.play();
+  if (p) p.then(() => {
+    $("bigPlay").style.display = "none";
+    $("unmute").style.display = "inline-block";
+  }).catch(() => {
+    $("bigPlay").style.display = "flex";
+    setPlayStatus("自动播放被拦，点画面上的播放按钮。");
+  });
+}
+$("bigPlay").onclick = () => { $("video").muted = false; $("unmute").style.display = "none"; $("video").play().catch(() => {}); $("bigPlay").style.display = "none"; };
+$("unmute").onclick = () => { $("video").muted = false; $("unmute").style.display = "none"; };
+$("video").addEventListener("waiting", () => setPlayStatus("缓冲中…网慢就稍等，或换一部。"));
+$("video").addEventListener("playing", () => { setPlayStatus(""); $("bigPlay").style.display = "none"; if (frameTimer) { clearTimeout(frameTimer); frameTimer = null; } });
+$("video").addEventListener("error", () => { if (curPlayId != null) setPlayStatus("播放出错。\n" + retryBtn()); }, true);
+function retryBtn() { return `<button onclick="play(${curPlayId})">重试播放</button>`; }
+
+// 重试策略：公开CORS代理实测全挂（allorigins超时/codetabs 521等），改重试时重新取详情拿新鲜签名清单直连
+async function startPlayback(url, id) {
+  const seq = ++playSeq;
+  curPlayId = id;
+  const video = $("video");
+  stopVideo();
+  video.muted = true;
+  $("bigPlay").style.display = "none";
+  $("unmute").style.display = "none";
+  setPlayStatus("正在加载画面…");
+  if (frameTimer) clearTimeout(frameTimer);
+  frameTimer = setTimeout(() => {
+    if (seq === playSeq && video.readyState < 2)
+      setPlayStatus("画面加载超时（15秒）。可能是网络或站点慢。\n" + retryBtn());
+  }, 15000);
+  let curUrl = url;
+  const useHls = await ensureHls() && Hls.isSupported();
+  if (seq !== playSeq) return;
+  if (!useHls && video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = url; tryPlay(); return;
+  }
+  if (!useHls) { setPlayStatus("播放器组件加载失败，检查网络后重试。\n" + retryBtn()); return; }
+  let attempt = 0;
+  const launch = async () => {
+    if (attempt > 0) {
+      try { const d = await api("/video/" + id); const u2 = fix(((d && d.detail) || {}).sourceUrl); if (u2) curUrl = u2; } catch (e) {}
+      if (seq !== playSeq) return;
+    }
+    if (seq !== playSeq) return;
+    if (hls) { hls.destroy(); hls = null; }
+    hls = new Hls({maxBufferLength: 30, fragLoadingMaxRetry: 4, manifestLoadingMaxRetry: 2,
+                   levelLoadingMaxRetry: 4, fragLoadingRetryDelay: 800});
+    hls.loadSource(curUrl);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => { if (seq === playSeq) tryPlay(); });
+    hls.on(Hls.Events.ERROR, (ev, data) => {
+      if (seq !== playSeq || !data.fatal) return;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && attempt === 0) { hls.recoverMediaError(); attempt = 99; return; }
+      attempt = attempt >= 99 ? 1 : attempt + 1;
+      if (attempt < 3) {
+        setPlayStatus("播放失败，重新取地址重试中（" + (attempt + 1) + "/3）…");
+        launch();
+      } else {
+        setPlayStatus("播放失败：" + data.type + " / " + data.details + "\n" + retryBtn());
+        $("bigPlay").style.display = "flex";
+      }
+    });
+  };
+  launch();
 }
 
 // ---------- 播放 ----------
@@ -222,25 +350,10 @@ async function play(id) {
       det.releaseDate && "发行：" + det.releaseDate,
       det.durationSeconds && "时长：" + hms(det.durationSeconds)
     ].filter(Boolean).join("\n");
-    const video = $("video");
-    stopVideo();
-    if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({maxBufferLength: 30});
-      hls.loadSource(url);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-      hls.on(Hls.Events.ERROR, (ev, data) => {
-        if (data.fatal) $("playMeta").textContent +=
-          "\n播放失败：" + data.type + " / " + data.details + "，点作品重试或换一部。";
-      });
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = url;
-      video.play().catch(() => {});
-    } else {
-      throw new Error("这个浏览器不支持 HLS 播放");
-    }
+    await startPlayback(url, id);
   } catch (e) {
     $("playTitle").textContent = "播放失败：" + e.message;
+    curPlayId = id; setPlayStatus(retryBtn());
   }
 }
 
