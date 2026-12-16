@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日本无码</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#111;--card:#1c1c1e;--text:#f2f2f2;--muted:#9a9aa0;--accent:#e5484d;--chip:#2a2a2e}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+  header{position:sticky;top:0;z-index:10;background:rgba(17,17,17,.95);padding:12px 14px;border-bottom:1px solid #2a2a2e}
+  header h1{font-size:20px;display:inline-block}
+  header .sub{color:var(--muted);font-size:12px;margin-left:8px}
+  .search{display:flex;gap:8px;margin-top:10px}
+  .search input{flex:1;background:var(--card);border:1px solid #333;border-radius:10px;color:var(--text);padding:10px 12px;font-size:15px;outline:none}
+  .search button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:15px}
+  main{padding:12px 14px;max-width:900px;margin:0 auto}
+  h2{font-size:16px;margin:18px 0 10px}
+  h2:first-child{margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--chip);border:1px solid #3a3a3e;color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .chip:active{background:var(--accent)}
+  .chip.hot{border-color:var(--accent);color:#ffb3b5}
+  #back{display:none;background:none;border:0;color:var(--accent);font-size:16px;padding:4px 0;cursor:pointer}
+  #listTitle{font-size:18px;margin:6px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer}
+  .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#26262a}
+  .card .t{font-size:13px;line-height:1.4;padding:8px 10px 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .m{color:var(--muted);font-size:12px;padding:2px 10px 10px}
+  #more{display:none;width:100%;margin:16px 0;padding:13px;background:var(--card);color:var(--text);border:1px solid #3a3a3e;border-radius:12px;font-size:15px}
+  #status{color:var(--muted);text-align:center;padding:28px 10px;font-size:14px;line-height:1.7}
+  #status button{margin-top:10px;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:15px}
+  #playerWrap{display:none}
+  video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+  #playTitle{font-size:16px;line-height:1.5;margin:12px 0 4px}
+  #playMeta{color:var(--muted);font-size:13px;line-height:1.7;white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+  <h1>日本无码</h1><span class="sub">按女优分栏 · 爬虫聚合</span>
+  <div class="search">
+    <input id="kw" type="search" placeholder="搜番号 / 女优 / 关键词" enterkeyhint="search">
+    <button id="go">搜索</button>
+  </div>
+</header>
+<main>
+  <section id="home"></section>
+  <section id="listView" style="display:none">
+    <button id="back">‹ 返回</button>
+    <div id="listTitle"></div>
+    <div id="playerWrap">
+      <video id="video" controls playsinline></video>
+      <div id="playTitle"></div>
+      <div id="playMeta"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="status"></div>
+    <button id="more">加载更多</button>
+  </section>
+</main>
+<script>
+"use strict";
+// 数据源 avporn.co 游客 JSON API（2026-12-16 实测：API/m3u8/分片/密钥/封面跨域全通，浏览器直连）
+const HOST = "https://avporn.co";
+const PAGE = 20;
+const BAD = /萝莉|少女|学生|女子高生|女高|JK|teen|loli|step|スク水|未成年|幼|乱伦|偷拍/i;
+// [名字, 站内女优ID]，无ID走搜索兜底（与 japan_av.py 一致）
+const TIERS = [
+  ["当红一线", [["石川澪",111],["河北彩花",52],["濑户环奈",null],["七泽米亚",122],["新有菜",15],["逢泽美优",49],["宫下玲奈",46],["美谷朱音",187],["伊藤舞雪",133]]],
+  ["销量榜前排", [["尾崎惠里香",null],["皆月光",65],["沙月惠奈",59],["森日向子",57],["美园和花",53],["弥生美月",63],["松本一香",125]]],
+  ["老牌熟脸", [["桃乃木香奈",110],["相泽南",19],["深田咏美",75],["Julia",23],["波多野结衣",55],["明里䌷",null],["楪可怜",459],["本庄铃",300],["本乡爱",null]]]
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fix = u => !u ? "" : u.startsWith("//") ? "https:" + u : u.startsWith("/") ? HOST + u : u;
+const hms = sec => { sec = +sec || 0; if (!sec) return "";
+  const h = sec/3600|0, m = sec%3600/60|0, s = sec%60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`; };
+
+// API 直连，失败自动换公开 CORS 代理重试（实测直连通，代理只是兜底）
+const PROXIES = [u => u,
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u)];
+async function api(path, params) {
+  const url = HOST + "/api/v1" + path + (params ? "?" + new URLSearchParams(params) : "");
+  let lastErr;
+  for (const wrap of PROXIES) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      const r = await fetch(wrap(url), {signal: ctrl.signal});
+      clearTimeout(timer);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!j || !j.success) throw new Error("接口返回失败");
+      return j.data;
+    } catch (e) { lastErr = e; }
+  }
+  throw new Error(lastErr && lastErr.name === "AbortError" ? "请求超时（12秒）" :
+                  "网络请求失败：" + (lastErr && lastErr.message || lastErr));
+}
+
+// ---------- 首页：女优三档分栏 ----------
+function renderHome() {
+  let html = `<h2>无码专区</h2><div class="chips">
+    <button class="chip hot" data-act="latest">最新无码</button>
+    <button class="chip hot" data-act="popular">热门无码</button></div>`;
+  for (const [tier, list] of TIERS) {
+    html += `<h2>${esc(tier)}</h2><div class="chips">` +
+      list.map(([name, id]) =>
+        `<button class="chip" data-name="${esc(name)}" data-id="${id ?? ""}">${esc(name)}</button>`).join("") +
+      `</div>`;
+  }
+  $("home").innerHTML = html;
+  $("home").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    if (b.dataset.act) openList(b.dataset.act === "latest" ? "最新无码" : "热门无码",
+                                 {kind: "unc", sort: b.dataset.act});
+    else openList(b.dataset.name, b.dataset.id
+      ? {kind: "act", id: b.dataset.id} : {kind: "search", q: b.dataset.name});
+  });
+}
+
+// ---------- 列表 ----------
+let cur = null, page = 0, loading = false, hls = null;
+function openList(title, src) {
+  cur = src; page = 0;
+  $("home").style.display = "none";
+  $("listView").style.display = "block";
+  $("back").style.display = "block";
+  $("playerWrap").style.display = "none";
+  stopVideo();
+  $("listTitle").textContent = title;
+  $("grid").innerHTML = "";
+  window.scrollTo(0, 0);
+  loadMore(true);
+}
+$("back").onclick = () => {
+  stopVideo();
+  $("listView").style.display = "none";
+  $("home").style.display = "block";
+  window.scrollTo(0, 0);
+};
+$("more").onclick = () => loadMore(false);
+
+async function fetchPage(p) {
+  if (cur.kind === "unc") {
+    const d = await api("/video/list", {categoryIds: 3, sort: cur.sort, page: p, size: PAGE});
+    const box = (d && d.videos) || {};
+    return {items: box.items || [], total: box.total || 0, hasMore: box.hasMore};
+  }
+  if (cur.kind === "act") {
+    const d = await api("/actress/" + cur.id, {page: p, size: PAGE});
+    const box = ((d && d.detail) || {}).videos || {};
+    return {items: box.items || [], total: box.total || 0, hasMore: box.hasMore};
+  }
+  const d = await api("/search/multi", {q: cur.q, page: p, size: PAGE, types: "video"});
+  const tab = ((d && d.tabs) || []).find(t => t.type === "video") || {};
+  return {items: tab.items || [], total: tab.total || 0,
+          hasMore: p * PAGE < (tab.total || 0)};
+}
+
+async function loadMore(first) {
+  if (loading) return;
+  loading = true;
+  $("more").style.display = "none";
+  $("status").innerHTML = first ? "正在抓取…" : "加载中…";
+  try {
+    const {items, total, hasMore} = await fetchPage(page + 1);
+    page++;
+    const good = items.filter(v => v && v.id != null && !BAD.test(v.title || ""));
+    $("grid").insertAdjacentHTML("beforeend", good.map(cardHtml).join(""));
+    $("grid").querySelectorAll(".card:not([data-bound])").forEach(c => {
+      c.dataset.bound = 1;
+      c.onclick = () => play(+c.dataset.id);
+    });
+    if (!$("grid").children.length) {
+      $("status").innerHTML = "没抓到作品，换个女优或关键词试试。";
+    } else {
+      $("status").textContent = total ? `共 ${total} 部，已显示 ${$("grid").children.length} 部` : "";
+      $("more").style.display = hasMore ? "block" : "none";
+    }
+  } catch (e) {
+    $("status").innerHTML = "加载失败：" + esc(e.message) +
+      `<br><button onclick="loadMore(${first})">重试</button>`;
+  } finally { loading = false; }
+}
+function cardHtml(v) {
+  const meta = [v.code, hms(v.durationSeconds)].filter(Boolean).join(" · ");
+  return `<div class="card" data-id="${v.id}">
+    <img loading="lazy" src="${esc(fix(v.coverUrl))}" alt="" referrerpolicy="no-referrer">
+    <div class="t">${esc(v.title || v.code || v.id)}</div>
+    <div class="m">${esc(meta)}</div></div>`;
+}
+
+// ---------- 播放 ----------
+function stopVideo() {
+  const v = $("video");
+  if (hls) { hls.destroy(); hls = null; }
+  v.pause(); v.removeAttribute("src"); v.load();
+}
+async function play(id) {
+  $("playerWrap").style.display = "block";
+  $("playTitle").textContent = "正在取播放地址…";
+  $("playMeta").textContent = "";
+  window.scrollTo({top: 0, behavior: "smooth"});
+  try {
+    const d = await api("/video/" + id);
+    const det = (d && d.detail) || {};
+    const url = fix(det.sourceUrl);
+    if (!url) throw new Error("详情里没有播放地址");
+    const actors = (det.actresses || []).map(a => a.nameZh || a.name).filter(Boolean).join(" / ");
+    $("playTitle").textContent = det.title || det.code || "";
+    $("playMeta").textContent = [
+      det.code && "番号：" + det.code,
+      actors && "女优：" + actors,
+      det.studio && "片商：" + det.studio,
+      det.releaseDate && "发行：" + det.releaseDate,
+      det.durationSeconds && "时长：" + hms(det.durationSeconds)
+    ].filter(Boolean).join("\n");
+    const video = $("video");
+    stopVideo();
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({maxBufferLength: 30});
+      hls.loadSource(url);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      hls.on(Hls.Events.ERROR, (ev, data) => {
+        if (data.fatal) $("playMeta").textContent +=
+          "\n播放失败：" + data.type + " / " + data.details + "，点作品重试或换一部。";
+      });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = url;
+      video.play().catch(() => {});
+    } else {
+      throw new Error("这个浏览器不支持 HLS 播放");
+    }
+  } catch (e) {
+    $("playTitle").textContent = "播放失败：" + e.message;
+  }
+}
+
+// ---------- 搜索 ----------
+function doSearch() {
+  const q = $("kw").value.trim();
+  if (q) openList("搜索：" + q, {kind: "search", q});
+}
+$("go").onclick = doSearch;
+$("kw").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+
+renderHome();
+</script>
+</body>
+</html>
