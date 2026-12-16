@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 # SupJav (https://supjav.com/zh/) TVBox Python 源 —— 盲写版 2026-12-16
+# v2(2026-12-16): 写源网络仍 CF 403(Just a moment, curl_cffi chrome131 实测亦403,属IP信誉拦截,
+#   测不准≠失效,手机网络待验)。镜像实查: supjav.tv->ww17停放页、.cc跳博彩、.xyz跳广告、
+#   .one为异站、ww1~3/m/zh子域全断连,全部剔除,只留 supjav.com+www 双域名竞速(原5域名串行最长12秒)。
+#   请求层降级: curl_cffi/cloudscraper 壳里有则用(可选导入),无则 urllib+cookie jar+完整浏览器头;
+#   CF挑战页(Just a moment/challenge-platform)明确判失败不误当内容。
 # 本站对写源网络 Cloudflare 403，无法实测页面。盲写依据（公开资料）：
 #   CatVod AndroidCatVodSpider 的 Supjav.java（结构实证）：
 #     站根 /zh/；栏目 ul.nav>li>a，type_id = href 去掉站根；
@@ -34,6 +39,15 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+import http.cookiejar
+try:
+    from curl_cffi import requests as _curl_requests
+except Exception:
+    _curl_requests = None
+try:
+    import cloudscraper as _cloudscraper
+except Exception:
+    _cloudscraper = None
 
 try:
     from base.spider import Spider as _BaseSpider
@@ -47,7 +61,7 @@ except Exception:
 
 UA = ('Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36')
-HOSTS = ['https://supjav.com', 'https://www.supjav.com', 'https://supjav.tv', 'https://supjav.cc', 'https://supjav.xyz']
+HOSTS = ['https://supjav.com', 'https://www.supjav.com']
 PLAY_HOST = 'https://lk1.supremejav.com'
 BAD = re.compile(r'萝莉|幼女|未成年|少女|学生|loli|teen|preteen|underage|'
                  r'schoolgirl|child|student|stepmom|stepsister', re.I)
@@ -68,6 +82,8 @@ class Spider(_BaseSpider):
         self._bad_until = {}
         self._meta = {}
         self._diag = ''
+        self._cookies = http.cookiejar.CookieJar()
+        self._scraper = None
 
     # ---------- 基础 ----------
     def getDependence(self):
@@ -104,26 +120,77 @@ class Spider(_BaseSpider):
 
     def _headers(self, referer=None):
         return {'User-Agent': UA, 'Accept-Encoding': 'gzip',
-                'Accept-Language': 'zh-CN,zh;q=0.9',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+                'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+                'sec-ch-ua': '"Chromium";v="134", "Google Chrome";v="134"',
+                'sec-ch-ua-mobile': '?1', 'sec-ch-ua-platform': '"Android"',
+                'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate',
+                'Sec-Fetch-Site': 'same-origin' if referer else 'none',
+                'Upgrade-Insecure-Requests': '1',
                 'Referer': referer or (self.host + '/')}
 
     def _fetch(self, url, referer=None, deadline=None, no_redirect=False):
-        """返回 (final_url, text)；失败记诊断并返回 ('','')。"""
+        """返回 (final_url, text)；失败记诊断并返回 ('','')。
+        降级链: curl_cffi(TLS指纹) -> cloudscraper -> urllib+cookie,壳里有什么用什么。"""
         left = 5.0
         if deadline:
             left = min(5.0, deadline - time.time())
             if left <= 0.3:
-                self._diag = '总时限12秒耗尽'
+                self._diag = '总时限耗尽'
                 return '', ''
-        req = urllib.request.Request(url, headers=self._headers(referer))
-        opener = urllib.request.build_opener(_NoRedirect) if no_redirect \
-            else urllib.request.build_opener()
+        headers = self._headers(referer)
+        # 1) curl_cffi
+        if _curl_requests is not None:
+            try:
+                r = _curl_requests.get(url, headers=headers, timeout=left,
+                                       impersonate='chrome131',
+                                       allow_redirects=not no_redirect)
+                if no_redirect and r.status_code in (301, 302, 303, 307, 308):
+                    loc = r.headers.get('Location') or ''
+                    if loc:
+                        return urllib.parse.urljoin(url, loc), ''
+                if r.status_code == 200 and 'Just a moment' not in r.text:
+                    return str(r.url), r.text
+                self._diag = 'HTTP %s(curl_cffi)%s' % (
+                    r.status_code, ' CF挑战' if 'Just a moment' in r.text else '')
+                if r.status_code != 403:
+                    return '', ''
+            except Exception as e:
+                self._diag = 'curl_cffi %s' % str(e)[:50]
+        # 2) cloudscraper
+        if _cloudscraper is not None:
+            try:
+                if self._scraper is None:
+                    self._scraper = _cloudscraper.create_scraper()
+                r = self._scraper.get(url, headers=headers, timeout=left,
+                                      allow_redirects=not no_redirect)
+                if no_redirect and r.status_code in (301, 302, 303, 307, 308):
+                    loc = r.headers.get('Location') or ''
+                    if loc:
+                        return urllib.parse.urljoin(url, loc), ''
+                if r.status_code == 200 and 'Just a moment' not in r.text:
+                    return r.url, r.text
+                self._diag = 'HTTP %s(cloudscraper)' % r.status_code
+                if r.status_code != 403:
+                    return '', ''
+            except Exception as e:
+                self._diag = 'cloudscraper %s' % str(e)[:50]
+        # 3) urllib + cookie jar(会话保持,CF放行后cookie可复用)
+        req = urllib.request.Request(url, headers=headers)
+        handlers = [urllib.request.HTTPCookieProcessor(self._cookies)]
+        if no_redirect:
+            handlers.append(_NoRedirect)
+        opener = urllib.request.build_opener(*handlers)
         try:
             with opener.open(req, timeout=left) as r:
                 raw = r.read()
                 if 'gzip' in (r.headers.get('Content-Encoding') or ''):
                     raw = gzip.decompress(raw)
-                return r.geturl(), raw.decode('utf-8', 'ignore')
+                text = raw.decode('utf-8', 'ignore')
+                if 'Just a moment' in text or 'challenge-platform' in text:
+                    self._diag = 'CF挑战页(换网络/开VPN节点再试)'
+                    return '', ''
+                return r.geturl(), text
         except urllib.error.HTTPError as e:
             loc = e.headers.get('Location') or ''
             if no_redirect and loc:
@@ -136,25 +203,44 @@ class Spider(_BaseSpider):
                 body = raw.decode('utf-8', 'ignore')
             except Exception:
                 pass
-            title = self._clean(re.search(r'<title>(.*?)</title>', body, re.S).group(1)) \
-                if '<title>' in body else ''
+            title = ''
+            tm = re.search(r'<title>(.*?)</title>', body, re.S)
+            if tm:
+                title = self._clean(tm.group(1))
             self._diag = 'HTTP %s 长度%s 标题:%s' % (e.code, len(body), title[:40])
+            if e.code == 403:
+                self._diag += ' CF拦截(测不准,手机网络待验)'
         except Exception as e:
             self._diag = '%s %s' % (type(e).__name__, str(e)[:60])
         return '', ''
 
     def _get(self, path, deadline=None):
-        """多域名轮换取站内页面，校验含 post 卡片或 btn-server。"""
+        """双域名竞速取站内页面,先回有效页者胜;校验含 post 卡片或 btn-server。"""
         hosts = sorted(self.hosts,
                        key=lambda h: self._bad_until.get(h, 0) > time.time())
-        for host in hosts:
-            if deadline and time.time() >= deadline:
-                break
-            final, page = self._fetch(host + path, host + '/', deadline)
+        if len(hosts) == 1:
+            final, page = self._fetch(hosts[0] + path, hosts[0] + '/', deadline)
             if page and len(page) > 2000 and ('post' in page or 'btn-server' in page):
-                self.host = host
+                self.host = hosts[0]
                 return page
-            self._bad_until[host] = time.time() + 600
+            self._bad_until[hosts[0]] = time.time() + 300
+            return ''
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        ex = ThreadPoolExecutor(max_workers=len(hosts))
+        try:
+            futs = {ex.submit(self._fetch, h + path, h + '/', deadline): h
+                    for h in hosts}
+            wait = max(1, deadline - time.time()) if deadline else 6
+            for fut in as_completed(futs, timeout=wait):
+                final, page = fut.result()
+                if page and len(page) > 2000 and ('post' in page or 'btn-server' in page):
+                    self.host = futs[fut]
+                    return page
+                self._bad_until[futs[fut]] = time.time() + 300
+        except Exception:
+            pass
+        finally:
+            ex.shutdown(wait=False)
         return ''
 
     @staticmethod

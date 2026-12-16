@@ -33,6 +33,7 @@ import html as _html
 import urllib.request
 import urllib.error
 import urllib.parse
+import gzip as _gzip
 
 
 SITE = 'https://www.pornhub.com'
@@ -58,6 +59,9 @@ FALLBACK_CATEGORIES = [
 ]
 
 
+BAD = re.compile(r'萝莉|幼女|未成年|少女|loli|preteen|underage|schoolgirl|\bteen\b', re.I)
+
+
 try:
     from base.spider import Spider as _BaseSpider
 except Exception:
@@ -75,6 +79,8 @@ class Spider(_BaseSpider):
         self._home_items = None
         self._play_cache = {}  # viewkey -> (ts, [(quality, url), ...])
         self._meta_cache = {}
+        self._list_cache = {}
+        self._last_err = ''
 
     # ------------------------------------------------------------ 基础
     def init(self, extend=''):
@@ -116,18 +122,24 @@ class Spider(_BaseSpider):
         return ('pcVideoListItem' in page or 'flashvars' in page
                 or 'viewkey=' in page)
 
-    def _fetch_once(self, host, path):
+    def _fetch_once(self, host, path, timeout=6):
         req = urllib.request.Request(host + path, headers={
             'User-Agent': self._ua,
             'Accept': 'text/html,application/xhtml+xml,*/*',
             'Accept-Language': 'en-US,en;q=0.8,zh-CN;q=0.6',
             'Referer': host + '/',
             'Cookie': 'age_verified=1; platform=pc',
+            'Accept-Encoding': 'gzip',
         })
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             final = r.geturl()
             data = r.read()
             charset = r.headers.get_content_charset() or 'utf-8'
+            if (r.headers.get('Content-Encoding') or '').lower() == 'gzip':
+                try:
+                    data = _gzip.decompress(data)
+                except Exception:
+                    pass
         page = data.decode(charset, 'ignore')
         real_host, final_path = host, ''
         try:
@@ -140,7 +152,13 @@ class Spider(_BaseSpider):
         return real_host, final_path, page
 
     def _get(self, url, referer=''):
-        """带自动换域名的 GET：当前域名无效就切镜像重试同一路径。"""
+        """GET 提速版：gzip(1.45MB->224KB)+双域名错峰竞速取先到有效页
+        +单请求7秒+总时限12秒。该站约1/3请求把列表页302跳回首页、
+        偶有单请求卡死，属随机事件：错峰竞速绕开，内容无效不拉黑域名
+        (旧版串行试4域名含 pornhub.net 25秒超时，是分类25秒的主因)，
+        只有网络异常才冷却120秒。失败抛带原因的异常。"""
+        import threading
+        import queue as _queue
         if str(url).startswith('http'):
             u = urllib.parse.urlparse(url)
             path = u.path + (('?' + u.query) if u.query else '')
@@ -151,30 +169,73 @@ class Spider(_BaseSpider):
         now = time.time()
         order = [self.host] + [h for h in self.hosts if h != self.host]
         order.sort(key=lambda h: 1 if self._bad_until.get(h, 0) > now else 0)
-        last_err = None
-        last_page = ''
-        for _round in range(2):
-            for host in order:
+        pairs = [order[:2], [order[0]] + order[2:3]]
+        deadline = now + 12
+        reason = '无可用域名'
+        for pair in pairs:
+            pair = [h for h in pair if h]
+            if not pair:
+                continue
+            remain = deadline - time.time()
+            if remain < 1.5:
+                reason = '超时(12秒内未拿到有效页面)'
+                break
+            q = _queue.Queue()
+
+            def worker(host):
                 try:
-                    real_host, final_path, page = self._fetch_once(host, path)
-                    last_page = page
+                    real_host, final_path, page = self._fetch_once(
+                        host, path, timeout=min(7, max(2, deadline - time.time())))
                     if self._valid(page, path, final_path):
-                        self.host = real_host
-                        self.siteUrl = real_host
-                        if real_host not in self.hosts:
-                            self.hosts.insert(0, real_host)
-                        self._bad_until.pop(real_host, None)
-                        return page
-                    self._bad_until[host] = time.time() + 600
+                        q.put(('ok', real_host, page))
+                    else:
+                        q.put(('bad', host, '页面无效(被跳回首页或小页面)'))
                 except Exception as e:
-                    last_err = e
-                    self._bad_until[host] = time.time() + 600
-            time.sleep(1)
-        if last_page:
-            return last_page
-        if last_err:
-            raise last_err
-        return ''
+                    q.put(('err', host, '%s: %s' % (type(e).__name__, e)))
+
+            # 错峰竞速：先发一个，2.5秒没回来或回无效才发第二个，
+            # 避免每次双请求触发站点限流
+            launched = 0
+            done = 0
+            stagger_at = time.time() + 2.5
+            while done < len(pair):
+                if launched < len(pair) and (launched == 0 or done >= launched
+                                             or time.time() >= stagger_at):
+                    threading.Thread(target=worker, args=(pair[launched],),
+                                     daemon=True).start()
+                    launched += 1
+                    stagger_at = time.time() + 2.5
+                    continue
+                remain = deadline - time.time()
+                if remain <= 0:
+                    reason = '超时(12秒内未拿到有效页面)'
+                    break
+                wait = remain
+                if launched < len(pair):
+                    wait = min(wait, max(0.05, stagger_at - time.time()))
+                try:
+                    kind, host, payload = q.get(timeout=wait)
+                except Exception:
+                    if time.time() >= deadline:
+                        reason = '超时(12秒内未拿到有效页面)'
+                        break
+                    continue
+                done += 1
+                if kind == 'ok':
+                    self.host = host
+                    self.siteUrl = host
+                    if host not in self.hosts:
+                        self.hosts.insert(0, host)
+                    self._bad_until.pop(host, None)
+                    self._last_err = ''
+                    return payload
+                reason = payload
+                if kind == 'err':
+                    self._bad_until[host] = time.time() + 120
+            if time.time() >= deadline:
+                break
+        self._last_err = reason
+        raise RuntimeError(reason)
 
     @staticmethod
     def _clean(s):
@@ -189,6 +250,11 @@ class Spider(_BaseSpider):
         if url.startswith('/'):
             return self.host + url
         return url
+
+    @staticmethod
+    def _fail_item(reason):
+        return {'vod_id': 'err', 'vod_name': '加载失败: ' + str(reason)[:80],
+                'vod_pic': '', 'vod_remarks': '点此重试/换分类', 'vod_actor': ''}
 
     # ------------------------------------------------------------ 列表解析
     def _parse_list(self, page):
@@ -207,6 +273,8 @@ class Spider(_BaseSpider):
             if not tm:
                 tm = re.search(r'<span class="title">\s*<a[^>]*title="([^"]*)"', block)
             title = self._clean(tm.group(1)) if tm else ''
+            if BAD.search(title):
+                continue
             pm = re.search(r'<img[^>]+src="([^"]+)"', block)
             pic = self._abs(pm.group(1)) if pm else ''
             parts = []
@@ -255,7 +323,7 @@ class Spider(_BaseSpider):
         for m in re.finditer(r'href="/video\?c=(\d+)" alt="([^"]+)"',
                              cat_page or ''):
             cid, name = m.group(1), self._clean(m.group(2))
-            if cid in seen or not name:
+            if cid in seen or not name or BAD.search(name):
                 continue
             seen.add(cid)
             found.append({'type_id': 'cat:' + cid, 'type_name': name})
@@ -290,6 +358,12 @@ class Spider(_BaseSpider):
         except Exception:
             pg = 1
         tid = str(tid or '')
+        ckey = (tid, pg)
+        cached = self._list_cache.get(ckey)
+        if cached and time.time() - cached[0] < 180:
+            items = list(cached[1])
+            return {'list': items, 'page': pg, 'pagecount': 9999,
+                    'limit': len(items), 'total': 999999}
         try:
             if tid == 'best':
                 path = '/video?o=mv'
@@ -304,8 +378,11 @@ class Spider(_BaseSpider):
             if pg > 1:
                 path += '&page=%d' % pg
             items = self._parse_list(self._get(self.host + path))
-        except Exception:
-            items = []
+            if not items:
+                raise RuntimeError('列表为空')
+            self._list_cache[ckey] = (time.time(), list(items))
+        except Exception as e:
+            items = [self._fail_item(e)]
         return {'list': items, 'page': pg, 'pagecount': 9999,
                 'limit': len(items), 'total': 999999}
 
@@ -317,8 +394,10 @@ class Spider(_BaseSpider):
         try:
             items = self._parse_list(
                 self._get(self.host + self._search_path(key, pg)))
-        except Exception:
-            items = []
+            if not items:
+                raise RuntimeError('列表为空')
+        except Exception as e:
+            items = [self._fail_item(e)]
         return {'list': items, 'page': pg, 'pagecount': 9999,
                 'limit': len(items), 'total': 999999}
 
@@ -385,7 +464,7 @@ class Spider(_BaseSpider):
         if cached and time.time() - cached[0] < 600:
             return cached[1]
         streams = []
-        for _ in range(3):
+        for _ in range(2):
             try:
                 page = self._get(self._detail_url(vkey))
             except Exception:
@@ -399,6 +478,8 @@ class Spider(_BaseSpider):
 
     def detailContent(self, ids):
         vid = ids[0] if ids else ''
+        if str(vid) == 'err':
+            return {'list': [{'vod_id': 'err', 'vod_name': '加载失败，请返回重试', 'vod_pic': '', 'type_name': '', 'vod_year': '', 'vod_area': '', 'vod_remarks': '', 'vod_actor': '', 'vod_director': '', 'vod_content': self._last_err, 'vod_play_from': 'HLS', 'vod_play_url': '播放$err'}]}
         vkey = self._viewkey(vid)
         url = self._detail_url(vid)
         meta = self._meta_cache.get(vkey) or {}
@@ -501,13 +582,11 @@ _OrigSpider = Spider
 
 class Spider(_OrigSpider):
     def homeContent(self, filter=None):
-        try:
-            import threading
-            threading.Thread(target=self.homeVideoContent, daemon=True).start()
-        except Exception:
-            pass
+        # 不再后台预热：预热会抓首页+/categories 两张大页，与用户点分类抢带宽
         try:
             snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
-            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": snap.get("list", [])}
+            classes = [c for c in snap.get("class", []) if not BAD.search(str(c.get("type_name") or ""))]
+            lst = [v for v in snap.get("list", []) if not BAD.search(str(v.get("vod_name") or ""))]
+            return {"class": classes, "filters": snap.get("filters", {}), "list": lst}
         except Exception:
             return super().homeContent(filter)

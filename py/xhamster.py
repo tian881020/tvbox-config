@@ -39,13 +39,14 @@ import html as _html
 import urllib.request
 import urllib.error
 import urllib.parse
+import gzip as _gzip
 
 
 SITE = 'https://xhamster.com'
 DEFAULT_HOSTS = [
     'https://xhamster.com',
-    'https://xhamster2.com',
     'https://www.xhamster.com',
+    'https://xhamster2.com',
 ]
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36')
@@ -64,6 +65,9 @@ FALLBACK_CATEGORIES = [
 LINES = 'HLS'
 
 
+BAD = re.compile(r'萝莉|幼女|未成年|少女|loli|preteen|underage|schoolgirl|\bteen\b', re.I)
+
+
 try:
     from base.spider import Spider as _BaseSpider
 except Exception:
@@ -79,6 +83,9 @@ class Spider(_BaseSpider):
         self._bad_until = {}
         self._classes = None
         self._home_items = None
+        self._list_cache = {}
+        self._play_cache = {}
+        self._last_err = ''
 
     # ------------------------------------------------------------ 基础
     def init(self, extend=''):
@@ -118,17 +125,23 @@ class Spider(_BaseSpider):
         return ('videoThumbProps' in page or 'videoModel' in page
                 or '.m3u8' in page)
 
-    def _fetch_once(self, host, path):
+    def _fetch_once(self, host, path, timeout=6):
         req = urllib.request.Request(host + path, headers={
             'User-Agent': self._ua,
             'Accept': 'text/html,application/xhtml+xml,*/*',
             'Accept-Language': 'en-US,en;q=0.8,zh-CN;q=0.6',
             'Referer': host + '/',
+            'Accept-Encoding': 'gzip',
         })
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             final = r.geturl()
             data = r.read()
             charset = r.headers.get_content_charset() or 'utf-8'
+            if (r.headers.get('Content-Encoding') or '').lower() == 'gzip':
+                try:
+                    data = _gzip.decompress(data)
+                except Exception:
+                    pass
         page = data.decode(charset, 'ignore')
         real_host = host
         try:
@@ -140,8 +153,13 @@ class Spider(_BaseSpider):
         return real_host, page
 
     def _get(self, url, referer=''):
-        """带自动换域名的 GET：当前域名回小页面/报错就切镜像重试同一路径。"""
-        # url 可能是完整详情 URL（域名已失效也要能换），只取路径部分
+        """GET 提速版：gzip+双域名错峰竞速取先到有效页+单请求7秒
+        +总时限12秒。小页面/单请求卡死是随机事件，错峰竞速绕开；
+        内容无效不拉黑(旧版串行两轮试含必回小页面的 xhamster2
+        +sleep，是详情/播放慢的主因)，只有网络异常才冷却120秒。
+        失败抛带原因的异常。"""
+        import threading
+        import queue as _queue
         if str(url).startswith('http'):
             u = urllib.parse.urlparse(url)
             path = u.path + (('?' + u.query) if u.query else '')
@@ -152,31 +170,74 @@ class Spider(_BaseSpider):
         now = time.time()
         order = [self.host] + [h for h in self.hosts if h != self.host]
         order.sort(key=lambda h: 1 if self._bad_until.get(h, 0) > now else 0)
-        last_err = None
-        last_page = ''
-        # 两轮：第一轮逐个域名试，第二轮给偶发小页面一次机会
-        for _round in range(2):
-            for host in order:
+        # www/xhamster2 详情页必回小页面，第一轮同域名双请求错峰竞速绕随机小页/卡死，第二轮才试镜像
+        pairs = [[order[0], order[0]], order[1:3]]
+        deadline = now + 12
+        reason = '无可用域名'
+        for pair in pairs:
+            pair = [h for h in pair if h]
+            if not pair:
+                continue
+            remain = deadline - time.time()
+            if remain < 1.5:
+                reason = '超时(12秒内未拿到有效页面)'
+                break
+            q = _queue.Queue()
+
+            def worker(host):
                 try:
-                    real_host, page = self._fetch_once(host, path)
-                    last_page = page
+                    real_host, page = self._fetch_once(
+                        host, path, timeout=min(7, max(2, deadline - time.time())))
                     if self._valid(page):
-                        self.host = real_host
-                        self.siteUrl = real_host
-                        if real_host not in self.hosts:
-                            self.hosts.insert(0, real_host)
-                        self._bad_until.pop(real_host, None)
-                        return page
-                    self._bad_until[host] = time.time() + 600
+                        q.put(('ok', real_host, page))
+                    else:
+                        q.put(('bad', host, '页面无效(小页面/挑战页)'))
                 except Exception as e:
-                    last_err = e
-                    self._bad_until[host] = time.time() + 600
-            time.sleep(1)
-        if last_page:
-            return last_page
-        if last_err:
-            raise last_err
-        return ''
+                    q.put(('err', host, '%s: %s' % (type(e).__name__, e)))
+
+            # 错峰竞速：先发一个，2.5秒没回来或回无效才发第二个，
+            # 避免每次双请求触发站点限流
+            launched = 0
+            done = 0
+            stagger_at = time.time() + 2.5
+            while done < len(pair):
+                if launched < len(pair) and (launched == 0 or done >= launched
+                                             or time.time() >= stagger_at):
+                    threading.Thread(target=worker, args=(pair[launched],),
+                                     daemon=True).start()
+                    launched += 1
+                    stagger_at = time.time() + 2.5
+                    continue
+                remain = deadline - time.time()
+                if remain <= 0:
+                    reason = '超时(12秒内未拿到有效页面)'
+                    break
+                wait = remain
+                if launched < len(pair):
+                    wait = min(wait, max(0.05, stagger_at - time.time()))
+                try:
+                    kind, host, payload = q.get(timeout=wait)
+                except Exception:
+                    if time.time() >= deadline:
+                        reason = '超时(12秒内未拿到有效页面)'
+                        break
+                    continue
+                done += 1
+                if kind == 'ok':
+                    self.host = host
+                    self.siteUrl = host
+                    if host not in self.hosts:
+                        self.hosts.insert(0, host)
+                    self._bad_until.pop(host, None)
+                    self._last_err = ''
+                    return payload
+                reason = payload
+                if kind == 'err':
+                    self._bad_until[host] = time.time() + 120
+            if time.time() >= deadline:
+                break
+        self._last_err = reason
+        raise RuntimeError(reason)
 
     @staticmethod
     def _initials(page):
@@ -244,6 +305,11 @@ class Spider(_BaseSpider):
             return '%.1fK' % (n / 1000.0)
         return str(n)
 
+    @staticmethod
+    def _fail_item(reason):
+        return {'vod_id': 'err', 'vod_name': '加载失败: ' + str(reason)[:80],
+                'vod_pic': '', 'vod_remarks': '点此重试/换分类'}
+
     # ------------------------------------------------------------ 列表解析
     def _parse_list(self, page):
         items = []
@@ -254,6 +320,8 @@ class Spider(_BaseSpider):
             url = self._abs(it.get('pageURL') or '')
             vid = str(it.get('id') or url)
             if not url or vid in seen:
+                continue
+            if BAD.search(self._clean(it.get('title'))):
                 continue
             seen.add(vid)
             parts = []
@@ -353,6 +421,11 @@ class Spider(_BaseSpider):
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
         pg = int(pg or 1)
         tid = str(tid or '')
+        ckey = (tid, pg)
+        cached = self._list_cache.get(ckey)
+        if cached and time.time() - cached[0] < 180:
+            return {'list': list(cached[1]), 'page': pg, 'pagecount': 999,
+                    'limit': 90, 'total': 999999}
         try:
             if tid == 'best' or not tid:
                 path = '/best/weekly' if pg <= 1 else '/best/weekly/%d' % pg
@@ -372,14 +445,19 @@ class Spider(_BaseSpider):
             else:
                 path = self._search_path(tid, pg)
             items = self._parse_list(self._get(self.host + path))
+            if not items:
+                raise RuntimeError('列表为空')
+            self._list_cache[ckey] = (time.time(), list(items))
             return {'list': items, 'page': pg, 'pagecount': 999,
                     'limit': 90, 'total': 999999}
-        except Exception:
-            return {'list': [], 'page': pg, 'pagecount': 1, 'limit': 90, 'total': 0}
+        except Exception as e:
+            return {'list': [self._fail_item(e)], 'page': pg, 'pagecount': 1, 'limit': 90, 'total': 0}
 
     # ------------------------------------------------------------ 详情
     def detailContent(self, ids):
         url = ids[0] if isinstance(ids, (list, tuple)) else str(ids)
+        if str(url) == 'err':
+            return {'list': [{'vod_id': 'err', 'vod_name': '加载失败，请返回重试', 'vod_pic': '', 'vod_remarks': '', 'vod_content': self._last_err, 'type_name': '', 'vod_actor': '', 'vod_play_from': LINES, 'vod_play_url': '播放$err'}]}
         url = self._abs(url)
         vod = {'vod_id': url, 'vod_name': '', 'vod_pic': '', 'vod_remarks': '',
                'vod_content': '', 'type_name': '', 'vod_actor': '',
@@ -387,6 +465,9 @@ class Spider(_BaseSpider):
                'vod_play_url': '播放$' + url}
         try:
             page = self._get(url)
+            m3 = re.search(r'href="([^"]+\.m3u8[^"]*)"', page)
+            if m3:
+                self._play_cache[urllib.parse.urlparse(url).path] = (time.time(), self._abs(m3.group(1)))
             d = self._initials(page)
             vm = d.get('videoModel') or {}
             if isinstance(vm, dict) and vm:
@@ -434,8 +515,9 @@ class Spider(_BaseSpider):
                 m = re.search(r'property="og:image"\s+content="([^"]+)"', page)
                 if m:
                     vod['vod_pic'] = self._abs(m.group(1))
-        except Exception:
-            pass
+        except Exception as e:
+            vod['vod_name'] = vod['vod_name'] or ('加载失败: ' + str(e)[:80])
+            vod['vod_content'] = (vod['vod_content'] + '\n加载失败: ' + str(e)[:120]).strip()
         return {'list': [vod]}
 
     # ------------------------------------------------------------ 搜索
@@ -443,26 +525,33 @@ class Spider(_BaseSpider):
         pg = int(pg or 1)
         try:
             items = self._parse_list(self._get(self.host + self._search_path(key, pg)))
+            if not items:
+                raise RuntimeError('列表为空')
             return {'list': items, 'page': pg, 'pagecount': 999,
                     'limit': 90, 'total': 999999}
-        except Exception:
-            return {'list': []}
+        except Exception as e:
+            return {'list': [self._fail_item(e)]}
 
     # ------------------------------------------------------------ 播放
     def playerContent(self, flag, id, vipFlags=None):
         url = self._abs(id)
         header = {'User-Agent': self._ua, 'Referer': url}
-        # xplayerSettings/sources 里的 url 是加密串，不能直接播；
-        # 页面 head preload 的明文多码率 .m3u8 才是直链。
-        # 个别返回的页面版式不带 preload，重抓几次。
-        for _ in range(3):
+        # 详情页已抓到 m3u8 并缓存时直接回，不再重抓整页(旧版详情丢弃
+        # m3u8、播放再抓一遍且最多3轮，是播放20秒的主因)
+        ckey = urllib.parse.urlparse(url).path
+        cached = self._play_cache.get(ckey)
+        if cached and time.time() - cached[0] < 600:
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': cached[1], 'header': header, 'format': 'application/x-mpegURL'}
+        for _ in range(2):
             try:
                 page = self._get(url)
             except Exception:
                 break
             m = re.search(r'href="([^"]+\.m3u8[^"]*)"', page)
             if m:
-                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': self._abs(m.group(1)), 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(self._abs(m.group(1))) else 'video/mp4'}
+                direct = self._abs(m.group(1))
+                self._play_cache[ckey] = (time.time(), direct)
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': direct, 'header': header, 'format': 'application/x-mpegURL'}
         return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': 'application/x-mpegURL' if '.m3u8' in str(url) else 'video/mp4'}
 
     def isVideoFormat(self, url):
@@ -492,13 +581,11 @@ _OrigSpider = Spider
 
 class Spider(_OrigSpider):
     def homeContent(self, filter=None):
-        try:
-            import threading
-            threading.Thread(target=self.homeVideoContent, daemon=True).start()
-        except Exception:
-            pass
+        # 不再后台预热：预热抓首页大页与用户点分类/播放抢带宽
         try:
             snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
-            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": snap.get("list", [])}
+            classes = [c for c in snap.get("class", []) if not BAD.search(str(c.get("type_name") or ""))]
+            lst = [v for v in snap.get("list", []) if not BAD.search(str(v.get("vod_name") or ""))]
+            return {"class": classes, "filters": snap.get("filters", {}), "list": lst}
         except Exception:
             return super().homeContent(filter)

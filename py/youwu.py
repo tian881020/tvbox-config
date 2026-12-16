@@ -6,7 +6,9 @@
 #   封面/图片 i*.wp.com/<域名>/images/<hash>.jpg（onerror 回源站同路径）。
 # 比 APK 版强：双域名 im/lat 自动轮换+冷却、栏目快照带首页列表秒出、详情多页图片并发合并成一个图集、
 #   模特/标签/分类可点跳转、失败条目带原因、extend 可注入镜像。
-# 骨架：继承 base.spider 三级导入、移动 UA、单请求 5 秒、列表总时限 12 秒、失败不缓存、
+# v2 提速(2026-12-16)：详情盲并发 1~8 页(双域名分摊,3~4并发,失败换域名重试)、详情缓存、
+#   列表双域名竞速、单请求4秒。原详情串行等首页再并发,本机12~19秒。
+# 骨架：继承 base.spider 三级导入、移动 UA、单请求 4 秒、列表总时限 12 秒、失败不缓存、
 #   vod_id 只存站内 32 位 id、敏感过滤、gzip。
 import sys, re, json, time, gzip, zlib, base64, html as _html
 import urllib.request, urllib.parse, urllib.error
@@ -28,7 +30,7 @@ class Spider(_BaseSpider):
     CLASSES = [('latest', '最新'), ('group:书籍扫描', '书籍扫描'), ('group:JVID', 'JVID'), ('group:国模套图', '国模套图'), ('group:PANS', 'PANS'), ('group:Urabon', 'Urabon'), ('group:日模套图', '日模套图'), ('group:日本工作室', '日本工作室'), ('group:丽图100', '丽图100'), ('group:Graphis', 'Graphis'), ('group:台模套图', '台模套图'), ('group:相约中国', '相约中国'), ('group:韩模套图', '韩模套图'), ('group:港模套图', '港模套图'), ('group:风吟鸟唱', '风吟鸟唱'), ('group:希威社', '希威社'), ('group:推女郎', '推女郎'), ('group:黄甫', '黄甫'), ('group:其他地区套图', '其他地区套图'), ('group:尤蜜荟', '尤蜜荟'), ('group:美媛馆', '美媛馆'), ('group:其他中国工作室', '其他中国工作室'), ('group:X-City', 'X-City'), ('group:爱丝', '爱丝'), ('group:模范学院', '模范学院'), ('group:爱尤物', '爱尤物'), ('group:Makemodel', 'Makemodel'), ('group:韩国工作室', '韩国工作室'), ('group:DDY', 'DDY'), ('group:爱蜜社', '爱蜜社'), ('group:Super Pose Book', 'Super Pose Book'), ('group:FEILIN嗲囡囡', 'FEILIN嗲囡囡'), ('group:蜜桃社', '蜜桃社'), ('group:头条女神', '头条女神'), ('group:尤物馆', '尤物馆'), ('group:行色', '行色'), ('group:影私荟', '影私荟'), ('group:轰趴猫', '轰趴猫'), ('group:瑞丝馆', '瑞丝馆'), ('group:果团网', '果团网'), ('group:花漾', '花漾'), ('group:蜜丝', '蜜丝'), ('group:SK丝库', 'SK丝库'), ('group:星颜社', '星颜社'), ('group:FRIDAY', 'FRIDAY'), ('group:潘多拉', '潘多拉'), ('group:北京天使', '北京天使'), ('group:语画界', '语画界'), ('group:周刊ポストデジタル写真集', '周刊ポストデジタル写真集'), ('group:尤美', '尤美'), ('group:妖精社', '妖精社'), ('group:Prestige', 'Prestige'), ('group:アサ芸SEXY', 'アサ芸SEXY'), ('group:U238', 'U238'), ('group:Loozy', 'Loozy'), ('group:FLASHデジタル写真集', 'FLASHデジタル写真集'), ('group:ISS系列', 'ISS系列'), ('group:A4U', 'A4U'), ('group:TPimage', 'TPimage'), ('group:Fantasy Factory', 'Fantasy Factory'), ('group:ArtGravia', 'ArtGravia'), ('group:无忌影社', '无忌影社'), ('group:深夜企划', '深夜企划'), ('group:Pure Media', 'Pure Media'), ('group:ED Mosaic', 'ED Mosaic'), ('group:蜜柚摄影', '蜜柚摄影'), ('group:Escape', 'Escape'), ('group:Espacia Korea', 'Espacia Korea'), ('group:东莞V女郎', '东莞V女郎'), ('group:台湾工作室', '台湾工作室'), ('group:街拍', '街拍'), ('group:其他套图', '其他套图'), ('group:AI图区', 'AI图区'), ('group:秀人网', '秀人网')]
     def __init__(self):
         self.hosts = list(self.HOSTS); self.host = self.hosts[0]
-        self._bad_until = {}; self._meta = {}
+        self._bad_until = {}; self._meta = {}; self._detail_cache = {}; self._inflight = {}
     def getDependence(self): return []
     def getName(self): return 'YouWu'
     def destroy(self): return None
@@ -54,25 +56,42 @@ class Spider(_BaseSpider):
         return re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
     def _fail(self, why='网络超时'):
         return {'vod_id': 'fail', 'vod_name': '加载失败: ' + why, 'vod_pic': '', 'vod_remarks': '下拉刷新重试'}
+    def _fetch_one(self, host, path, timeout):
+        try:
+            req = urllib.request.Request(host + path, headers={
+                'User-Agent': UA, 'Accept-Encoding': 'gzip',
+                'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/'})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+                enc = (r.headers.get('Content-Encoding') or '').lower()
+                if 'gzip' in enc: raw = gzip.decompress(raw)
+                elif 'deflate' in enc: raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+                page = raw.decode('utf-8', 'ignore')
+                if len(page) > 2000 and '/albums/' in page and 'Just a moment' not in page:
+                    return page
+        except Exception: pass
+        self._bad_until[host] = time.time() + 300
+        return ''
     def _get(self, path, deadline=None):
-        deadline = deadline or time.time() + 12
+        # 双域名竞速:先回有效页者胜,慢域名不再串行拖住(原 hosts+hosts 最多4次串行)
+        deadline = deadline or time.time() + 10
         hosts = sorted(self.hosts, key=lambda h: self._bad_until.get(h, 0) > time.time())
-        for host in hosts + hosts:
-            if time.time() >= deadline: break
-            try:
-                req = urllib.request.Request(host + path, headers={
-                    'User-Agent': UA, 'Accept-Encoding': 'gzip',
-                    'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/'})
-                with urllib.request.urlopen(req, timeout=min(5, max(1, deadline - time.time()))) as r:
-                    raw = r.read()
-                    enc = (r.headers.get('Content-Encoding') or '').lower()
-                    if 'gzip' in enc: raw = gzip.decompress(raw)
-                    elif 'deflate' in enc: raw = zlib.decompress(raw, -zlib.MAX_WBITS)
-                    page = raw.decode('utf-8', 'ignore')
-                    if len(page) > 2000 and '/albums/' in page and 'Just a moment' not in page:
-                        self.host = host; return page
-            except Exception: pass
-            self._bad_until[host] = time.time() + 600
+        timeout = min(4, max(1, deadline - time.time()))
+        if len(hosts) == 1:
+            page = self._fetch_one(hosts[0], path, timeout)
+            if page: self.host = hosts[0]
+            return page
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        ex = ThreadPoolExecutor(max_workers=len(hosts))
+        try:
+            futs = {ex.submit(self._fetch_one, h, path, timeout): h for h in hosts}
+            for fut in as_completed(futs, timeout=max(1, deadline - time.time())):
+                page = fut.result()
+                if page:
+                    self.host = futs[fut]; return page
+        except Exception: pass
+        finally:
+            ex.shutdown(wait=False)
         return ''
     def _page(self, items, pg, pagecount=999):
         items = [i for i in items if i]
@@ -139,7 +158,18 @@ class Spider(_BaseSpider):
             path = '/groups/' + urllib.parse.quote(tid)
             if pg > 1: path += '?page=%d' % pg
         page = self._get(path)
-        return self._page(self._items(page), pg, self._maxpage(page))
+        items = self._items(page)
+        # 不预取:源站慢且限速,预取3个图集会饱和带宽拖慢正在点的详情(实测22秒)
+        return self._page(items, pg, self._maxpage(page))
+    def _prefetch(self, items):
+        # 后台预取详情进缓存,点开即出;失败不缓存
+        try:
+            import threading
+            for it in items:
+                vid = it.get('vod_id')
+                if vid and vid not in self._detail_cache and vid not in self._inflight:
+                    threading.Thread(target=self.detailContent, args=([vid],), daemon=True).start()
+        except Exception: pass
     def searchContent(self, key, quick=False, pg='1'):
         pg = max(1, int(pg or 1))
         path = '/search/' + urllib.parse.quote(str(key).strip())
@@ -147,30 +177,73 @@ class Spider(_BaseSpider):
         page = self._get(path)
         return self._page(self._items(page), pg, self._maxpage(page))
     def _album_images(self, vid):
-        deadline = time.time() + 30
-        first = self._get('/albums/' + vid, deadline)
-        if not first: return '', [], 1
-        title = self._clean((re.search(r'<title>([^<]+)</title>', first) or [None, ''])[1]).split('|')[0].strip()
-        pages = self._maxpage(first)
+        # 盲并发:不等第1页定总页数,1~8页同时抓(超页返回0图,安全),双域名分摊
+        # 3~4并发最快(实测6并发起站点限速变慢);单页失败换另一域名重试一次
+        deadline = time.time() + 12
         def imgs(page):
             out = []
-            for u in re.findall(r'<img[^>]+src="([^"]+/images/[0-9a-f]{32}\.(?:jpg|jpeg|png|webp))"[^>]*alt="[^"]*\(\d+\)"', page):
-                if u not in out: out.append(_html.unescape(u))
+            for u in re.findall(r'<img[^>]+src="([^"]+/images/[0-9a-f]{32}\.(?:jpg|jpeg|png|webp))"[^>]*alt="[^"]*\(\d+\)"', page or ''):
+                u = _html.unescape(u)
+                if u not in out: out.append(u)
             return out
-        all_imgs = imgs(first)
-        if pages > 1:
-            from concurrent.futures import ThreadPoolExecutor
-            def fetch(p):
-                return p, imgs(self._get('/albums/%s?page=%d' % (vid, p), deadline))
+        def fetch(p):
+            hosts = self.hosts[p % len(self.hosts):] + self.hosts[:p % len(self.hosts)]
+            for host in hosts:
+                left = deadline - time.time()
+                if left < 1: break
+                page = self._fetch_one(host, '/albums/%s?page=%d' % (vid, p), min(4, left))
+                if page: return p, page
+            return p, ''
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        pages_data, title, total = {}, '', 1
+        def wave(page_nums, workers):
+            ex = ThreadPoolExecutor(max_workers=workers)
             try:
-                with ThreadPoolExecutor(max_workers=6) as ex:
-                    for p, lst in sorted(ex.map(fetch, range(2, min(pages, 30) + 1))):
-                        for u in lst:
-                            if u not in all_imgs: all_imgs.append(u)
+                futs = [ex.submit(fetch, p) for p in page_nums]
+                for fut in as_completed(futs, timeout=max(1, deadline - time.time())):
+                    p, page = fut.result()
+                    if page: pages_data[p] = page
+                    # 第1页已定总页数且所需页齐了就不再等超页空请求
+                    if 1 in pages_data:
+                        need = min(self._maxpage(pages_data[1]), 30)
+                        if all(q in pages_data for q in range(1, need + 1)):
+                            break
             except Exception: pass
-        return title, all_imgs, pages
+            finally: ex.shutdown(wait=False)
+        wave(range(1, 9), 4)
+        if 1 in pages_data:
+            first = pages_data[1]
+            title = self._clean((re.search(r'<title>([^<]+)</title>', first) or [None, ''])[1]).split('|')[0].strip()
+            total = self._maxpage(first)
+            if total > 8 and time.time() < deadline - 1:
+                wave(range(9, min(total, 30) + 1), 4)
+        all_imgs = []
+        for p in sorted(pages_data):
+            for u in imgs(pages_data[p]):
+                if u not in all_imgs: all_imgs.append(u)
+        return title, all_imgs, total
     def detailContent(self, ids):
         ids = ids if isinstance(ids, (list, tuple)) else [ids]
+        # 缓存/在途合并:预取中或已缓存直接回,不重复抓(失败不缓存)
+        if len(ids) == 1:
+            m = re.search(r'([0-9a-f]{32})', str(ids[0]))
+            if m:
+                vid0 = m.group(1)
+                if vid0 in self._detail_cache:
+                    return {'list': [dict(self._detail_cache[vid0])]}
+                ev = self._inflight.get(vid0)
+                if ev is not None:
+                    ev.wait(12)
+                    if vid0 in self._detail_cache:
+                        return {'list': [dict(self._detail_cache[vid0])]}
+                import threading
+                ev = threading.Event(); self._inflight[vid0] = ev
+                try:
+                    return self._detail_real(ids)
+                finally:
+                    self._inflight.pop(vid0, None); ev.set()
+        return self._detail_real(ids)
+    def _detail_real(self, ids):
         out = []
         for vid in ids:
             vid = str(vid).strip()
@@ -191,6 +264,7 @@ class Spider(_BaseSpider):
                         'type_name': meta.get('type_name', ''), 'vod_actor': meta.get('vod_actor', ''),
                         'vod_content': title or meta.get('vod_name', ''),
                         'vod_play_from': play_from, 'vod_play_url': play_url})
+            if imgs: self._detail_cache[vid] = dict(out[-1])
         return {'list': out}
     def playerContent(self, flag, id, vipFlags=None):
         url = str(id or '')

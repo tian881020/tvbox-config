@@ -4,6 +4,9 @@
 # 骨架：继承 base.spider 三级导入、移动 UA、单请求 5 秒总时限 12 秒、
 # 失败条目、失败不缓存、敏感过滤、gzip、extend 镜像、栏目快照带首页列表、
 # 真直链门禁（parse:0 前验媒体头，验不过降级 parse:1）。
+# 2026-12-16 修 parse=1/慢：详情把 get_file 直链 base64 编进集数 id，
+#   player 零请求直接 parse=0（旧 ep 无直链才抓页，页缓存 5 分钟）；
+#   _get 最多 2 次尝试防 428 限流连打，单请求 4 秒，探活只验非标准直链。
 import sys, re, json, time, gzip, zlib, base64, html as _html
 import urllib.request, urllib.parse, urllib.error
 try:
@@ -28,7 +31,7 @@ class Spider(_BaseSpider):
     CLASSES = [('latest-updates','最新'),('most-popular','最热'),('top-rated','高分'),('categories/asian','亚洲'),('categories/japanese','日本'),('categories/milf','熟女'),('categories/amateur','素人'),('categories/lesbian','女同'),('categories/anal','肛交'),('categories/big-tits','大胸'),('categories/blonde','金发'),('categories/mature','成熟')]
     def __init__(self):
         self.hosts = list(self.HOSTS); self.host = self.hosts[0]
-        self._bad_until = {}; self._meta = {}; self._play_cache = {}
+        self._bad_until = {}; self._meta = {}; self._play_cache = {}; self._page_cache = {}
     def getDependence(self): return []
     def getName(self): return 'Xozilla'
     def destroy(self): return None
@@ -55,24 +58,36 @@ class Spider(_BaseSpider):
     def _fail(self, why='网络超时'):
         return {'vod_id': 'fail', 'vod_name': '加载失败: ' + why, 'vod_pic': '', 'vod_remarks': '下拉刷新重试'}
     def _get(self, path, deadline=None):
-        deadline = deadline or time.time() + 12
+        hit = self._page_cache.get(path)
+        if hit and time.time() - hit[0] < 300:
+            return hit[1]
+        deadline = deadline or time.time() + 11
         hosts = sorted(self.hosts, key=lambda h: self._bad_until.get(h, 0) > time.time())
-        for host in hosts + hosts:
-            if time.time() >= deadline: break
+        # 站点间歇 428/503/挂死：短超时 fresh 重试 3 次（www,www,裸域），
+        # 成功通常 1-2 秒；连打间隔 0.6 秒防限流加重（2026-12-16 实测）
+        seq = [hosts[0], hosts[0]] + hosts[1:2]
+        for _att, host in enumerate(seq):
+            if _att and deadline - time.time() > 4:
+                time.sleep(0.6)
+            remain = deadline - time.time()
+            if remain <= 0.3: break
             try:
                 req = urllib.request.Request(host + path, headers={
                     'User-Agent': UA, 'Accept-Encoding': 'gzip',
-                    'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/'})
-                with urllib.request.urlopen(req, timeout=min(5, max(1, deadline - time.time()))) as r:
+                    'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/',
+                    'Connection': 'close'})
+                with urllib.request.urlopen(req, timeout=max(0.5, min(3.5, remain))) as r:
                     raw = r.read()
                     enc = (r.headers.get('Content-Encoding') or '').lower()
                     if 'gzip' in enc: raw = gzip.decompress(raw)
                     elif 'deflate' in enc: raw = zlib.decompress(raw, -zlib.MAX_WBITS)
                     page = raw.decode('utf-8', 'ignore')
                     if len(page) > 2000 and 'Just a moment' not in page:
-                        self.host = host; return page
+                        self.host = host
+                        self._page_cache[path] = (time.time(), page)
+                        return page
             except Exception: pass
-            self._bad_until[host] = time.time() + 600
+            self._bad_until[host] = time.time() + 30
         return ''
     def _page(self, items, pg):
         items = [i for i in items if i]
@@ -95,7 +110,7 @@ class Spider(_BaseSpider):
     def _probe_media(self, url, header):
         try:
             req = urllib.request.Request(url, headers=dict(header, Range='bytes=0-2047'))
-            with urllib.request.urlopen(req, timeout=5) as r:
+            with urllib.request.urlopen(req, timeout=2) as r:
                 head = r.read(2048)
                 ct = (r.headers.get('Content-Type') or '').lower()
                 return head.startswith(b'#EXTM3U') or b'ftyp' in head[:16] or 'video' in ct or 'mpegurl' in ct
@@ -128,6 +143,8 @@ class Spider(_BaseSpider):
         return self._page(self._items(self._get(path)), pg)
     def searchContent(self, key, quick=False, pg='1'):
         pg = max(1, int(pg or 1))
+        if not str(key or '').strip() or BAD.search(str(key)):
+            return self._page([], pg)
         path = '/search/%s/' % urllib.parse.quote(str(key).replace(' ','-'))
         if pg > 1: path += '%d/' % pg
         return self._page(self._items(self._get(path)), pg)
@@ -141,27 +158,62 @@ class Spider(_BaseSpider):
             title = self._clean((re.search(r'property="og:title" content="([^"]+)"', page) or [None,''])[1])
             pic = (re.search(r'property="og:image" content="([^"]+)"', page) or [None,''])[1]
             meta = self._meta.get(vid, {})
+            if BAD.search(title or meta.get('vod_name', '')):
+                out.append({'vod_id': vid, 'vod_name': '该内容已被过滤', 'vod_pic': '',
+                            'vod_remarks': '', 'vod_play_from': '播放',
+                            'vod_play_url': '播放$%s|video_url' % vid})
+                continue
             lines, urls = [], []
             for key in ('video_url', 'video_alt_url', 'video_alt_url2'):
                 m = re.search(key + r":\s*'([^']+)'", page)
                 t = re.search(key + r"_text:\s*'([^']+)'", page)
                 if m:
                     label = t.group(1) if t else key
-                    lines.append(label); urls.append('%s$%s|%s' % (label, vid, key))
+                    direct = _html.unescape(m.group(1)).replace('\\/', '/')
+                    # 直链编进集数 id：player 零请求 parse=0，不再重复抓页/探活
+                    enc = base64.urlsafe_b64encode(direct.encode()).decode().rstrip('=')
+                    lines.append(label); urls.append('%s$%s|%s|%s' % (label, vid, key, enc))
+                    self._play_cache[(vid, key)] = (time.time(), direct)
             if not lines: lines, urls = ['播放'], ['播放$%s|video_url' % vid]
             out.append({'vod_id': vid, 'vod_name': title or meta.get('vod_name',''),
                         'vod_pic': pic or meta.get('vod_pic',''), 'vod_remarks': meta.get('vod_remarks',''),
                         'vod_play_from': '$$$'.join(lines), 'vod_play_url': '$$$'.join(urls)})
         return {'list': out}
     def playerContent(self, flag, id, vipFlags=None):
-        vid, _, key = str(id).partition('|')
+        parts = str(id).split('|')
+        vid = parts[0]
+        key = parts[1] if len(parts) > 1 else 'video_url'
         referer = self.host + '/videos/' + vid.strip('/') + '/'
         header = {'User-Agent': UA, 'Referer': referer}
-        page = self._get('/videos/%s/' % vid.strip('/'))
         url = ''
-        for k in [key or 'video_url', 'video_alt_url', 'video_url']:
-            m = re.search(k + r":\s*'([^']+)'", page)
-            if m: url = _html.unescape(m.group(1)); break
-        if url and self._probe_media(url, header):
-            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': 'video/mp4'}
+        if len(parts) > 2 and parts[2]:
+            try:
+                enc = parts[2] + '=' * (-len(parts[2]) % 4)
+                url = base64.urlsafe_b64decode(enc.encode()).decode()
+            except Exception:
+                url = ''
+        if not url:
+            hit = self._play_cache.get((vid, key))
+            if hit and time.time() - hit[0] < 1800:
+                url = hit[1]
+        if not url:
+            # 旧 ep/详情失败时抓页，两轮间隔 2.5 秒避开 428 限流窗口
+            for _round in range(2):
+                if _round:
+                    time.sleep(2.5)
+                    self._page_cache.pop('/videos/%s/' % vid.strip('/'), None)
+                    self._bad_until.clear()
+                page = self._get('/videos/%s/' % vid.strip('/'))
+                for k in [key or 'video_url', 'video_alt_url', 'video_url']:
+                    m = re.search(k + r":\s*'([^']+)'", page)
+                    if m: url = _html.unescape(m.group(1)).replace('\\/', '/'); break
+                if url: break
+        if url and url.startswith('http'):
+            # get_file/*.mp4 是本站标准直链，直接 parse=0 不探活（探活慢且易限流）；
+            # 非标准地址才验媒体头，验不过降级 parse=1 兜底
+            if '/get_file/' in url or url.split('?')[0].endswith(('.mp4', '.m3u8')):
+                fmt = 'application/x-mpegURL' if '.m3u8' in url else 'video/mp4'
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': fmt}
+            if self._probe_media(url, header):
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url, 'header': header, 'format': 'video/mp4'}
         return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': referer, 'header': header, 'format': 'video/mp4'}

@@ -15,11 +15,14 @@ import zlib
 #   播放 embed.redtube.com/?id=<id> 页内 mediaDefinitions 两项
 #        /media/hls?s=... 与 /media/mp4?s=... 再请求一次返回各清晰度直链 JSON。
 #        签名约 2 小时有效，详情顺手取并缓存 10 分钟，点播放免二次请求。
-#   相关推荐：按详情首个标签 searchVideos 取 20 条做第二条线路。
 # 手机优化：移动 UA（Redmi Turbo 3）、单请求 5 秒、12 秒总时限、失败显示
 #   「加载失败: 原因」不空白、只缓存成功失败不缓存、base.spider 三级导入兜底、
 #   无 requests 降级 urllib、强制 gzip 防 brotli、extend 可注入镜像域名、域名自动切换。
 # 未成年相关分类/标题一律过滤；Teens/Step Fantasy 不进壳。
+# 2026-12-16 修 parse=1：embed/media 连接间歇截断/挂死。详情只查 API
+#   (不预取不相关推荐，少打请求)；player 用 www 视频页(主)/embed(备)取
+#   mediaDefinitions，流式抢救截断正文，media 两域名轮换+HLS/MP4 互备，
+#   短超时 fresh 多轮重试，12s 预算；修 snap 未定义崩溃。
 import gzip
 import html as _html
 import json
@@ -170,46 +173,108 @@ class Spider(BaseSpider):
     def _begin(self):
         self._deadline = time.time() + 12
 
-    def _get(self, hosts, path, referer=""):
+    def _get(self, hosts, path, referer="", timeout=4, attempts=2,
+             fresh=False, deadline=None, alt=0, marker=None):
         key = hosts[0] + path
-        hit = self._cache.get(key)
-        if hit and time.time() - hit[0] < 600:
-            return hit[1]
+        if not fresh:
+            hit = self._cache.get(key)
+            if hit and time.time() - hit[0] < 600:
+                return hit[1]
         headers = {"User-Agent": self.UA,
                    "Accept": "application/json,text/html",
                    "Accept-Language": "en-US,en;q=0.9",
-                   "Accept-Encoding": "gzip, deflate"}
+                   "Accept-Encoding": "gzip, deflate",
+                   "Connection": "close"}
         if referer:
             headers["Referer"] = referer
+        end = deadline or self._deadline
         last_err = "未知错误"
         for host in hosts:
-            for _ in range(2):
-                remain = self._deadline - time.time()
-                if remain <= 0:
-                    raise TimeoutError("超过12秒总时限: " + last_err)
+            for att in range(attempts):
+                remain = end - time.time()
+                if remain <= 0.3:
+                    raise TimeoutError("超过总时限: " + last_err)
                 url = host + path
+                t = max(0.5, min(timeout, remain))
+                status, body, complete = 0, b"", False
                 try:
-                    if requests is not None:
-                        # 不复用 Session：实测带 cookie 复用连接第二请求挂死，
-                        # 每次 fresh 请求正常（2026-12-15 本机网络）
-                        r = requests.get(url, headers=headers,
-                                         timeout=min(5, remain),
-                                         verify=False)
-                        status, body = r.status_code, r.content
+                    # fresh 流式请求 + 交替传输：连接常中途断开(IncompleteRead)，
+                    # 已收到的部分正文若含 marker 照样可用，不整轮作废
+                    if requests is not None and (att + alt) % 2 == 0:
+                        chunks = []
+                        try:
+                            with requests.get(
+                                    url, headers=headers, stream=True,
+                                    timeout=(min(3, t), t),
+                                    verify=False) as r:
+                                status = r.status_code
+                                for c in r.iter_content(8192):
+                                    if c:
+                                        chunks.append(c)
+                                    if marker == "mediaDefinitions":
+                                        txt = b"".join(chunks).decode(
+                                            "utf-8", "ignore")
+                                        m = re.search(
+                                            r'"mediaDefinitions"\s*:\s*', txt)
+                                        if m:
+                                            try:
+                                                json.JSONDecoder().raw_decode(
+                                                    txt[m.end():].lstrip())
+                                                complete = True
+                                                break
+                                            except Exception:
+                                                pass
+                                    if time.time() > end:
+                                        break
+                                else:
+                                    complete = True
+                        except Exception as e:
+                            last_err = "%s: %s" % (type(e).__name__,
+                                                   str(e)[:80])
+                        body = b"".join(chunks)
                     else:
                         req = urllib.request.Request(url, headers=headers)
                         ctx = ssl._create_unverified_context()
-                        with urllib.request.urlopen(
-                                req, timeout=min(5, remain),
-                                context=ctx) as resp:
-                            status = resp.status
-                            body = resp.read()
-                            if resp.headers.get("Content-Encoding") == "gzip":
-                                body = gzip.decompress(body)
+                        raw_chunks, enc = [], ""
+                        try:
+                            with urllib.request.urlopen(
+                                    req, timeout=t, context=ctx) as resp:
+                                status = resp.status
+                                enc = resp.headers.get(
+                                    "Content-Encoding") or ""
+                                while time.time() <= end:
+                                    c = resp.read(8192)
+                                    if not c:
+                                        complete = True
+                                        break
+                                    raw_chunks.append(c)
+                        except Exception as e:
+                            last_err = "%s: %s" % (type(e).__name__,
+                                                   str(e)[:80])
+                            partial = getattr(e, "partial", None)
+                            if partial:
+                                raw_chunks.append(partial)
+                        raw = b"".join(raw_chunks)
+                        if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+                            try:
+                                body = gzip.decompress(raw)
+                            except Exception:
+                                import zlib as _zlib
+                                try:
+                                    body = _zlib.decompressobj(31).decompress(raw)
+                                except Exception:
+                                    body = raw
+                        else:
+                            body = raw
                     if status != 200 or len(body) < 20:
-                        last_err = "HTTP %s" % status
+                        last_err = last_err if status == 0 else "HTTP %s" % status
                         continue
                     text = body.decode("utf-8", "ignore")
+                    if not complete and marker and marker not in text:
+                        last_err = "连接中断且未收到" + marker
+                        continue
+                    if not complete and not marker:
+                        continue
                     self._cache[key] = (time.time(), text)
                     return text
                 except Exception as e:
@@ -221,7 +286,8 @@ class Spider(BaseSpider):
         q = {"data": data, "output": "json", "thumbsize": "small"}
         if params:
             q.update(params)
-        text = self._get(self.api_hosts, "/?" + urllib.parse.urlencode(q))
+        text = self._get(self.api_hosts, "/?" + urllib.parse.urlencode(q),
+                         timeout=3, attempts=2)
         return json.loads(text)
 
     def _fail_list(self, err):
@@ -350,7 +416,7 @@ class Spider(BaseSpider):
         key = str(key or "").strip()
         if not key or BAD.search(key):
             return {"page": page, "pagecount": 1, "limit": 20,
-                    "total": 0, "list": snap.get("list", [])}
+                    "total": 0, "list": []}
         try:
             items, total, pages = self._search("", key, "mostviewed", page)
         except Exception as e:
@@ -359,43 +425,106 @@ class Spider(BaseSpider):
                 "total": total, "list": items}
 
     # ---- 播放地址 ----
-    def _play_lines(self, vid, want_fmt=None):
-        # want_fmt=None 取全部；详情只取 hls（少一次请求），MP4 点播时再取
+    def _play_lines(self, vid, want_fmt=None, budget=None):
+        # want_fmt=None 取全部；详情只取 hls 并限时，MP4 点播时再取。
+        # embed/media 间歇挂死：短超时 fresh 重试，HLS 取不到同页备 MP4，
+        # 保证 player 尽量 parse=0 直链，实在不行才由 player 降级 parse=1。
         hit = self._play_cache.get(vid)
         if hit and time.time() - hit[0] < 600:
             if want_fmt is None or any(
                     k.startswith(want_fmt.upper()) for k in hit[1]):
                 return hit[1]
-        page = self._get(self.embed_hosts, "/?id=" + vid,
-                         referer="https://www.redtube.com/")
-        m = re.search(r'"mediaDefinitions":(\[.*?\])\s*,\s*"vcServerUrl"',
-                      page, re.S)
         lines = dict(hit[1]) if hit else {}
-        if m:
-            defs = json.loads(m.group(1).replace("\\/", "/"))
-            for d in defs:
-                fmt = str(d.get("format") or "")
-                if want_fmt and fmt != want_fmt:
+        end = self._deadline
+        if budget:
+            end = min(end, budget)
+        fmts = ([want_fmt, "mp4" if want_fmt == "hls" else "hls"]
+                if want_fmt else ["hls", "mp4"])
+        defs = []
+        try:
+            for attempt in range(5):
+                if lines and want_fmt and any(
+                        k.startswith(want_fmt.upper()) for k in lines):
+                    break
+                if time.time() >= end - 0.3:
+                    break
+                # 定义页只在没有/第3轮刷新时抓，media 失败不重抓页浪费预算
+                if not defs or attempt == 3:
+                    try:
+                        # www 视频页含同一 mediaDefinitions 且本机成功率远高于
+                        # embed 页（embed 常截断在定义之前，2026-12-16 实测）
+                        if attempt % 2 == 0:
+                            dhosts, epath = ["https://www.redtube.com"], "/" + vid
+                        else:
+                            dhosts, epath = self.embed_hosts, "/?id=" + vid
+                        page = self._get(dhosts, epath,
+                                         referer="https://www.redtube.com/",
+                                         timeout=3, attempts=1,
+                                         fresh=attempt > 0, deadline=end,
+                                         alt=attempt, marker="mediaDefinitions")
+                        m = re.search(r'"mediaDefinitions"\s*:\s*', page)
+                        if m:
+                            new_defs, _ = json.JSONDecoder().raw_decode(
+                                page[m.end():].lstrip())
+                            if isinstance(new_defs, list) and new_defs:
+                                defs = new_defs
+                    except Exception:
+                        pass
+                if not defs:
                     continue
-                path = str(d.get("videoUrl") or "")
-                if not path.startswith("/media/"):
-                    continue
-                try:
-                    text = self._get(self.embed_hosts, path,
-                                     referer=self.embed_hosts[0] + "/?id=" + vid)
-                    arr = json.loads(text)
-                except Exception:
-                    continue
-                for item in arr if isinstance(arr, list) else []:
-                    url = str(item.get("videoUrl") or "")
-                    quality = str(item.get("quality") or "")
-                    if not url.startswith("http"):
-                        continue
-                    name = ("HLS" if fmt == "hls" else "MP4") + (
-                        quality + "p" if quality else "")
-                    lines[name] = url
+                # media 接口 embed/www 两域名轮换（实测都通、都间歇断）
+                mhosts = (self.embed_hosts if attempt % 2 == 0
+                          else ["https://www.redtube.com"])
+                for fmt in fmts:
+                    got = False
+                    for d in defs:
+                        if str(d.get("format") or "") != fmt:
+                            continue
+                        path = str(d.get("videoUrl") or "").replace(
+                            "\\/", "/")
+                        if path.startswith("http"):
+                            u = urllib.parse.urlparse(path)
+                            path = u.path + ("?" + u.query if u.query else "")
+                        if not path.startswith("/media/"):
+                            continue
+                        try:
+                            text = self._get(
+                                mhosts, path,
+                                referer=self.embed_hosts[0] + "/?id=" + vid,
+                                timeout=2.5, attempts=1,
+                                fresh=True, deadline=end,
+                                alt=attempt + 1, marker="videoUrl")
+                        except Exception:
+                            continue
+                        items = []
+                        try:
+                            arr = json.loads(text)
+                            if isinstance(arr, list):
+                                items = [(str(i.get("quality") or ""),
+                                          str(i.get("videoUrl") or ""))
+                                         for i in arr]
+                        except Exception:
+                            # JSON 被截断时正则抢救已到的直链
+                            items = re.findall(
+                                r'"quality"\s*:\s*"?([0-9]*)"?[^}]*?'
+                                r'"videoUrl"\s*:\s*"([^"]+)"', text)
+                            items += [("", u) for u in re.findall(
+                                r'"videoUrl"\s*:\s*"(https:[^"]+)"', text)]
+                        for quality, url in items:
+                            url = url.replace("\\/", "/")
+                            if not url.startswith("http"):
+                                continue
+                            name = ("HLS" if fmt == "hls" else "MP4") + (
+                                quality + "p" if quality else "")
+                            lines[name] = url
+                            got = True
+                    if got and want_fmt:
+                        break
+                if lines:
+                    break
+        except Exception:
+            pass
         if lines:
-            # 高清优先排序
             def rank(name):
                 q = re.search(r"(\d+)p", name)
                 return (0 if name.startswith("HLS") else 1,
@@ -413,7 +542,9 @@ class Spider(BaseSpider):
             vid = str(ids or "")
         vid = re.sub(r"\D", "", vid)
         if not vid:
-            return {"list": snap.get("list", [])}
+            return {"list": [{"vod_id": "0", "vod_name": "加载失败: 无视频ID",
+                              "vod_pic": "", "vod_play_from": "播放",
+                              "vod_play_url": "重试$0"}]}
         try:
             d = self._api("redtube.Videos.getVideoById", {"video_id": vid})
             v = d.get("video") or {}
@@ -425,6 +556,10 @@ class Spider(BaseSpider):
                               "vod_pic": "", "vod_play_from": "播放",
                               "vod_play_url": "重试$" + vid}]}
         title = _html.unescape(str(v.get("title") or vid))
+        if BAD.search(title):
+            return {"list": [{"vod_id": vid, "vod_name": "该内容已被过滤",
+                              "vod_pic": "", "vod_play_from": "播放",
+                              "vod_play_url": "重试$" + vid}]}
         tags = [t for t in (v.get("tags") or []) if not BAD.search(str(t))]
         content = []
         if tags:
@@ -432,30 +567,10 @@ class Spider(BaseSpider):
         if v.get("views"):
             content.append("观看: %s 评分: %s%%" % (v["views"],
                                                    v.get("rating", "")))
-        play_from, play_url = [], []
-        try:
-            lines = self._play_lines(vid, want_fmt="hls")
-        except Exception:
-            lines = {}
-        for name in lines:
-            play_from.append(name)
-            play_url.append("播放$" + vid)
-        if play_from:
-            play_from.append("MP4")
-            play_url.append("播放$" + vid)
-        if not play_from:
-            play_from, play_url = ["播放"], ["播放$" + vid]
-        # 相关推荐：按首个标签搜索做第二条线路（剩余时间够才取，不拖详情）
-        if tags and self._deadline - time.time() > 4:
-            try:
-                rel_items, _, _ = self._search("", tags[0], "mostviewed", 1)
-                rel = ["%s$%s" % (it["vod_name"][:40], it["vod_id"])
-                       for it in rel_items if it["vod_id"] != vid][:20]
-                if rel:
-                    play_from.append("相关推荐")
-                    play_url.append("#".join(rel))
-            except Exception:
-                pass
+        # 详情不预取播放地址、不取相关推荐：少打请求防限流挂死，
+        # 点播放时 player 用满 12 秒预算 fresh 重试取直链（2026-12-16）
+        play_from = ["HLS", "MP4"]
+        play_url = ["播放$" + vid, "播放$" + vid]
         vod = {
             "vod_id": vid, "vod_name": title,
             "vod_pic": str(v.get("default_thumb") or v.get("thumb") or ""),
