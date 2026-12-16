@@ -1304,6 +1304,51 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "Glimmer-GangTai",
+      "name": "[直播]港澳台直播-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/gangtaizhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-NewsLive",
+      "name": "[直播]全球新闻-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/xinwenzhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-SportsLive",
+      "name": "[直播]全球体育-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/tiyuzhibo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-CCTV",
+      "name": "[直播]央视卫视-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/yangshiweishi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-M3U",
+      "name": "[直播]m3u订阅-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/m3udingyue.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
