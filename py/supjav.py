@@ -47,7 +47,7 @@ except Exception:
 
 UA = ('Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36')
-HOSTS = ['https://supjav.com', 'https://www.supjav.com']
+HOSTS = ['https://supjav.com', 'https://www.supjav.com', 'https://supjav.tv', 'https://supjav.cc', 'https://supjav.xyz']
 PLAY_HOST = 'https://lk1.supremejav.com'
 BAD = re.compile(r'萝莉|幼女|未成年|少女|学生|loli|teen|preteen|underage|'
                  r'schoolgirl|child|student|stepmom|stepsister', re.I)
