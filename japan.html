@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>日本无码</title>
+<title>日本无码</title><!-- v3-native -->
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -39,7 +39,7 @@
   #playMeta{color:var(--muted);font-size:13px;line-height:1.7;white-space:pre-line}
 
   .thumb{position:relative;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#26262a,#17171a);overflow:hidden}
-  .thumb video{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;aspect-ratio:auto}
+  .thumb img.thumbimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#777;font-size:15px;font-weight:700;letter-spacing:1px}
   .vwrap{position:relative}
   .vwrap video{display:block}
@@ -211,28 +211,53 @@ ${thumbHtml(v)}
 }
 
 
-// ---------- 封面：coverUrl 是加密数据不是图片（实测 octet-stream 乱码），改用 previewClip 预览MP4做封面 ----------
+
+// ---------- 封面：coverUrl 是加密数据不是图片；previewClip 预览MP4抽一帧成图 ----------
+// 注意：网格里放一堆<video>会占满安卓WebView的视频解码器/硬件层，主播放器容易黑屏没画面。
+// 改为单个离屏video排队抽帧 -> canvas -> <img>，网格里零video元素。
+const thumbQueue=[]; let thumbBusy=false;
 const thumbIO = ("IntersectionObserver" in window) ? new IntersectionObserver(es => {
-  for (const e of es) if (e.isIntersecting) {
-    const v = e.target; thumbIO.unobserve(v);
-    if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); }
-  }
+  for (const e of es) if (e.isIntersecting) { thumbIO.unobserve(e.target); thumbQueue.push(e.target); pumpThumbs(); }
 }, {rootMargin: "300px"}) : null;
 function bindThumbs(scope) {
-  scope.querySelectorAll("video.thumbv:not([data-tb])").forEach(v => {
-    v.dataset.tb = 1;
-    v.addEventListener("loadedmetadata", () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch (e) {} });
-    v.addEventListener("seeked", () => v.pause());
-    v.addEventListener("error", () => v.remove(), true);
-    if (thumbIO) thumbIO.observe(v);
-    else if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute("data-src"); }
+  scope.querySelectorAll(".thumb[data-clip]:not([data-tb])").forEach(t => {
+    t.dataset.tb = 1;
+    if (thumbIO) thumbIO.observe(t); else { thumbQueue.push(t); pumpThumbs(); }
+  });
+}
+async function pumpThumbs(){
+  if(thumbBusy) return; thumbBusy=true;
+  while(thumbQueue.length){
+    const t=thumbQueue.shift(); const clip=t.dataset.clip; if(!clip) continue;
+    try{ await grabFrame(t,clip); }catch(e){}
+  }
+  thumbBusy=false;
+}
+function grabFrame(t,clip){
+  return new Promise((resolve)=>{
+    const v=document.createElement("video");
+    v.muted=true; v.playsInline=true; v.preload="auto"; v.crossOrigin="anonymous";
+    let done=false; const finish=()=>{ if(done)return; done=true; v.removeAttribute("src"); v.load(); resolve(); };
+    const timer=setTimeout(finish,8000);
+    v.addEventListener("loadedmetadata",()=>{ try{ v.currentTime=Math.min(1,(v.duration||2)/2); }catch(e){} });
+    v.addEventListener("seeked",()=>{
+      try{
+        const c=document.createElement("canvas"); c.width=320; c.height=180;
+        c.getContext("2d").drawImage(v,0,0,320,180);
+        const img=t.querySelector("img.thumbimg");
+        if(img){ img.src=c.toDataURL("image/jpeg",0.7); img.style.display="block"; }
+      }catch(e){}
+      clearTimeout(timer); finish();
+    });
+    v.addEventListener("error",()=>{ clearTimeout(timer); finish(); },true);
+    v.src=clip;
   });
 }
 function thumbHtml(v) {
   const clip = v.previewClip && fix(v.previewClip.url);
   const ph = `<div class="ph">${esc(v.code || "▶")}</div>`;
   return clip
-    ? `<div class="thumb">${ph}<video class="thumbv" muted playsinline webkit-playsinline x5-playsinline preload="metadata" data-src="${esc(clip)}"></video></div>`
+    ? `<div class="thumb" data-clip="${esc(clip)}">${ph}<img class="thumbimg" alt="" style="display:none"></div>`
     : `<div class="thumb">${ph}</div>`;
 }
 
@@ -271,43 +296,46 @@ $("bigPlay").onclick = () => { $("video").muted = false; $("unmute").style.displ
 $("unmute").onclick = () => { $("video").muted = false; $("unmute").style.display = "none"; };
 $("video").addEventListener("waiting", () => setPlayStatus("缓冲中…网慢就稍等，或换一部。"));
 $("video").addEventListener("playing", () => { setPlayStatus(""); $("bigPlay").style.display = "none"; if (frameTimer) { clearTimeout(frameTimer); frameTimer = null; } });
-$("video").addEventListener("error", () => { if (curPlayId != null) setPlayStatus("播放出错。\n" + retryBtn()); }, true);
+$("video").addEventListener("error", () => { if (curPlayId != null && !window.__switching && $("video").readyState < 2) setPlayStatus("播放出错。\n" + retryBtn()); }, true);
 function retryBtn() { return `<button onclick="play(${curPlayId})">重试播放</button>`; }
 
-// 重试策略：公开CORS代理实测全挂（allorigins超时/codetabs 521等），改重试时重新取详情拿新鲜签名清单直连
-async function startPlayback(url, id) {
+// 播放顺序（2026-12-17 手机没画面后改）：
+// 1) App壳子注入了原生播放器桥 window.AndroidPlayer -> ExoPlayer原生播（最稳，AES-128/HLS全支持）
+// 2) 安卓浏览器 -> 先原生HLS直给video.src（系统解码），12秒没出画面再切hls.js
+// 3) 其他 -> hls.js。实测流是H.264+AAC、AES-128加密、单码率，不是HEVC。
+async function startPlayback(url, id, title) {
   const seq = ++playSeq;
   curPlayId = id;
   const video = $("video");
   stopVideo();
-  video.muted = true;
   $("bigPlay").style.display = "none";
   $("unmute").style.display = "none";
-  setPlayStatus("正在加载画面…");
-  if (frameTimer) clearTimeout(frameTimer);
-  frameTimer = setTimeout(() => {
-    if (seq === playSeq && video.readyState < 2)
-      setPlayStatus("画面加载超时（15秒）。可能是网络或站点慢。\n" + retryBtn());
-  }, 15000);
-  let curUrl = url;
-  const useHls = await ensureHls() && Hls.isSupported();
-  if (seq !== playSeq) return;
-  if (!useHls && video.canPlayType("application/vnd.apple.mpegurl")) {
-    video.src = url; tryPlay(); return;
+  if (window.AndroidPlayer && typeof AndroidPlayer.play === "function") {
+    setPlayStatus("已用原生播放器打开，返回键回到列表。");
+    try { AndroidPlayer.play(url, title || ""); return; }
+    catch (e) { setPlayStatus("原生播放器打开失败，改网页播放…"); }
   }
-  if (!useHls) { setPlayStatus("播放器组件加载失败，检查网络后重试。\n" + retryBtn()); return; }
+  video.muted = true;
+  setPlayStatus("正在加载画面…");
+  let curUrl = url;
   let attempt = 0;
-  const launch = async () => {
+  const launchHls = async () => {
+    if (seq !== playSeq) return;
     if (attempt > 0) {
       try { const d = await api("/video/" + id); const u2 = fix(((d && d.detail) || {}).sourceUrl); if (u2) curUrl = u2; } catch (e) {}
       if (seq !== playSeq) return;
     }
+    const ok = await ensureHls() && Hls.isSupported();
     if (seq !== playSeq) return;
+    if (!ok) { setPlayStatus("播放器组件加载失败，检查网络后重试。\n" + retryBtn()); return; }
+    window.__switching = true;
     if (hls) { hls.destroy(); hls = null; }
+    video.removeAttribute("src"); video.load();
     hls = new Hls({maxBufferLength: 30, fragLoadingMaxRetry: 4, manifestLoadingMaxRetry: 2,
                    levelLoadingMaxRetry: 4, fragLoadingRetryDelay: 800});
     hls.loadSource(curUrl);
     hls.attachMedia(video);
+    window.__switching = false;
     hls.on(Hls.Events.MANIFEST_PARSED, () => { if (seq === playSeq) tryPlay(); });
     hls.on(Hls.Events.ERROR, (ev, data) => {
       if (seq !== playSeq || !data.fatal) return;
@@ -315,14 +343,33 @@ async function startPlayback(url, id) {
       attempt = attempt >= 99 ? 1 : attempt + 1;
       if (attempt < 3) {
         setPlayStatus("播放失败，重新取地址重试中（" + (attempt + 1) + "/3）…");
-        launch();
+        launchHls();
       } else {
         setPlayStatus("播放失败：" + data.type + " / " + data.details + "\n" + retryBtn());
         $("bigPlay").style.display = "flex";
       }
     });
   };
-  launch();
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid && video.canPlayType("application/vnd.apple.mpegurl")) {
+    // 原生HLS优先
+    video.src = curUrl;
+    tryPlay();
+    if (frameTimer) clearTimeout(frameTimer);
+    frameTimer = setTimeout(() => {
+      if (seq === playSeq && video.readyState < 2) {
+        setPlayStatus("原生播放没出画面，切换网页播放器…");
+        attempt = 0; launchHls();
+      }
+    }, 12000);
+  } else {
+    if (frameTimer) clearTimeout(frameTimer);
+    frameTimer = setTimeout(() => {
+      if (seq === playSeq && video.readyState < 2)
+        setPlayStatus("画面加载超时（15秒）。可能是网络或站点慢。\n" + retryBtn());
+    }, 15000);
+    launchHls();
+  }
 }
 
 // ---------- 播放 ----------
@@ -350,7 +397,7 @@ async function play(id) {
       det.releaseDate && "发行：" + det.releaseDate,
       det.durationSeconds && "时长：" + hms(det.durationSeconds)
     ].filter(Boolean).join("\n");
-    await startPlayback(url, id);
+    await startPlayback(url, id, det.title || det.code || "");
   } catch (e) {
     $("playTitle").textContent = "播放失败：" + e.message;
     curPlayId = id; setPlayStatus(retryBtn());
