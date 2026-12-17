@@ -622,15 +622,6 @@
       "filterable": 1
     },
     {
-      "key": "短剧大全",
-      "name": "[短剧]短剧大全",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%E5%A4%A7%E5%85%A8.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "神秘电影",
       "name": "[影视]神秘电影",
       "type": 3,
@@ -734,24 +725,6 @@
       "name": "[网盘]花卷免登录夸克",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8A%B1%E5%8D%B7%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "茶杯狐",
-      "name": "[影视]茶杯狐",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8C%B6%E6%9D%AF%E7%8B%90.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "荐片",
-      "name": "[影视]荐片",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%8D%90%E7%89%87.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1910,7 +1883,7 @@
     },
     {
       "key": "ChabeihuNew",
-      "name": "[影视]茶杯狐新",
+      "name": "[影视]茶杯狐",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/chabeihu.py",
       "searchable": 1,
@@ -1919,7 +1892,7 @@
     },
     {
       "key": "JianpianNew",
-      "name": "[影视]荐片新",
+      "name": "[影视]荐片",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jianpian.py",
       "searchable": 1,
@@ -1928,7 +1901,7 @@
     },
     {
       "key": "DuanjuDaquanNew",
-      "name": "[短剧]短剧大全新",
+      "name": "[短剧]短剧大全",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/duanju_daquan.py",
       "searchable": 1,
