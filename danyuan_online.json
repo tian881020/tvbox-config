@@ -1628,6 +1628,15 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "Hongguo",
+      "name": "[短剧]红果短剧",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/hongguo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
