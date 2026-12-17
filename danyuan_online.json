@@ -1405,46 +1405,28 @@
       "filterable": 1
     },
     {
-      "key": "Glimmer-Coverr",
-      "name": "[写真]Coverr人像-G",
+      "key": "YouTubeReal",
+      "name": "[影视]YouTube真",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/coverr_renxiang.py",
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/youtube_real.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
-      "key": "Glimmer-Videezy",
-      "name": "[写真]Videezy人像-G",
+      "key": "JapanAV",
+      "name": "[瑟]日本无码",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/videezy_renxiang.py",
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/japan_av.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
-      "key": "Glimmer-DMZipai",
-      "name": "[写真]Dailymotion自拍-G",
+      "key": "PeekVids",
+      "name": "[瑟]PeekVids",
       "type": 3,
-      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/dailymotion_zipai.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "Glimmer-WikiFashion",
-      "name": "[写真]维基时尚视频-G",
-      "type": 3,
-      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/wikimedia_shishang.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "Glimmer-ArchiveFashion",
-      "name": "[写真]Archive时尚-G",
-      "type": 3,
-      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/archive_shishang.py",
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/peekvids.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
