@@ -1817,6 +1817,96 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "TXXX",
+      "name": "[瑟]TXXX",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/txxx.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Upornia",
+      "name": "[瑟]Upornia",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/upornia.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "XFreeHD",
+      "name": "[瑟]XFreeHD",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/xfreehd.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "YouJizz",
+      "name": "[瑟]YouJizz",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/youjizz.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornDig",
+      "name": "[瑟]PornDig",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/porndig.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "HDZog",
+      "name": "[瑟]HDZog",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/hdzog.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornGO",
+      "name": "[瑟]PornGO",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/porngo.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornDoe",
+      "name": "[瑟]PornDoe",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/porndoe.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "PornHat",
+      "name": "[瑟]PornHat",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/pornhat.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "HQporn",
+      "name": "[瑟]HQporn",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/hqporn.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
