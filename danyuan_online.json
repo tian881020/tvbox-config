@@ -1772,6 +1772,51 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
+    },
+    {
+      "key": "Glimmer-123AV",
+      "name": "[瑟]123AV-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/av123.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-18AV",
+      "name": "[瑟]18AV-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/av18.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-BDZY",
+      "name": "[影视]百度资源-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/bdzy.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-Eporner2",
+      "name": "[瑟]Eporner2-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/eporner2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Glimmer-MissAV2",
+      "name": "[瑟]MissAV2-G",
+      "type": 3,
+      "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/missav2.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     }
   ]
 }
