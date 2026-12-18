@@ -1,5 +1,6 @@
 import zlib
 # -*- coding: utf-8 -*-
+# XXXOOAV（2026-12-18 本地修复版：新增敏感栏目/标题过滤，未上传）
 # XXXOOAV (入口 https://hexi-bqal-xleq.xxxooav-108.com/xxoo) TVBox Python 源（通用壳）
 # 2026-12-15 按新学技能包升级：卡片备注带品牌角标 TG-灵风，播放加真直链门禁
 # （parse:0 前实测 m3u8 的 #EXTM3U / mp4 媒体头，验不过降级 parse:1 嗅探）。
@@ -74,6 +75,15 @@ FALLBACK_TYPES = [
     (149, '300MAAN'), (190, 'MIAA'), (191, 'SSIS'), (186, 'STARS'),
     (29, '成人动漫'),
 ]
+
+# 敏感过滤（2026-12-18 复测新增）：幼态/师生/偷拍/流出/强奸类栏目与标题一律剔除。
+# 注意：关键词过滤只能降低风险，不能保证站内其余内容干净，归类与否由用户验收决定。
+BAD = re.compile(r'萝莉|幼女|未成年|少女|学生|师生|偷拍|流出|强奸|网曝|黑料|'
+                 r'loli|lolita|teen|underage|schoolgirl|preteen|child', re.I)
+BLOCK_TIDS = {'235', '69', '53', '234', '6', '232'}  # 偷拍/学生/少女/萝莉/强奸/网曝栏目 id
+
+def _is_bad(s):
+    return bool(BAD.search(str(s or '')))
 
 
 class Spider(_BaseSpider):
@@ -255,6 +265,8 @@ class Spider(_BaseSpider):
             if not title:
                 hm = re.search(r'<h2[^>]*>(.*?)</h2>', chunk, re.S)
                 title = self._clean(hm.group(1)) if hm else vid
+            if _is_bad(title):
+                continue
             pic = ''
             pm = re.search(r'<img[^>]+(?:data-src|data-original|src)="([^"]+)"', chunk)
             if pm:
@@ -300,10 +312,13 @@ class Spider(_BaseSpider):
         if len(ordered) >= 20:
             self._classes = [{'type_id': 't:' + tid,
                               'type_name': names.get(tid, '栏目' + tid)}
-                             for tid in ordered]
+                             for tid in ordered
+                             if tid not in BLOCK_TIDS
+                             and not _is_bad(names.get(tid, ''))]
         else:
             self._classes = [{'type_id': 't:%d' % i, 'type_name': n}
-                             for i, n in FALLBACK_TYPES]
+                             for i, n in FALLBACK_TYPES
+                             if str(i) not in BLOCK_TIDS and not _is_bad(n)]
         self._home_items = self._parse_list(page)[:60]
         return page
 
@@ -329,6 +344,8 @@ class Spider(_BaseSpider):
         pg = int(pg or 1)
         tid = str(tid or '')
         cid = tid[2:] if tid.startswith('t:') else tid
+        if cid in BLOCK_TIDS:
+            return {'list': [], 'page': pg, 'pagecount': 1, 'limit': 90, 'total': 0}
         if not cid.isdigit():
             cid = '163'
         try:
@@ -410,6 +427,13 @@ class Spider(_BaseSpider):
         if not vod['vod_name']:
             vod['vod_name'] = (self._meta.get(vid) or {}).get('name', '')
 
+        if _is_bad(vod['vod_name']) or _is_bad(vod['type_name']):
+            vod['vod_name'] = '该内容已过滤'
+            vod['vod_pic'] = ''
+            vod['vod_content'] = ''
+            vod['vod_play_from'] = '播放'
+            vod['vod_play_url'] = ''
+            return {'list': [vod]}
         # 播放线路区：每条线路一个 vod-episodes section
         lines = []
         episodes = []
@@ -569,6 +593,10 @@ class Spider(_OrigSpider):
             pass
         try:
             snap = json.loads(zlib.decompress(base64.b64decode(_SNAP_B64)).decode())
-            return {"class": snap.get("class", []), "filters": snap.get("filters", {}), "list": snap.get("list", [])}
+            cls = [c for c in snap.get("class", [])
+                   if str(c.get("type_id", "")).replace("t:", "") not in BLOCK_TIDS
+                   and not _is_bad(c.get("type_name", ""))]
+            lst = [v for v in snap.get("list", []) if not _is_bad(v.get("vod_name", ""))]
+            return {"class": cls, "filters": snap.get("filters", {}), "list": lst}
         except Exception:
             return super().homeContent(filter)
