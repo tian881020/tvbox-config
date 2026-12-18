@@ -1,42 +1,6 @@
 {
   "sites": [
     {
-      "key": "123av",
-      "name": "[影视]123av",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/123av.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "4K影视",
-      "name": "[影视]4K影视",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/4K%E5%BD%B1%E8%A7%86.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "51吸瓜动态版",
-      "name": "[影视]51吃瓜",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E5%90%B8%E7%93%9C%E5%8A%A8%E6%80%81%E7%89%88.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "51视频",
-      "name": "[影视]51视频",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E8%A7%86%E9%A2%91.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "66大片网",
       "name": "[影视]66大片网",
       "type": 3,
@@ -50,15 +14,6 @@
       "name": "[影视]6v",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/6v.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "91网爆黑料 (1)",
-      "name": "[影视]91网爆黑料 (1)",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/91%E7%BD%91%E7%88%86%E9%BB%91%E6%96%99%20%281%29.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -82,28 +37,10 @@
       "filterable": 1
     },
     {
-      "key": "Pandalive",
-      "name": "[影视]Pandalive",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/Pandalive.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "VS影院",
       "name": "[影视]VS影院",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/VS%E5%BD%B1%E9%99%A2.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "YouTube",
-      "name": "[影视]YouTube",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/YouTube.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -118,28 +55,10 @@
       "filterable": 1
     },
     {
-      "key": "apiv100191Porn蝌蚪窝",
-      "name": "[影视]apiv100191Porn蝌蚪窝",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/apiv100191Porn%E8%9D%8C%E8%9A%AA%E7%AA%9D.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "cctv",
       "name": "[影视]cctv",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/cctv.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "jp98",
-      "name": "[影视]jp98",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jp98.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -230,15 +149,6 @@
       "name": "[影视]努努影院",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%8A%AA%E5%8A%AA%E5%BD%B1%E9%99%A2.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "吃瓜718",
-      "name": "[影视]吃瓜718",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%83%E7%93%9C718.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -379,37 +289,10 @@
       "filterable": 1
     },
     {
-      "key": "撸一天",
-      "name": "[影视]撸一天",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%92%B8%E4%B8%80%E5%A4%A9.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "木偶免登录夸克",
       "name": "[影视]木偶免登录夸克",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9C%A8%E5%81%B6%E5%85%8D%E7%99%BB%E5%BD%95%E5%A4%B8%E5%85%8B.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "杏吧资源-xingbazy",
-      "name": "[影视]杏吧资源-xingbazy",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9D%8F%E5%90%A7%E8%B5%84%E6%BA%90-xingbazy.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "杏色吧",
-      "name": "[影视]杏色吧",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9D%8F%E8%89%B2%E5%90%A7.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -433,46 +316,10 @@
       "filterable": 1
     },
     {
-      "key": "每日大赛",
-      "name": "[影视]每日大赛",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%8F%E6%97%A5%E5%A4%A7%E8%B5%9B.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "毒舌短剧",
       "name": "[影视]毒舌短剧",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%92%E8%88%8C%E7%9F%AD%E5%89%A7.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "海角社区",
-      "name": "[影视]海角社区",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B5%B7%E8%A7%92%E7%A4%BE%E5%8C%BA.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "熊猫秒播",
-      "name": "[影视]熊猫秒播",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%86%8A%E7%8C%AB%E7%A7%92%E6%92%AD.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "猫咪TV",
-      "name": "[影视]猫咪TV",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8C%AB%E5%92%AATV.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -487,28 +334,10 @@
       "filterable": 1
     },
     {
-      "key": "电视直播1-tvlive (1)",
-      "name": "[影视]电视直播1-tvlive (1)",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%B5%E8%A7%86%E7%9B%B4%E6%92%AD1-tvlive%20%281%29.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "界影视",
       "name": "[影视]界影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%95%8C%E5%BD%B1%E8%A7%86.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "百年直播",
-      "name": "[影视]百年直播",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BE%E5%B9%B4%E7%9B%B4%E6%92%AD.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -523,46 +352,10 @@
       "filterable": 1
     },
     {
-      "key": "短剧·涩涩·黄果 (1)",
-      "name": "[影视]短剧·涩涩·黄果 (1)",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%C2%B7%E6%B6%A9%E6%B6%A9%C2%B7%E9%BB%84%E6%9E%9C%20%281%29.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "神秘电影",
-      "name": "[影视]神秘电影",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "禁片天堂",
       "name": "[影视]禁片天堂",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A6%81%E7%89%87%E5%A4%A9%E5%A0%82.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "糖心次元",
-      "name": "[影视]糖心次元",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E6%AC%A1%E5%85%83.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "糖心网页",
-      "name": "[影视]糖心网页",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E7%BD%91%E9%A1%B5.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -599,33 +392,6 @@
       "name": "[影视]聚合",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "聚合短剧_九合一",
-      "name": "[影视]聚合短剧_九合一",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88%E7%9F%AD%E5%89%A7_%E4%B9%9D%E5%90%88%E4%B8%80.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "色播聚合",
-      "name": "[影视]色播聚合",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E6%92%AD%E8%81%9A%E5%90%88.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "色花堂",
-      "name": "[影视]色花堂",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E8%8A%B1%E5%A0%82.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -703,15 +469,6 @@
       "filterable": 1
     },
     {
-      "key": "鉴黄师_v5",
-      "name": "[影视]鉴黄师_v5",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%89%B4%E9%BB%84%E5%B8%88_v5.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "集百",
       "name": "[影视]集百",
       "type": 3,
@@ -730,15 +487,6 @@
       "filterable": 1
     },
     {
-      "key": "香蕉视频",
-      "name": "[影视]香蕉视频",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A6%99%E8%95%89%E8%A7%86%E9%A2%91.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "鬼片之家",
       "name": "[影视]鬼片之家",
       "type": 3,
@@ -752,33 +500,6 @@
       "name": "[影视]魔法影视",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%AD%94%E6%B3%95%E5%BD%B1%E8%A7%86.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "鲍鱼盒子",
-      "name": "[影视]鲍鱼盒子",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%B2%8D%E9%B1%BC%E7%9B%92%E5%AD%90.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "麻豆社",
-      "name": "[影视]麻豆社",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%B1%86%E7%A4%BE.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "黑料不打烊",
-      "name": "[影视]黑料不打烊",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%91%E6%96%99%E4%B8%8D%E6%89%93%E7%83%8A.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -1688,6 +1409,285 @@
       "name": "[小说]公版小说-G",
       "type": 3,
       "api": "https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/gutendex.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "123av",
+      "name": "[成人]123av",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/123av.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "4K影视",
+      "name": "[成人]4K影视",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/4K%E5%BD%B1%E8%A7%86.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "51吸瓜动态版",
+      "name": "[成人]51吃瓜",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E5%90%B8%E7%93%9C%E5%8A%A8%E6%80%81%E7%89%88.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "51视频",
+      "name": "[成人]51视频",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/51%E8%A7%86%E9%A2%91.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "91网爆黑料 (1)",
+      "name": "[成人]91网爆黑料 (1)",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/91%E7%BD%91%E7%88%86%E9%BB%91%E6%96%99%20%281%29.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "Pandalive",
+      "name": "[成人]Pandalive",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/Pandalive.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "YouTube",
+      "name": "[成人]YouTube",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/YouTube.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "apiv100191Porn蝌蚪窝",
+      "name": "[成人]apiv100191Porn蝌蚪窝",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/apiv100191Porn%E8%9D%8C%E8%9A%AA%E7%AA%9D.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jp98",
+      "name": "[成人]jp98",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jp98.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "吃瓜718",
+      "name": "[成人]吃瓜718",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E5%90%83%E7%93%9C718.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "撸一天",
+      "name": "[成人]撸一天",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%92%B8%E4%B8%80%E5%A4%A9.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "杏吧资源-xingbazy",
+      "name": "[成人]杏吧资源-xingbazy",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9D%8F%E5%90%A7%E8%B5%84%E6%BA%90-xingbazy.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "杏色吧",
+      "name": "[成人]杏色吧",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%9D%8F%E8%89%B2%E5%90%A7.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "每日大赛",
+      "name": "[成人]每日大赛",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%AF%8F%E6%97%A5%E5%A4%A7%E8%B5%9B.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "海角社区",
+      "name": "[成人]海角社区",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E6%B5%B7%E8%A7%92%E7%A4%BE%E5%8C%BA.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "熊猫秒播",
+      "name": "[成人]熊猫秒播",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%86%8A%E7%8C%AB%E7%A7%92%E6%92%AD.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "猫咪TV",
+      "name": "[成人]猫咪TV",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%8C%AB%E5%92%AATV.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "电视直播1-tvlive (1)",
+      "name": "[成人]电视直播1-tvlive (1)",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%94%B5%E8%A7%86%E7%9B%B4%E6%92%AD1-tvlive%20%281%29.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "百年直播",
+      "name": "[成人]百年直播",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%99%BE%E5%B9%B4%E7%9B%B4%E6%92%AD.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "短剧·涩涩·黄果 (1)",
+      "name": "[成人]短剧·涩涩·黄果 (1)",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%9F%AD%E5%89%A7%C2%B7%E6%B6%A9%E6%B6%A9%C2%B7%E9%BB%84%E6%9E%9C%20%281%29.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "神秘电影",
+      "name": "[成人]神秘电影",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%A5%9E%E7%A7%98%E7%94%B5%E5%BD%B1.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "糖心次元",
+      "name": "[成人]糖心次元",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E6%AC%A1%E5%85%83.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "糖心网页",
+      "name": "[成人]糖心网页",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E7%B3%96%E5%BF%83%E7%BD%91%E9%A1%B5.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "聚合短剧_九合一",
+      "name": "[成人]聚合短剧_九合一",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%81%9A%E5%90%88%E7%9F%AD%E5%89%A7_%E4%B9%9D%E5%90%88%E4%B8%80.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "色播聚合",
+      "name": "[成人]色播聚合",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E6%92%AD%E8%81%9A%E5%90%88.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "色花堂",
+      "name": "[成人]色花堂",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E8%89%B2%E8%8A%B1%E5%A0%82.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "鉴黄师_v5",
+      "name": "[成人]鉴黄师_v5",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%89%B4%E9%BB%84%E5%B8%88_v5.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "香蕉视频",
+      "name": "[成人]香蕉视频",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%A6%99%E8%95%89%E8%A7%86%E9%A2%91.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "鲍鱼盒子",
+      "name": "[成人]鲍鱼盒子",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%B2%8D%E9%B1%BC%E7%9B%92%E5%AD%90.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "麻豆社",
+      "name": "[成人]麻豆社",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BA%BB%E8%B1%86%E7%A4%BE.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "黑料不打烊",
+      "name": "[成人]黑料不打烊",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/%E9%BB%91%E6%96%99%E4%B8%8D%E6%89%93%E7%83%8A.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
