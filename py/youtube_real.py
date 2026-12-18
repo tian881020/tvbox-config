@@ -342,17 +342,47 @@ class Spider(_Base):
         except Exception:
             return []
 
+    def _piped_streams(self, vid):
+        last = None
+        for host in _PIPED:
+            try:
+                d = self._get_json("%s/streams/%s" % (host, vid))
+                if d.get("title"):
+                    return d
+            except Exception as e:
+                last = e
+            if time.time() > self._deadline:
+                break
+        raise RuntimeError("Piped详情失败:%s" % last)
+
     def detailContent(self, ids):
         self._begin()
         vid = str(ids[0]) if isinstance(ids, (list, tuple)) else str(ids)
         vid = vid.split("$")[-1]
         try:
-            data = self._player(vid, "ANDROID_VR")
-            det = data.get("videoDetails") or {}
+            det, status = {}, None
+            for client in ("ANDROID_VR", "IOS"):
+                try:
+                    data = self._player(vid, client)
+                    det = data.get("videoDetails") or {}
+                    status = (data.get("playabilityStatus") or {}).get("status")
+                    if det.get("title"):
+                        break
+                except Exception:
+                    pass
             if not det.get("title"):
-                data = self._player(vid, "IOS")
-                det = data.get("videoDetails") or {}
-            status = (data.get("playabilityStatus") or {}).get("status")
+                # 手机IP被判LOGIN_REQUIRED时走Piped/oEmbed，不再报详情为空
+                try:
+                    p = self._piped_streams(vid)
+                    det = {"title": p.get("title"), "author": p.get("uploader", ""),
+                           "lengthSeconds": p.get("duration") or 0,
+                           "viewCount": p.get("views") or 0,
+                           "shortDescription": p.get("description") or ""}
+                except Exception:
+                    o = self._get_json(
+                        "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=%s&format=json" % vid)
+                    det = {"title": o.get("title"), "author": o.get("author_name", ""),
+                           "lengthSeconds": 0, "viewCount": 0, "shortDescription": ""}
             if not det.get("title"):
                 raise RuntimeError("详情为空(%s)" % status)
             secs = int(det.get("lengthSeconds") or 0)
@@ -411,6 +441,9 @@ class Spider(_Base):
         for host in _PIPED:
             try:
                 data = self._get_json("%s/streams/%s" % (host, vid))
+                if data.get("hls"):
+                    return {"parse": 0, "url": data["hls"],
+                            "header": {"User-Agent": _UA}}
                 for v in data.get("videoStreams") or []:
                     if not v.get("videoOnly") and v.get("url"):
                         return {"parse": 0, "url": v["url"],
