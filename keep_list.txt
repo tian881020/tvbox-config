@@ -272,3 +272,6 @@ maotai_caiji.py
 jinying_caiji.py
 emby_free.py
 shijie_tingshu.py
+kuaiying_quark.py
+shandian_quark.py
+ouge_quark.py
