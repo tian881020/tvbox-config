@@ -263,3 +263,12 @@ zy360.py
 黄瓜短剧.py
 黑料不打烊.py
 黑猫动漫.py
+xinyingshi.py
+viptu.py
+freeok.py
+wsy_caiji.py
+ruyi_caiji.py
+maotai_caiji.py
+jinying_caiji.py
+emby_free.py
+shijie_tingshu.py

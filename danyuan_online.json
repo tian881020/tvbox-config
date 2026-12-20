@@ -1225,6 +1225,78 @@
       "filterable": 1
     },
     {
+      "key": "xinyingshi",
+      "name": "[影视]新影视",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/xinyingshi.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "viptu",
+      "name": "[影视]VIP兔",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/viptu.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "freeok",
+      "name": "[影视]FreeOK",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/freeok.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "wsy_caiji",
+      "name": "[影视]WSY采集",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/wsy_caiji.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "ruyi_caiji",
+      "name": "[影视]如意资源",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/ruyi_caiji.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "maotai_caiji",
+      "name": "[影视]茅台资源",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/maotai_caiji.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "jinying_caiji",
+      "name": "[影视]金鹰资源",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/jinying_caiji.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "emby_free",
+      "name": "[影视]Emby免扫4K",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/emby_free.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "ximalaya",
       "name": "[音乐]ximalaya",
       "type": 3,
@@ -1409,6 +1481,15 @@
       "name": "[小说]公版小说-G",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/gutendex.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "shijie_tingshu",
+      "name": "[小说]世界听书",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/shijie_tingshu.py",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
