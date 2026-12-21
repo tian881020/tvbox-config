@@ -1675,6 +1675,15 @@
       "filterable": 1
     },
     {
+      "key": "tianji_app",
+      "name": "[影视]天际影视新",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/tianji_app.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "ximalaya",
       "name": "[音乐]ximalaya",
       "type": 3,
