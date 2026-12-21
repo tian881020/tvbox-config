@@ -5,7 +5,6 @@
 51视频.py
 66大片网.py
 6v.py
-91短剧.py
 91网爆黑料 (1).py
 [瑟]618.py
 [瑟]YouTube.py
@@ -13,9 +12,7 @@
 [瑟]黄豆短剧.py
 afu_yingshi.py
 age_anime.py
-aigua.py
 aiting_music.py
-aizhan_dongman.py
 anyporn.py
 apiv100191Porn蝌蚪窝.py
 archive_shishang.py
@@ -44,15 +41,12 @@ dongman_modu.py
 douyin_duanju.py
 drtuber.py
 duanju_daquan.py
-duboku.py
-dushe_yingshi.py
 empflix.py
 Eporner.py
 eporner.py
 eporner2.py
 erome.py
 E佬苹果.py
-fandazi.py
 feifan.py
 feifan_zy.py
 fengche.py
@@ -87,7 +81,6 @@ librivox.py
 live_tv.py
 lvyou_shipin.py
 m3udingyue.py
-maoyou_yingshi.py
 meiridasai.py
 meishi_zhibo.py
 missav2.py
@@ -135,7 +128,6 @@ tiyushipin.py
 tiyuzhibo.py
 TNAFlix.py
 tube8.py
-tudao.py
 txxx.py
 upornia.py
 veporns.py
@@ -163,9 +155,7 @@ xinwenzhibo.py
 XNXX.py
 xnxx2.py
 xozilla.py
-xvideos.py
 XVideos.py
-xvideos2.py
 xxxooav.py
 yangshiweishi.py
 yinghua_ziyuan.py
@@ -183,7 +173,6 @@ zy360.py
 一起影视.py
 久久爽爽.py
 二小免登录夸克.py
-低端影视.py
 努努影院.py
 千千音乐.py
 吃瓜718.py
@@ -193,8 +182,6 @@ zy360.py
 喜福短剧(1).py
 喜福短剧.py
 声阅[听].py
-多多影视.py
-多瑙影院.py
 大海影视.py
 央卫点播带4k.py
 央卫点播无4k.py
@@ -233,8 +220,6 @@ zy360.py
 糖心次元.py
 糖心网页.py
 糖豆.py
-红果果.py
-红豆短剧.py
 聚合.py
 聚合短剧_九合一.py
 色剧场.py
@@ -254,7 +239,6 @@ zy360.py
 集百.py
 饭团影视.py
 香蕉视频.py
-鬼片之家.py
 魔法影视.py
 鲍鱼盒子.py
 麦田影院.py
