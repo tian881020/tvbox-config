@@ -322,3 +322,4 @@ modu_caiji.py
 kzn4k.py
 aipan.py
 yinpai_quark.py
+tianji_yingshi.py
