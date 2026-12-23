@@ -277,7 +277,17 @@ function search(kw,background){
     if(!Array.isArray(d)||!d.length){if(!cached)$("status").textContent="没搜到「"+kw+"」，换个词试试";return}
     var data=norm(d);cacheSet(kw,data);
     if(!background||(idx<0&&($("kw").value.trim()===kw||curKw===kw||!curKw)))showList(data,kw);
-  }).catch(function(e){if(token===searchToken&&!cached)$("status").textContent="加载失败："+e.message+"，检查网络后重试"});
+  }).catch(function(e){
+    if(token!==searchToken||cached)return;
+    $("status").textContent="网易源失败，切酷我源搜索…";
+    hk0("kuwo",{name:kw}).then(function(data){
+      if(token!==searchToken)return;
+      var items=((data&&data.list)||[]).map(function(x){return{id:x.id,url_id:x.id,pic_id:"",lyric_id:x.id,name:x.name,artist:x.artist,album:x.album||"",duration:x.duration||0,cover:x.cover?x.cover.replace(/^http:/,"https:"):""}});
+      if(!items.length)throw new Error("酷我也没搜到");
+      cacheSet(kw,items);showList(items,kw);
+      $("status").textContent="酷我源 · 共 "+items.length+" 首，点一首播放";
+    }).catch(function(e2){if(token===searchToken)$("status").textContent="加载失败："+e2.message+"，检查网络后重试"});
+  });
 }
 /* 封面：限并发3、播放取链时让路、结果缓存 */
 var coverQueue=[],coverActive=0,playLoading=false;
@@ -392,11 +402,11 @@ function getPlayUrl(s,startSrc){
              function(){return hk0Play("migu",s)},
              function(){return hk0Play("qishui",s)}];
   var chain=Promise.reject(new Error("start"));
-  steps.forEach(function(step,i){
-    if(i<startSrc)return;
+  var order=[0,1,2,3].slice(startSrc).concat([0,1,2,3].slice(0,startSrc));
+  order.forEach(function(i,pos){
     chain=chain.catch(function(e){
-      if(i>startSrc)toast(SRC_NAMES[i-1]+"源失败，切"+SRC_NAMES[i]+"源…");
-      return step().then(function(d){d.srcIdx=i;return d});
+      if(pos>0)toast(SRC_NAMES[order[pos-1]]+"源失败，切"+SRC_NAMES[i]+"源…");
+      return steps[i]().then(function(d){d.srcIdx=i;return d});
     });
   });
   return chain.then(function(d){
