@@ -177,10 +177,38 @@ function tryUrl(id,br){
     return d;
   });
 }
-function getPlayUrl(s){
-  var key=s.url_id+"_"+quality;
-  var hit=urlCache[key];
-  if(hit&&Date.now()-hit.t<20*60*1000)return Promise.resolve(hit.url);
+/* 多源兜底：GD网易(无损) → hk0酷我 → hk0咪咕 → hk0汽水，搜同名同歌手续播 */
+var HK0="https://api.hk0.cc/api/";
+var SRC_NAMES=["网易","酷我","咪咕","汽水"];
+var curSrc=0;
+function hk0(platform,params){
+  var q=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
+  return fetchText(HK0+platform+"?"+q,9000).then(function(t){
+    var d=JSON.parse(t);
+    if(!d||d.code!==200||!d.data)throw new Error(platform+"接口:"+(d&&d.msg||"无数据"));
+    return d.data;
+  });
+}
+function normName(x){return String(x||"").replace(/[（(【\[][^)）】\]]*[)）】\]]/g,"").replace(/\s+/g,"").toLowerCase()}
+function pickMatch(listData,s){
+  var items=(listData&&listData.list)||[];
+  if(!items.length)throw new Error("没搜到同名歌");
+  var artist=s.artist.split(" / ")[0].trim();
+  var exact=items.filter(function(x){return normName(x.name)===normName(s.name)});
+  var pool=exact.length?exact:items;
+  return pool.filter(function(x){return String(x.artist||"").indexOf(artist)>-1})[0]||pool[0];
+}
+function hk0Play(platform,s){
+  var kw=s.name.replace(/[（(].*?[)）]/g,"").trim()+" "+s.artist.split(" / ")[0].trim();
+  return hk0(platform,{name:kw}).then(function(data){
+    var hit=pickMatch(data,s);
+    return hk0(platform,{id:hit.id});
+  }).then(function(d){
+    if(!d.url||d.playable===false)throw new Error(platform+"不可播:"+(d.reason||"无直链"));
+    return {url:d.url.replace(/^http:/,"https:"),br:d.bit_rate||0,src:platform};
+  });
+}
+function gdPlay(s){
   var brs=QUALITIES[quality].brs;
   var chain=Promise.reject(new Error("start"));
   brs.forEach(function(br,i){
@@ -193,13 +221,32 @@ function getPlayUrl(s){
       return tryUrl(alt.url_id||alt.id,brs[0]).catch(function(){return tryUrl(alt.url_id||alt.id,128)});
     });
   });
-  chain=chain.catch(function(){
-    return {url:"https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id),br:0};
+  return chain.then(function(d){d.src="netease";return d});
+}
+function getPlayUrl(s,startSrc){
+  startSrc=startSrc||0;
+  var key=s.url_id+"_"+quality+"_"+startSrc;
+  var hit=urlCache[key];
+  if(hit&&Date.now()-hit.t<20*60*1000)return Promise.resolve(hit);
+  var steps=[function(){return gdPlay(s)},
+             function(){return hk0Play("kuwo",s)},
+             function(){return hk0Play("migu",s)},
+             function(){return hk0Play("qishui",s)}];
+  var chain=Promise.reject(new Error("start"));
+  steps.forEach(function(step,i){
+    if(i<startSrc)return;
+    chain=chain.catch(function(e){
+      if(i>startSrc)toast(SRC_NAMES[i-1]+"源失败，切"+SRC_NAMES[i]+"源…");
+      return step().then(function(d){d.srcIdx=i;return d});
+    });
   });
   return chain.then(function(d){
-    if(quality===2&&d.br&&d.br<=320)toast("这首无无损，已降为"+d.br+"k播放");
-    if(quality===2&&d.br>320)toast("无损 "+d.br+"kbps · "+Math.round((d.size||0)/1048576)+"MB，费流量");
-    urlCache[key]={url:d.url,t:Date.now()};return d.url});
+    if(d.srcIdx===0&&quality===2&&d.br&&d.br<=320)toast("这首无无损，已降为"+d.br+"k播放");
+    if(d.srcIdx===0&&quality===2&&d.br>320)toast("无损 "+d.br+"kbps · "+Math.round((d.size||0)/1048576)+"MB，费流量");
+    if(d.srcIdx>0)toast("已切"+SRC_NAMES[d.srcIdx]+"源"+(d.br?" "+d.br+"k":"")+"播放");
+    var out={url:d.url,srcIdx:d.srcIdx};
+    urlCache[key]={url:out.url,srcIdx:out.srcIdx,t:Date.now()};
+    return out});
 }
 function prefetch(i){
   if(i<0||i>=list.length)return;
@@ -207,25 +254,28 @@ function prefetch(i){
   if(urlCache[s.url_id+"_"+quality])return;
   getPlayUrl(s).catch(function(){});
 }
-function playAt(i){
+function playAt(i,startSrc,resumeAt){
   if(i<0||i>=list.length)return;
   idx=i;var s=list[i],token=++playToken;
   $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
   if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
   markPlaying();
-  openLyrics(true);loadLyric(s);
+  if(!startSrc){openLyrics(true);loadLyric(s)}
   playLoading=true;
-  getPlayUrl(s).then(function(url){
+  getPlayUrl(s,startSrc||0).then(function(d){
     if(token!==playToken)return;
-    audio.src=url;
+    curSrc=d.srcIdx;
+    audio.src=d.url;
+    if(resumeAt){var seek=function(){try{audio.currentTime=resumeAt}catch(e){}audio.removeEventListener("loadedmetadata",seek)};
+      audio.addEventListener("loadedmetadata",seek)}
     return audio.play();
   }).then(function(){
     if(token!==playToken)return;
-    $("nowArtist").textContent=s.artist;
+    $("nowArtist").textContent=s.artist+(curSrc>0?" · "+SRC_NAMES[curSrc]+"源":"");
   }).catch(function(e){
     if(token!==playToken)return;
     $("nowArtist").textContent=s.artist;
-    toast("《"+s.name+"》重试后仍播不了，自动下一首");
+    toast("《"+s.name+"》多源都播不了，自动下一首");
     setTimeout(function(){if(token===playToken)next()},600);
   }).then(function(){
     if(token===playToken){playLoading=false;pumpCovers();
@@ -389,12 +439,11 @@ audio.addEventListener("play",function(){$("playBtn").textContent="⏸"});
 audio.addEventListener("pause",function(){$("playBtn").textContent="▶"});
 audio.addEventListener("ended",next);
 audio.addEventListener("error",function(){
-  if(idx<0||!audio.src)return;
-  var s=list[idx];
-  if(audio.src.indexOf("api.injahow.cn")===-1){
-    toast("播放出错，换备用接口重试");
-    audio.src="https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id);
-    audio.play().catch(function(){});
+  if(idx<0||!audio.src||playLoading)return;
+  if(curSrc<3){ /* 当前源直链坏了：切下一源同名续播，恢复进度 */
+    var resumeAt=audio.currentTime||0;
+    toast(SRC_NAMES[curSrc]+"源播放出错，切"+SRC_NAMES[curSrc+1]+"源续播");
+    playAt(idx,curSrc+1,resumeAt);
   }else{toast("播放出错，自动下一首");setTimeout(next,600)}
 });
 audio.addEventListener("timeupdate",function(){
