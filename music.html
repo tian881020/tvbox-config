@@ -131,16 +131,42 @@ function markPlaying(){
     el.classList.toggle("playing",+el.dataset.i===idx);
   });
 }
+function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function tryUrl(id,br){
+  return api({types:"url",source:"netease",id:id,br:br,_:Date.now()}).then(function(d){
+    if(!d||!d.url)throw new Error("无可播地址");
+    return d.url;
+  });
+}
+function getPlayUrl(s){
+  // 1) 原接口重试+降码率：320失败重试一次，再192、128
+  var chain=Promise.reject(new Error("start"));
+  [[s.url_id,320,0],[s.url_id,320,900],[s.url_id,192,400],[s.url_id,128,400]].forEach(function(a){
+    chain=chain.catch(function(){return delay(a[2]).then(function(){return tryUrl(a[0],a[1])})});
+  });
+  // 2) 换同名同歌手另一版本
+  chain=chain.catch(function(){
+    return api({types:"search",source:"netease",name:s.name+" "+s.artist.split(" / ")[0],count:10,pages:1}).then(function(d){
+      var alt=(d||[]).filter(function(x){return String(x.url_id||x.id)!==String(s.url_id)&&x.name===s.name})[0];
+      if(!alt)throw new Error("无备用版本");
+      return tryUrl(alt.url_id||alt.id,192).catch(function(){return tryUrl(alt.url_id||alt.id,128)});
+    });
+  });
+  // 3) 备用接口直链（302到音频文件）
+  chain=chain.catch(function(){
+    return "https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id);
+  });
+  return chain;
+}
 function playAt(i){
   if(i<0||i>=list.length)return;
   idx=i;var s=list[i],token=++playToken;
   $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
   if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
   markPlaying();loadLyric(s);
-  api({types:"url",source:"netease",id:s.url_id,br:320}).then(function(d){
+  getPlayUrl(s).then(function(url){
     if(token!==playToken)return;
-    if(!d||!d.url)throw new Error("这首歌没有可播地址");
-    audio.src=d.url;
+    audio.src=url;
     return audio.play();
   }).then(function(){
     if(token!==playToken)return;
@@ -148,7 +174,7 @@ function playAt(i){
   }).catch(function(e){
     if(token!==playToken)return;
     $("nowArtist").textContent=s.artist;
-    toast("《"+s.name+"》播不了（"+e.message+"），自动下一首");
+    toast("《"+s.name+"》重试后仍播不了，自动下一首");
     setTimeout(function(){if(token===playToken)next()},600);
   });
 }
@@ -188,7 +214,13 @@ audio.addEventListener("play",function(){$("playBtn").textContent="⏸"});
 audio.addEventListener("pause",function(){$("playBtn").textContent="▶"});
 audio.addEventListener("ended",next);
 audio.addEventListener("error",function(){
-  if(idx>=0&&audio.src){toast("播放出错，自动下一首");setTimeout(next,600)}
+  if(idx<0||!audio.src)return;
+  var s=list[idx];
+  if(audio.src.indexOf("api.injahow.cn")===-1){
+    toast("播放出错，换备用接口重试");
+    audio.src="https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id);
+    audio.play().catch(function(){});
+  }else{toast("播放出错，自动下一首");setTimeout(next,600)}
 });
 audio.addEventListener("timeupdate",function(){
   if(!seeking&&audio.duration)$("prog").value=Math.round(audio.currentTime/audio.duration*1000);
