@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>音乐播放器</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#121212;color:#eee;padding-bottom:150px}
+header{position:sticky;top:0;background:#1b1b1b;padding:12px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+h1{font-size:19px;margin:0 0 10px}
+.row{display:flex;gap:8px}
+#kw{flex:1;padding:11px 14px;border-radius:22px;border:1px solid #333;background:#262626;color:#fff;font-size:15px;outline:none;min-width:0}
+button{border:0;border-radius:22px;background:#e60026;color:#fff;padding:11px 18px;font-size:15px}
+button:active{opacity:.75}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:#2c2c2c;color:#ddd;padding:6px 14px;border-radius:16px;font-size:13px}
+#status{padding:12px 14px;color:#aaa;font-size:13px}
+.song{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid #222;cursor:pointer}
+.song:active{background:#1e1e1e}
+.song img{width:50px;height:50px;border-radius:8px;object-fit:cover;background:#2c2c2c;flex:none}
+.song .meta{flex:1;min-width:0}
+.song .name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .sub{font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song.playing .name{color:#ff4d6d}
+.song .eq{color:#ff4d6d;font-size:13px;flex:none;display:none}
+.song.playing .eq{display:block}
+#player{position:fixed;left:0;right:0;bottom:0;background:#1d1d1d;border-top:1px solid #333;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+#now{display:flex;align-items:center;gap:10px}
+#cover{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#2c2c2c;flex:none}
+#nowMeta{flex:1;min-width:0}
+#nowName{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowArtist{font-size:12px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl{background:#2c2c2c;color:#fff;width:42px;height:42px;padding:0;border-radius:50%;font-size:17px;flex:none}
+#playBtn{background:#e60026;width:50px;height:50px;font-size:20px}
+#progRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#999}
+#prog{flex:1;accent-color:#e60026;height:22px}
+#modeBtn,#lyricBtn{background:#2c2c2c;color:#ddd;padding:5px 10px;font-size:12px;border-radius:14px;flex:none}
+#lyrics{display:none;position:fixed;left:0;right:0;top:0;bottom:150px;background:rgba(10,10,10,.96);z-index:4;overflow-y:auto;padding:24px 20px;text-align:center}
+#lyrics.open{display:block}
+#lyrics p{color:#888;font-size:15px;line-height:1.5;margin:10px 0;transition:color .2s}
+#lyrics p.cur{color:#ff4d6d;font-size:17px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:165px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎵 音乐播放器</h1>
+  <div class="row">
+    <input id="kw" type="search" placeholder="搜歌名 / 歌手" enterkeyhint="search">
+    <button id="searchBtn">搜索</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<div id="status">加载中…</div>
+<div id="list"></div>
+<div id="lyrics"></div>
+<div id="toast"></div>
+<div id="player">
+  <div id="now">
+    <img id="cover" alt="">
+    <div id="nowMeta"><div id="nowName">还没选歌</div><div id="nowArtist">点一首歌开始播放</div></div>
+    <button class="ctrl" id="prevBtn" aria-label="上一首">⏮</button>
+    <button class="ctrl" id="playBtn" aria-label="播放/暂停">▶</button>
+    <button class="ctrl" id="nextBtn" aria-label="下一首">⏭</button>
+  </div>
+  <div id="progRow">
+    <span id="cur">0:00</span>
+    <input id="prog" type="range" min="0" max="1000" value="0">
+    <span id="dur">0:00</span>
+    <button id="modeBtn">顺序</button>
+    <button id="lyricBtn">歌词</button>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script>
+"use strict";
+var API="https://music-api.gdstudio.xyz/api.php";
+var $=function(id){return document.getElementById(id)};
+var audio=$("audio"),list=[],idx=-1,mode=0,lyricLines=[],seeking=false,playToken=0;
+var MODES=["顺序","随机","单曲"];
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function api(params){
+  var q=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},12000):null;
+  return fetch(API+"?"+q,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("接口返回 "+r.status);
+    return r.json();
+  });
+}
+function search(kw){
+  kw=(kw||"").trim();if(!kw){toast("先输入歌名或歌手");return}
+  $("status").textContent="正在搜索「"+kw+"」…";$("list").innerHTML="";
+  api({types:"search",source:"netease",name:kw,count:30,pages:1}).then(function(d){
+    if(!Array.isArray(d)||!d.length){$("status").textContent="没搜到「"+kw+"」，换个词试试";list=[];return}
+    list=d.map(function(s){return{id:s.id,url_id:s.url_id||s.id,pic_id:s.pic_id,lyric_id:s.lyric_id||s.id,
+      name:s.name||"未知歌曲",artist:(s.artist||[]).join(" / ")||"未知歌手",album:s.album||"",cover:""}});
+    $("status").textContent="共 "+list.length+" 首，点一首播放";
+    render();
+  }).catch(function(e){$("status").textContent="加载失败："+e.message+"，检查网络后重试"});
+}
+var coverObs=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
+  es.forEach(function(en){if(en.isIntersecting){coverObs.unobserve(en.target);loadCover(+en.target.dataset.i,en.target)}});
+},{rootMargin:"200px"}):null;
+function loadCover(i,img){
+  var s=list[i];if(!s||s.cover||!s.pic_id)return;
+  api({types:"pic",source:"netease",id:s.pic_id,size:200}).then(function(d){
+    if(d&&d.url){s.cover=d.url;if(img)img.src=d.url;if(i===idx)$("cover").src=d.url}
+  }).catch(function(){});
+}
+function render(){
+  var html=list.map(function(s,i){
+    return '<div class="song'+(i===idx?" playing":"")+'" data-i="'+i+'"><img data-i="'+i+'" alt="" '+(s.cover?'src="'+esc(s.cover)+'"':"")+'>'+
+      '<div class="meta"><div class="name">'+esc(s.name)+'</div><div class="sub">'+esc(s.artist)+(s.album?" · "+esc(s.album):"")+'</div></div>'+
+      '<div class="eq">♪ 播放中</div></div>';
+  }).join("");
+  $("list").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll(".song"),function(el){
+    el.onclick=function(){playAt(+el.dataset.i)};
+    var img=el.querySelector("img");
+    if(coverObs)coverObs.observe(img);else loadCover(+el.dataset.i,img);
+  });
+}
+function markPlaying(){
+  Array.prototype.forEach.call(document.querySelectorAll(".song"),function(el){
+    el.classList.toggle("playing",+el.dataset.i===idx);
+  });
+}
+function playAt(i){
+  if(i<0||i>=list.length)return;
+  idx=i;var s=list[i],token=++playToken;
+  $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
+  if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
+  markPlaying();loadLyric(s);
+  api({types:"url",source:"netease",id:s.url_id,br:320}).then(function(d){
+    if(token!==playToken)return;
+    if(!d||!d.url)throw new Error("这首歌没有可播地址");
+    audio.src=d.url;
+    return audio.play();
+  }).then(function(){
+    if(token!==playToken)return;
+    $("nowArtist").textContent=s.artist;
+  }).catch(function(e){
+    if(token!==playToken)return;
+    $("nowArtist").textContent=s.artist;
+    toast("《"+s.name+"》播不了（"+e.message+"），自动下一首");
+    setTimeout(function(){if(token===playToken)next()},600);
+  });
+}
+function next(){
+  if(!list.length)return;
+  if(mode===2&&idx>=0){audio.currentTime=0;audio.play();return}
+  var n=mode===1?Math.floor(Math.random()*list.length):(idx+1)%list.length;
+  if(mode===1&&list.length>1&&n===idx)n=(n+1)%list.length;
+  playAt(n);
+}
+function prev(){
+  if(!list.length)return;
+  playAt((idx-1+list.length)%list.length);
+}
+function loadLyric(s){
+  lyricLines=[];$("lyrics").innerHTML="<p>歌词加载中…</p>";
+  api({types:"lyric",source:"netease",id:s.lyric_id}).then(function(d){
+    var text=(d&&(d.lyric||""))||"";
+    lyricLines=text.split(/\n/).map(function(line){
+      var m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
+      return m?{t:(+m[1])*60+(+m[2]),text:m[3].trim()}:null;
+    }).filter(function(x){return x&&x.text});
+    $("lyrics").innerHTML=lyricLines.length?lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join(""):"<p>暂无歌词</p>";
+  }).catch(function(){$("lyrics").innerHTML="<p>歌词加载失败</p>"});
+}
+$("searchBtn").onclick=function(){search($("kw").value)};
+$("kw").addEventListener("keydown",function(e){if(e.key==="Enter")search($("kw").value)});
+$("playBtn").onclick=function(){
+  if(idx<0){if(list.length)playAt(0);return}
+  if(audio.paused)audio.play().catch(function(e){toast("播放失败："+e.message)});else audio.pause();
+};
+$("nextBtn").onclick=next;
+$("prevBtn").onclick=prev;
+$("modeBtn").onclick=function(){mode=(mode+1)%3;$("modeBtn").textContent=MODES[mode];toast("播放模式："+MODES[mode])};
+$("lyricBtn").onclick=function(){$("lyrics").classList.toggle("open")};
+audio.addEventListener("play",function(){$("playBtn").textContent="⏸"});
+audio.addEventListener("pause",function(){$("playBtn").textContent="▶"});
+audio.addEventListener("ended",next);
+audio.addEventListener("error",function(){
+  if(idx>=0&&audio.src){toast("播放出错，自动下一首");setTimeout(next,600)}
+});
+audio.addEventListener("timeupdate",function(){
+  if(!seeking&&audio.duration)$("prog").value=Math.round(audio.currentTime/audio.duration*1000);
+  $("cur").textContent=fmt(audio.currentTime);$("dur").textContent=fmt(audio.duration);
+  if(lyricLines.length&&$("lyrics").classList.contains("open")){
+    var cur=-1;
+    for(var i=0;i<lyricLines.length;i++){if(audio.currentTime>=lyricLines[i].t)cur=i;else break}
+    var ps=$("lyrics").children;
+    for(var j=0;j<ps.length;j++)ps[j].classList.toggle("cur",j===cur);
+    if(cur>=0&&ps[cur])ps[cur].scrollIntoView({block:"center",behavior:"smooth"});
+  }
+});
+$("prog").addEventListener("input",function(){seeking=true;
+  if(audio.duration)$("cur").textContent=fmt($("prog").value/1000*audio.duration)});
+$("prog").addEventListener("change",function(){seeking=false;
+  if(audio.duration)audio.currentTime=$("prog").value/1000*audio.duration});
+["热歌","周杰伦","林俊杰","邓紫棋","抖音热歌","经典老歌","粤语"].forEach(function(k){
+  var c=document.createElement("span");c.className="chip";c.textContent=k;
+  c.onclick=function(){$("kw").value=k;search(k)};$("chips").appendChild(c);
+});
+search("热歌");
+</script>
+</body>
+</html>
