@@ -9,53 +9,83 @@
 <link rel="preconnect" href="https://p2.music.126.net">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#121212;color:#eee;padding-bottom:150px}
-header{position:sticky;top:0;background:#1b1b1b;padding:12px;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-h1{font-size:19px;margin:0 0 10px}
-.row{display:flex;gap:8px}
-#kw{flex:1;padding:11px 14px;border-radius:22px;border:1px solid #333;background:#262626;color:#fff;font-size:15px;outline:none;min-width:0}
-button{border:0;border-radius:22px;background:#e60026;color:#fff;padding:11px 18px;font-size:15px}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f7f8;color:#222;padding-bottom:168px}
+header{position:sticky;top:0;background:rgba(255,255,255,.96);padding:10px 12px 6px;z-index:5;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.top{display:flex;align-items:center;gap:8px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ff7a18,#ff4d2e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.row{display:flex;gap:8px;flex:1;min-width:0}
+#kw{flex:1;padding:10px 14px;border-radius:22px;border:0;background:#f0f0f2;color:#222;font-size:14px;outline:none;min-width:0}
+button{border:0;border-radius:22px;background:#ff6a1a;color:#fff;padding:10px 16px;font-size:14px}
 button:active{opacity:.75}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;background:#2c2c2c;color:#ddd;padding:6px 14px;border-radius:16px;font-size:13px}
-#status{padding:12px 14px;color:#aaa;font-size:13px}
-.song{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid #222;cursor:pointer}
-.song:active{background:#1e1e1e}
-.song img{width:50px;height:50px;border-radius:8px;object-fit:cover;background:#2c2c2c;flex:none}
+.srcRow{display:flex;gap:14px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none;font-size:13px;color:#888;white-space:nowrap}
+.srcRow::-webkit-scrollbar,.chips::-webkit-scrollbar,.hero::-webkit-scrollbar,.nav::-webkit-scrollbar{display:none}
+.src{cursor:pointer;padding-bottom:5px}
+.src.on{color:#ff6a1a;font-weight:600;border-bottom:2px solid #ff6a1a}
+.src.off{color:#bbb}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+.nav span{flex:none;background:#fff;border:1px solid #eee;padding:7px 13px;border-radius:16px;font-size:13px;cursor:pointer}
+.nav span.on{background:#fff1e8;color:#ff6a1a;border-color:#ffd9c2;font-weight:600}
+.hero{display:flex;gap:10px;overflow-x:auto;padding:12px;scrollbar-width:none}
+.heroCard{flex:none;width:62vw;max-width:260px;height:96px;border-radius:14px;color:#fff;padding:14px;cursor:pointer;position:relative;overflow:hidden}
+.heroCard b{font-size:17px;display:block}
+.heroCard small{opacity:.9;font-size:12px}
+.heroCard img{position:absolute;right:10px;bottom:10px;width:58px;height:58px;border-radius:10px;object-fit:cover}
+.sec{padding:4px 12px 0;display:flex;justify-content:space-between;align-items:center}
+.sec h2{font-size:17px;margin:6px 0}
+.sec small{color:#999}
+.rand{background:#ff6a1a;padding:7px 12px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:10px 12px}
+.card{cursor:pointer;min-width:0}
+.card img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:#e8e8ea;display:block}
+.card div{font-size:12px;margin-top:5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{color:#999;font-size:11px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+.chip{flex:none;background:#fff;border:1px solid #eee;color:#555;padding:6px 13px;border-radius:16px;font-size:13px;cursor:pointer}
+#status{padding:12px 14px 4px;color:#888;font-size:13px}
+.song{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid #eee;background:#fff;cursor:pointer}
+.song:active{background:#fff6f0}
+.song img{width:50px;height:50px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
 .song .meta{flex:1;min-width:0}
 .song .name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .song .sub{font-size:12px;color:#999;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.song.playing .name{color:#ff4d6d}
-.song .eq{color:#ff4d6d;font-size:13px;flex:none;display:none}
+.song.playing .name{color:#ff6a1a}
+.song .eq{color:#ff6a1a;font-size:13px;flex:none;display:none}
 .song.playing .eq{display:block}
-#player{position:fixed;left:0;right:0;bottom:0;background:#1d1d1d;border-top:1px solid #333;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+#player{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -2px 12px rgba(0,0,0,.07)}
 #now{display:flex;align-items:center;gap:10px}
-#cover{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#2c2c2c;flex:none}
+#cover{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
 #nowMeta{flex:1;min-width:0}
 #nowName{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nowArtist{font-size:12px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctrl{background:#2c2c2c;color:#fff;width:42px;height:42px;padding:0;border-radius:50%;font-size:17px;flex:none}
-#playBtn{background:#e60026;width:50px;height:50px;font-size:20px}
-#progRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#999}
-#prog{flex:1;accent-color:#e60026;height:22px}
-#modeBtn,#lyricBtn,#qualityBtn{background:#2c2c2c;color:#ddd;padding:5px 10px;font-size:12px;border-radius:14px;flex:none}
-#lyrics{display:none;position:fixed;left:0;right:0;bottom:148px;height:44vh;background:rgba(10,10,10,.97);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #333}
+.ctrl{background:#f3f3f4;color:#333;width:40px;height:40px;padding:0;border-radius:50%;font-size:16px;flex:none}
+#playBtn{background:#ff6a1a;color:#fff;width:48px;height:48px;font-size:19px}
+#progRow{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11px;color:#999}
+#prog{flex:1;accent-color:#ff6a1a;height:22px;min-width:40px}
+#modeBtn,#lyricBtn,#qualityBtn{background:#fff1e8;color:#ff6a1a;padding:5px 9px;font-size:12px;border-radius:14px;flex:none}
+#lyrics{display:none;position:fixed;left:0;right:0;bottom:158px;height:46vh;background:rgba(255,255,255,.98);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #eee}
 #lyrics.open{display:block}
-#lyrics p{color:#888;font-size:15px;line-height:1.5;margin:10px 0}
-#lyrics p.cur{color:#ff4d6d;font-size:17px;font-weight:600}
-#toast{position:fixed;left:50%;bottom:165px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
+#lyrics p{color:#999;font-size:15px;line-height:1.5;margin:10px 0}
+#lyrics p.cur{color:#ff6a1a;font-size:17px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:175px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <h1>🎵 音乐播放器</h1>
-  <div class="row">
-    <input id="kw" type="search" placeholder="搜歌名 / 歌手" enterkeyhint="search">
-    <button id="searchBtn">搜索</button>
+  <div class="top"><div class="logo">♪</div>
+    <div class="row">
+      <input id="kw" type="search" placeholder="搜索歌曲、歌手、专辑" enterkeyhint="search">
+      <button id="searchBtn">搜索</button>
+    </div>
   </div>
-  <div class="chips" id="chips"></div>
+  <div class="srcRow" id="srcTabs"></div>
 </header>
+<nav class="nav" id="mainNav">
+  <span data-kw="热歌" class="on">发现音乐</span><span data-kw="经典老歌">乐库</span><span data-kw="热歌榜">排行榜</span><span data-kw="周杰伦">歌手</span><span data-kw="抖音热歌">分类歌单</span><span data-kw="粤语">电台·MV</span><span data-kw="轻音乐">我喜欢的</span>
+</nav>
+<section class="hero" id="hero"></section>
+<div class="sec"><div><h2>今日专属推荐</h2><small>点一张封面开始听</small></div><button class="rand" id="randBtn">随机来一首</button></div>
+<section class="grid" id="grid"></section>
+<div class="chips" id="chips"></div>
 <div id="status">加载中…</div>
 <div id="list"></div>
 <div id="lyrics"></div>
@@ -183,7 +213,7 @@ function tryUrl(id,br){
 /* 多源兜底：GD网易(无损) → hk0酷我 → hk0咪咕 → hk0汽水，搜同名同歌手续播 */
 var HK0="https://api.hk0.cc/api/";
 var SRC_NAMES=["网易","酷我","咪咕","汽水"];
-var curSrc=0;
+var curSrc=0,srcPref=0;try{srcPref=Math.min(2,Math.max(0,+localStorage.getItem("mp_src")||0))}catch(e){}
 function hk0(platform,params){
   var q=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
   return fetchText(HK0+platform+"?"+q,9000).then(function(t){
@@ -259,19 +289,20 @@ function getPlayUrl(s,startSrc){
 function prefetch(i){
   if(i<0||i>=list.length)return;
   var s=list[i];
-  if(urlCache[s.url_id+"_"+quality+"_0"])return;
+  if(urlCache[s.url_id+"_"+quality+"_"+srcPref])return;
   getPlayUrl(s).catch(function(){});
 }
 function playAt(i,startSrc,resumeAt,startPaused,fromHistory){
   if(i<0||i>=list.length)return;
-  if(!fromHistory&&idx>=0&&idx!==i&&!startSrc)playHistory.push(idx);
+  var fresh=!startSrc; if(fresh)startSrc=srcPref;
+  if(!fromHistory&&idx>=0&&idx!==i&&fresh)playHistory.push(idx);
   idx=i;var s=list[i],token=++playToken;
   $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
   if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
   markPlaying();
-  if(!startSrc){openLyrics(true);loadLyric(s)}
+  if(fresh){openLyrics(true);loadLyric(s)}
   playLoading=true;
-  getPlayUrl(s,startSrc||0).then(function(d){
+  getPlayUrl(s,startSrc).then(function(d){
     if(token!==playToken)return;
     curSrc=d.srcIdx;
     audio.dataset.token=token;
@@ -473,6 +504,51 @@ $("prog").addEventListener("change",function(){seeking=false;
   var c=document.createElement("span");c.className="chip";c.textContent=k;
   c.onclick=function(){userTouched=true;$("kw").value=k;search(k)};$("chips").appendChild(c);
 });
+
+/* 手机版界面：音源切换/导航/推荐卡片/歌单网格（只换入口，不动播放逻辑） */
+(function(){
+  var tabs=[["网易",0],["酷我",1],["咪咕",2],["QQ·暂无直链",-1]];
+  function renderTabs(){
+    $("srcTabs").innerHTML='<span style="color:#aaa">音乐源</span>'+tabs.map(function(t){
+      return '<span class="src'+(t[1]===srcPref?" on":"")+(t[1]<0?" off":"")+'" data-src="'+t[1]+'">● '+t[0]+'</span>'}).join("");
+  }
+  renderTabs();
+  $("srcTabs").addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest(".src"):null;if(!el)return;
+    var v=+el.dataset.src;
+    if(v<0){toast("QQ源暂无可播直链，先用网易/酷我/咪咕");return}
+    srcPref=v;try{localStorage.setItem("mp_src",v)}catch(err){}
+    renderTabs();toast("音源优先："+SRC_NAMES[v]+"（失败自动切下一源）");
+    if(idx>=0)playAt(idx,0,audio.currentTime,audio.paused);
+  });
+  $("mainNav").addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("span"):null;if(!el)return;
+    Array.prototype.forEach.call($("mainNav").children,function(x){x.classList.toggle("on",x===el)});
+    userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
+    window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  });
+  var heroData=[["猜你喜欢","按口味随机挑歌","热歌","linear-gradient(135deg,#18b7d6,#2f7de1)",0],
+    ["每日推荐","今天为你挑了10首","抖音热歌","linear-gradient(135deg,#ffb020,#ff7a18)",6],
+    ["排行榜","热歌榜·随手一首","热歌榜","linear-gradient(135deg,#ff5a5a,#e60026)",2],
+    ["歌单广场","主题歌单随便听","经典老歌","linear-gradient(135deg,#8b5cf6,#c026d3)",8],
+    ["歌手精选","随机一位歌手","周杰伦","linear-gradient(135deg,#b08968,#7c5a3a)",4]];
+  $("hero").innerHTML=heroData.map(function(h){
+    return '<div class="heroCard" data-kw="'+h[2]+'" style="background:'+h[3]+'"><b>'+h[0]+'</b><small>'+h[1]+'</small><img alt="" src="'+esc(SNAPSHOT[h[4]].cover)+'"></div>'}).join("");
+  $("hero").addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest(".heroCard"):null;if(!el)return;
+    userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
+  });
+  var cats=["粤语经典","网络热歌","舞曲DJ","影视原声","助眠轻音乐","咖啡馆爵士","华语流行","民谣小酒馆","国风"];
+  $("grid").innerHTML=cats.map(function(c,i){
+    var s=SNAPSHOT[i%SNAPSHOT.length];
+    return '<div class="card" data-kw="'+c+'"><img alt="" loading="lazy" src="'+esc(s.cover)+'"><div>'+c+'</div><small>点开听歌单</small></div>'}).join("");
+  $("grid").addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest(".card"):null;if(!el)return;
+    userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
+    setTimeout(function(){$("status").scrollIntoView({behavior:"smooth"})},300);
+  });
+  $("randBtn").onclick=function(){if(list.length){userTouched=true;playAt(Math.floor(Math.random()*list.length))}};
+})();
 /* 首页快照秒开：先渲染内嵌列表，再后台刷新；空闲预取第一首直链 */
 $("kw").value="热歌";
 var bootCache=cacheGet("热歌");
