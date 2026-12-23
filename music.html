@@ -82,6 +82,49 @@ button:active{opacity:.75}
 #favNowBtn{background:#fff1e8;color:#ccc;padding:5px 9px;font-size:14px;border-radius:14px;flex:none}
 #favNowBtn.on{color:#ff3b5c}
 #spectrum{display:block;width:100%;height:30px;margin-top:6px;border-radius:8px;background:linear-gradient(180deg,#fff8f2,#fff)}
+
+/* 声轨截图版布局：左窄导航 + 右内容，白底橙色 */
+body{background:#fff}
+header{padding:8px 10px 2px;box-shadow:none;border-bottom:1px solid #f0f0f0}
+.top{gap:7px}
+.logo{width:30px;height:30px;border-radius:8px;font-size:17px}
+.brand b{font-size:15px}.brand small{font-size:8px}
+#kw{padding:9px 13px;background:#f5f5f6}
+#searchBtn{padding:9px 15px}
+.today{flex:none;border:1px solid #ffe1cf;color:#ff6a1a;background:#fff8f3;border-radius:18px;padding:7px 9px;font-size:11px}
+.srcRow{gap:13px;padding:9px 2px 5px;font-size:12.5px;border-top:1px solid #fafafa}
+.src{color:#333}
+.src i{font-style:normal;color:#ff6a1a;font-size:9px;vertical-align:2px;margin-right:3px}
+.src.off{color:#c4c4c4}.src.off i{color:#d8d8d8}
+.src.on{color:#222;font-weight:700}
+.layout{display:flex;align-items:flex-start}
+.nav{position:sticky;top:92px;width:62px;flex:none;display:flex;flex-direction:column;gap:2px;overflow:visible;padding:8px 5px;border-right:1px solid #f2f2f2;background:#fff;max-height:calc(100vh - 92px);overflow-y:auto;scrollbar-width:none}
+.nav .grp{font-size:10px;color:#bbb;padding:8px 6px 3px}
+.nav span{border:0;background:none;border-radius:9px;padding:8px 2px;font-size:11.5px;text-align:center;color:#444;line-height:1.25}
+.nav span b{display:block;font-size:16px;font-weight:400;margin-bottom:2px}
+.nav span.on{background:#fff1e8;color:#ff6a1a}
+.main{flex:1;min-width:0;padding-bottom:10px}
+.hero{padding:10px 10px 4px;gap:9px}
+.heroCard{width:150px;height:82px;border-radius:12px;padding:12px}
+.heroCard b{font-size:15px}.heroCard small{font-size:11px}
+.heroCard img{width:48px;height:48px;right:8px;bottom:8px;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.sec{padding:8px 10px 0}.sec h2{font-size:16px;margin:4px 0 2px}.sec small{font-size:11px}
+.rand{border-radius:16px}
+.grid{grid-template-columns:repeat(3,1fr);gap:14px 8px;padding:9px 10px}
+.card .coverWrap{position:relative;border-radius:10px;overflow:hidden;background:#eee}
+.card img{aspect-ratio:.86;border-radius:0}
+.card .tag{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px}
+.card .plays{position:absolute;left:0;right:0;bottom:0;color:#fff;font-size:10.5px;padding:14px 7px 5px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.card .playDot{position:absolute;right:6px;bottom:22px;width:24px;height:24px;border-radius:50%;background:#fff;color:#ff6a1a;display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.card div{font-size:11.5px;color:#333}
+.card small{display:none}
+.chips{padding:6px 10px 0}
+#status{padding:10px 12px 2px}
+.song{padding:8px 10px;gap:9px}
+.song img{width:44px;height:44px}
+.localBar{font-size:10px;color:#aaa;padding:6px 8px;text-align:center}
+.localBar i{color:#22c55e;font-style:normal}
+@media(max-width:380px){.nav{width:56px}.grid{grid-template-columns:repeat(2,1fr)}.today{display:none}}
 </style>
 </head>
 <body>
@@ -89,20 +132,35 @@ button:active{opacity:.75}
   <div class="top"><div class="logo">♪</div><div class="brand"><b>声轨</b><small>SOUNDTRACK</small></div>
     <div class="row">
       <input id="kw" type="search" placeholder="搜索歌曲、歌手、专辑" enterkeyhint="search">
-      <button id="searchBtn">搜索</button>
+      <button id="searchBtn">搜索</button><span class="today">♪ 今日推荐</span>
     </div>
   </div>
   <div class="srcRow" id="srcTabs"></div>
 </header>
+<div class="layout">
 <nav class="nav" id="mainNav">
-  <span data-kw="热歌" class="on">发现音乐</span><span data-kw="经典老歌">乐库</span><span data-kw="热歌榜">排行榜</span><span data-kw="周杰伦">歌手</span><span data-kw="抖音热歌">分类歌单</span><span data-kw="粤语">电台·MV</span><span data-view="fav">♥ 我喜欢</span><span data-view="recent">最近播放</span><span data-view="downloads">下载列表</span>
+  <div class="grp">在线音乐</div>
+  <span data-kw="热歌"><b>♫</b>发现音乐</span>
+  <span data-kw="经典老歌" class="on"><b>◎</b>乐库</span>
+  <span data-kw="热歌榜"><b>▥</b>排行榜</span>
+  <span data-kw="周杰伦"><b>♟</b>歌手</span>
+  <span data-kw="抖音热歌"><b>▦</b>分类歌单</span>
+  <span data-kw="粤语"><b>((·))</b>电台·MV</span>
+  <div class="grp">我的音乐</div>
+  <span data-view="fav"><b>♡</b>我喜欢的</span>
+  <span data-view="downloads"><b>⬇</b>下载管理</span>
+  <span data-view="recent"><b>◷</b>最近播放</span>
+  <div class="localBar"><i>●</i> 本地播放器<br>声轨</div>
 </nav>
+<main class="main">
 <section class="hero" id="hero"></section>
-<div class="sec"><div><h2>今日专属推荐</h2><small>点一张封面开始听</small></div><button class="rand" id="randBtn">随机来一首</button></div>
+<div class="sec"><div><h2>今日专属推荐</h2><small>点一张封面，从这张歌单里随机挑一首歌</small></div><button class="rand" id="randBtn">⤨ 随机来一首</button></div>
 <section class="grid" id="grid"></section>
 <div class="chips" id="chips"></div>
 <div id="status">加载中…</div>
 <div id="list"></div>
+</main>
+</div>
 <div id="lyrics"></div>
 <div id="toast"></div>
 <div id="player">
@@ -639,16 +697,16 @@ $("prog").addEventListener("change",function(){seeking=false;
 
 /* 手机版界面：音源切换/导航/推荐卡片/歌单网格（只换入口，不动播放逻辑） */
 (function(){
-  var tabs=[["网易",0],["酷我",1],["咪咕",2],["QQ·暂无直链",-1]];
+  var tabs=[["咪咕音乐",2],["酷我音乐",1],["QQ音乐",-1],["网易云音乐",0],["酷狗音乐",-2],["千千音乐",-3],["汽水音乐",-4],["波点音乐",-5],["米兔音乐",-6],["哔哩哔哩",-7],["5sing",-8]];
   function renderTabs(){
     $("srcTabs").innerHTML='<span style="color:#aaa">音乐源</span>'+tabs.map(function(t){
-      return '<span class="src'+(t[1]===srcPref?" on":"")+(t[1]<0?" off":"")+'" data-src="'+t[1]+'">● '+t[0]+'</span>'}).join("");
+      return '<span class="src'+(t[1]===srcPref?" on":"")+(t[1]<0?" off":"")+'" data-src="'+t[1]+'"><i>●</i>'+t[0]+'</span>'}).join("")+"<span class='src off'>全选可用</span>";
   }
   renderTabs();
   $("srcTabs").addEventListener("click",function(e){
     var el=e.target.closest?e.target.closest(".src"):null;if(!el)return;
     var v=+el.dataset.src;
-    if(v<0){toast("QQ源暂无可播直链，先用网易/酷我/咪咕");return}
+    if(v<0){toast("这个音源暂无可播直链，先用咪咕/酷我/网易");return}
     srcPref=v;try{localStorage.setItem("mp_src",v)}catch(err){}
     renderTabs();toast("音源优先："+SRC_NAMES[v]+"（失败自动切下一源）");
     if(idx>=0)playAt(idx,0,audio.currentTime,audio.paused);
@@ -658,12 +716,12 @@ $("prog").addEventListener("change",function(){seeking=false;
     Array.prototype.forEach.call($("mainNav").children,function(x){x.classList.toggle("on",x===el)});
     if(el.dataset.view){showStored(el.dataset.view);return}
     userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
-    window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+    setTimeout(function(){$("status").scrollIntoView({behavior:"smooth"})},300);
   });
   var heroData=[["猜你喜欢","按口味随机挑歌","热歌","linear-gradient(135deg,#18b7d6,#2f7de1)",0],
-    ["每日推荐","今天为你挑了10首","抖音热歌","linear-gradient(135deg,#ffb020,#ff7a18)",6],
+    ["每日推荐","今天给你挑了10首","抖音热歌","linear-gradient(135deg,#ffb020,#ff7a18)",6],
     ["排行榜","热歌榜·随手一首","热歌榜","linear-gradient(135deg,#ff5a5a,#e60026)",2],
-    ["歌单广场","主题歌单随便听","经典老歌","linear-gradient(135deg,#8b5cf6,#c026d3)",8],
+    ["歌单广场","12张主题歌单","经典老歌","linear-gradient(135deg,#8b5cf6,#c026d3)",8],
     ["歌手精选","随机一位歌手","周杰伦","linear-gradient(135deg,#b08968,#7c5a3a)",4]];
   $("hero").innerHTML=heroData.map(function(h){
     return '<div class="heroCard" data-kw="'+h[2]+'" style="background:'+h[3]+'"><b>'+h[0]+'</b><small>'+h[1]+'</small><img alt="" src="'+esc(SNAPSHOT[h[4]].cover)+'"></div>'}).join("");
@@ -671,10 +729,10 @@ $("prog").addEventListener("change",function(){seeking=false;
     var el=e.target.closest?e.target.closest(".heroCard"):null;if(!el)return;
     userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
   });
-  var cats=["粤语经典","网络热歌","舞曲DJ","影视原声","助眠轻音乐","咖啡馆爵士","华语流行","民谣小酒馆","国风"];
+  var cats=[["粤语","粤语经典","粤语经典老歌400首｜属于80、90后的青春回忆","2.8亿"],["网络","网络热歌","网络热歌循环｜一开口就跟着唱的副歌","5302万"],["舞曲","舞曲DJ","东南亚深夜DJ｜异域节奏 直接勾魂","583.4万"],["影视","影视原声","影视原声带｜一部电影 一段旋律","1207万"],["助眠","助眠轻音乐","雨夜白噪音｜听着雨声 20分钟睡着","869万"],["爵士","咖啡馆爵士","咖啡馆爵士｜一杯手冲 一个下午","412万"],["流行","华语流行","华语流行热歌｜榜单前排 一次听够","1.2亿"],["民谣","民谣小酒馆","民谣小酒馆｜终是岁月蹉跎了诗酒年华","6831万"],["国风","国风","古风国风｜月下听雨 一曲入画","9247万"],["电音","电音","电子电音｜夜色律动 开车必备","3376万"],["摇滚","摇滚","摇滚现场｜音量拉满 一起合唱","2158万"],["轻音乐","轻音乐","轻音乐纯音｜写代码/看书/放松","1.4亿"]];
   $("grid").innerHTML=cats.map(function(c,i){
-    var s=SNAPSHOT[i%SNAPSHOT.length];
-    return '<div class="card" data-kw="'+c+'"><img alt="" loading="lazy" src="'+esc(s.cover)+'"><div>'+c+'</div><small>点开听歌单</small></div>'}).join("");
+    var s=SNAPSHOT[(i*3+1)%SNAPSHOT.length];
+    return '<div class="card" data-kw="'+c[1]+'"><div class="coverWrap"><img alt="" loading="lazy" src="'+esc(s.cover)+'"><span class="tag">'+c[0]+'</span><span class="plays">🎧 '+c[3]+'</span>'+(i===0?'<span class="playDot">▶</span>':"")+'</div><div>'+c[2]+'</div></div>'}).join("");
   $("grid").addEventListener("click",function(e){
     var el=e.target.closest?e.target.closest(".card"):null;if(!el)return;
     userTouched=true;$("kw").value=el.dataset.kw;search(el.dataset.kw);
