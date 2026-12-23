@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://p2.music.126.net">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f7f8;color:#222;padding-bottom:168px}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f7f7f8;color:#222;padding-bottom:198px}
 header{position:sticky;top:0;background:rgba(255,255,255,.96);padding:10px 12px 6px;z-index:5;box-shadow:0 1px 6px rgba(0,0,0,.06)}
 .top{display:flex;align-items:center;gap:8px}
 .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ff7a18,#ff4d2e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
@@ -51,6 +51,15 @@ button:active{opacity:.75}
 .song.playing .name{color:#ff6a1a}
 .song .eq{color:#ff6a1a;font-size:13px;flex:none;display:none}
 .song.playing .eq{display:block}
+.song .dur{color:#aaa;font-size:12px;flex:none;min-width:34px;text-align:right}
+.dlBtn{background:#fff1e8;color:#ff6a1a;width:34px;height:34px;padding:0;border-radius:50%;font-size:15px;flex:none}
+.badge{display:inline-block;background:#e8f7ee;color:#159947;border:1px solid #bfe8cd;border-radius:4px;padding:0 4px;font-size:10px;font-weight:700;vertical-align:1px;margin-left:5px}
+#volRow{display:flex;align-items:center;gap:7px;margin-top:2px;font-size:12px;color:#999}
+#volBtn{background:none;color:#666;padding:2px 4px;font-size:15px;flex:none}
+#vol{flex:1;accent-color:#ff6a1a;height:20px;min-width:40px}
+#dlNowBtn{background:#fff1e8;color:#ff6a1a;padding:5px 9px;font-size:12px;border-radius:14px;flex:none}
+#lyrics p[data-t]{cursor:pointer}
+#lyrics p[data-t]:active{color:#ff6a1a}
 #player{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -2px 12px rgba(0,0,0,.07)}
 #now{display:flex;align-items:center;gap:10px}
 #cover{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
@@ -62,11 +71,11 @@ button:active{opacity:.75}
 #progRow{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11px;color:#999}
 #prog{flex:1;accent-color:#ff6a1a;height:22px;min-width:40px}
 #modeBtn,#lyricBtn,#qualityBtn{background:#fff1e8;color:#ff6a1a;padding:5px 9px;font-size:12px;border-radius:14px;flex:none}
-#lyrics{display:none;position:fixed;left:0;right:0;bottom:158px;height:46vh;background:rgba(255,255,255,.98);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #eee}
+#lyrics{display:none;position:fixed;left:0;right:0;bottom:188px;height:46vh;background:rgba(255,255,255,.98);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #eee}
 #lyrics.open{display:block}
 #lyrics p{color:#999;font-size:15px;line-height:1.5;margin:10px 0}
 #lyrics p.cur{color:#ff6a1a;font-size:17px;font-weight:600}
-#toast{position:fixed;left:50%;bottom:175px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:205px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
 </style>
 </head>
 <body>
@@ -106,6 +115,12 @@ button:active{opacity:.75}
     <button id="modeBtn">顺序</button>
     <button id="lyricBtn">歌词</button>
   </div>
+  <div id="volRow">
+    <button id="volBtn" aria-label="静音/恢复音量">🔊</button>
+    <input id="vol" type="range" min="0" max="100" value="100" aria-label="音量">
+    <span id="volVal">100%</span>
+    <button id="dlNowBtn">⬇ 下载</button>
+  </div>
 </div>
 <audio id="audio" preload="auto"></audio>
 <script>
@@ -122,6 +137,9 @@ try{coverCache=JSON.parse(localStorage.getItem("mp_covers")||"{}")}catch(e){}
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function durSec(v){v=+v||0;return v>10000?v/1000:v}
+function durText(s){var d=durSec(s&&s.duration);return d>0?fmt(d):"--:--"}
+function isLossless(s){return !!(s&&(s.lossless||(+s.br>320)))}
 function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function api(params,timeout){
   var q=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
@@ -135,6 +153,7 @@ function api(params,timeout){
 }
 function norm(d){return (d||[]).map(function(s){return{id:s.id,url_id:s.url_id||s.id,pic_id:s.pic_id,lyric_id:s.lyric_id||s.id,
   name:s.name||"未知歌曲",artist:Array.isArray(s.artist)?s.artist.join(" / "):(s.artist||"未知歌手"),album:s.album||"",
+  duration:s.duration||s.dt||s.interval||s.time||0,br:s.br||0,size:s.size||0,lossless:!!s.lossless,
   cover:s.cover||coverCache[s.pic_id]||""}})}
 function cacheGet(k){try{var v=JSON.parse(localStorage.getItem("mp_search_"+k)||"null");return v}catch(e){return null}}
 function cacheSet(k,data){try{localStorage.setItem("mp_search_"+k,JSON.stringify({t:Date.now(),data:data}))}catch(e){}}
@@ -189,13 +208,15 @@ var coverObs=("IntersectionObserver" in window)?new IntersectionObserver(functio
 function render(){
   $("list").innerHTML=list.map(function(s,i){
     return '<div class="song'+(i===idx?" playing":"")+'" data-i="'+i+'"><img data-i="'+i+'" alt="" loading="lazy" decoding="async" '+(s.cover?'src="'+esc(s.cover)+'"':"")+'>'+
-      '<div class="meta"><div class="name">'+esc(s.name)+'</div><div class="sub">'+esc(s.artist)+(s.album?" · "+esc(s.album):"")+'</div></div>'+
-      '<div class="eq">♪ 播放中</div></div>';
+      '<div class="meta"><div class="name">'+esc(s.name)+(isLossless(s)?'<span class="badge">无损</span>':"")+'</div><div class="sub">'+esc(s.artist)+(s.album?" · "+esc(s.album):"")+'</div></div>'+
+      '<div class="eq">♪</div><div class="dur">'+durText(s)+'</div><button class="dlBtn" data-dl="'+i+'" aria-label="下载">⬇</button></div>';
   }).join("");
   if(coverObs)Array.prototype.forEach.call(document.querySelectorAll(".song img"),function(img){
     if(!img.getAttribute("src"))coverObs.observe(img)});
 }
 $("list").addEventListener("click",function(e){
+  var dl=e.target.closest?e.target.closest("[data-dl]"):null;
+  if(dl){e.stopPropagation();downloadSong(+dl.dataset.dl);return}
   var el=e.target.closest?e.target.closest(".song"):null;
   if(el){userTouched=true;playAt(+el.dataset.i)}
 });
@@ -282,9 +303,46 @@ function getPlayUrl(s,startSrc){
     if(d.srcIdx===0&&quality===2&&d.br&&d.br<=320)toast("这首无无损，已降为"+d.br+"k播放");
     if(d.srcIdx===0&&quality===2&&d.br>320)toast("无损 "+d.br+"kbps · "+Math.round((d.size||0)/1048576)+"MB，费流量");
     if(d.srcIdx>0)toast("已切"+SRC_NAMES[d.srcIdx]+"源"+(d.br?" "+d.br+"k":"")+"播放");
-    var out={url:d.url,srcIdx:d.srcIdx};
-    urlCache[key]={url:out.url,srcIdx:out.srcIdx,t:Date.now()};
+    var out={url:d.url,srcIdx:d.srcIdx,br:d.br||0,size:d.size||0};
+    s.br=out.br||s.br;s.size=out.size||s.size;
+    if(out.br>320||/\.flac(\?|$)/i.test(out.url))s.lossless=true;
+    urlCache[key]={url:out.url,srcIdx:out.srcIdx,br:out.br,size:out.size,t:Date.now()};
+    refreshSongMeta(s);
     return out});
+}
+function refreshSongMeta(s){
+  var i=list.indexOf(s);if(i<0)return;
+  var el=document.querySelector('.song[data-i="'+i+'"]');if(!el)return;
+  var d=el.querySelector(".dur");if(d)d.textContent=durText(s);
+  var n=el.querySelector(".name");
+  if(n&&isLossless(s)&&!n.querySelector(".badge"))n.insertAdjacentHTML("beforeend",'<span class="badge">无损</span>');
+  if(i===idx)updateNowBadge(s);
+}
+function updateNowBadge(s){
+  var n=$("nowName");if(!n||!s)return;
+  if(isLossless(s)&&!n.querySelector(".badge"))n.insertAdjacentHTML("beforeend",'<span class="badge">无损</span>');
+}
+function downloadSong(i){
+  var s=list[i];if(!s){toast("先选一首歌");return}
+  toast("正在取《"+s.name+"》下载直链…");
+  getPlayUrl(s,srcPref).then(function(d){
+    var ext=(d.url.match(/\.(flac|mp3|m4a|ogg|wav|ape)(\?|$)/i)||[])[1]||(isLossless(s)?"flac":"mp3");
+    var fname=(s.name+" - "+s.artist).replace(/[\\/:*?"<>|]/g,"_")+"."+ext.toLowerCase();
+    /* 同源/CORS允许时直接保存文件；跨域被拦则新开直链页长按保存 */
+    return fetch(d.url).then(function(r){
+      if(!r.ok)throw new Error("直链返回 "+r.status);
+      return r.blob();
+    }).then(function(blob){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);a.download=fname;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      toast("已开始下载："+fname);
+    }).catch(function(){
+      window.open(d.url,"_blank");
+      toast("已新开直链页，长按播放器保存");
+    });
+  }).catch(function(e){toast("下载失败："+e.message)});
 }
 function prefetch(i){
   if(i<0||i>=list.length)return;
@@ -297,7 +355,7 @@ function playAt(i,startSrc,resumeAt,startPaused,fromHistory){
   var fresh=!startSrc; if(fresh)startSrc=srcPref;
   if(!fromHistory&&idx>=0&&idx!==i&&fresh)playHistory.push(idx);
   idx=i;var s=list[i],token=++playToken;
-  $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
+  $("nowName").textContent=s.name;updateNowBadge(s);$("nowArtist").textContent=s.artist+" · 加载中…";
   if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
   markPlaying();
   if(fresh){openLyrics(true);loadLyric(s)}
@@ -434,13 +492,16 @@ function loadLyric(s){
       $("lyrics").innerHTML="<p>这首暂时没找到歌词<br>点这里重试</p>";
     });
 }
-$("lyrics").addEventListener("click",function(){
-  if(lyricFailed&&idx>=0)loadLyric(list[idx]);
+$("lyrics").addEventListener("click",function(e){
+  if(lyricFailed&&idx>=0){loadLyric(list[idx]);return}
+  var el=e.target.closest?e.target.closest("p[data-t]"):null;
+  if(el&&idx>=0){audio.currentTime=+el.dataset.t;syncLyric();
+    if(audio.paused)audio.play().catch(function(){});}
 });
 function showLyric(text){
   lyricLines=parseLyric(text);lyricCur=-2;
   if(lyricLines.length){
-    $("lyrics").innerHTML=lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join("");
+    $("lyrics").innerHTML=lyricLines.map(function(l){return '<p data-t="'+l.t+'">'+esc(l.text)+"</p>"}).join("");
     syncLyric();
   }else{ /* 无时间轴的纯文本歌词也显示，不当作没歌词 */
     var plain=String(text||"").split(/\n/).map(function(x){return x.trim()}).filter(Boolean);
@@ -480,6 +541,28 @@ $("lyricBtn").onclick=function(){
   openLyrics(open);
   if(open){if(idx>=0&&!lyricLines.length)loadLyric(list[idx]);else syncLyric()}
 };
+/* 音量调节：滑杆+静音切换，本地记住 */
+var lastVol=1;
+try{var savedVol=localStorage.getItem("mp_volume");if(savedVol!==null)audio.volume=Math.min(1,Math.max(0,+savedVol))}catch(e){}
+function syncVolUI(){
+  $("vol").value=Math.round(audio.volume*100);
+  $("volVal").textContent=Math.round(audio.volume*100)+"%";
+  $("volBtn").textContent=audio.volume===0?"🔇":(audio.volume<0.5?"🔉":"🔊");
+}
+$("vol").addEventListener("input",function(){
+  audio.volume=$("vol").value/100;
+  if(audio.volume>0)lastVol=audio.volume;
+  try{localStorage.setItem("mp_volume",audio.volume)}catch(e){}
+  syncVolUI();
+});
+$("volBtn").onclick=function(){
+  if(audio.volume>0){lastVol=audio.volume;audio.volume=0}
+  else audio.volume=lastVol||1;
+  try{localStorage.setItem("mp_volume",audio.volume)}catch(e){}
+  syncVolUI();
+};
+syncVolUI();
+$("dlNowBtn").onclick=function(){downloadSong(idx)};
 audio.addEventListener("play",function(){$("playBtn").textContent="⏸"});
 audio.addEventListener("pause",function(){$("playBtn").textContent="▶"});
 audio.addEventListener("ended",function(){if(+audio.dataset.token===playToken)next(true)});
@@ -490,6 +573,12 @@ audio.addEventListener("error",function(){
     toast(SRC_NAMES[curSrc]+"源播放出错，切"+SRC_NAMES[curSrc+1]+"源续播");
     playAt(idx,curSrc+1,resumeAt);
   }else{toast("播放出错，自动下一首");setTimeout(function(){next(false)},600)}
+});
+audio.addEventListener("loadedmetadata",function(){
+  if(idx>=0&&list[idx]&&isFinite(audio.duration)&&audio.duration>0){
+    list[idx].duration=audio.duration;refreshSongMeta(list[idx]);
+  }
+  $("dur").textContent=fmt(audio.duration);
 });
 audio.addEventListener("timeupdate",function(){
   if(!seeking&&audio.duration)$("prog").value=Math.round(audio.currentTime/audio.duration*1000);
