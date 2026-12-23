@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>音乐播放器</title>
+<link rel="preconnect" href="https://music-api.gdstudio.xyz" crossorigin>
+<link rel="preconnect" href="https://p1.music.126.net">
+<link rel="preconnect" href="https://p2.music.126.net">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#121212;color:#eee;padding-bottom:150px}
@@ -37,9 +40,9 @@ button:active{opacity:.75}
 #progRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#999}
 #prog{flex:1;accent-color:#e60026;height:22px}
 #modeBtn,#lyricBtn{background:#2c2c2c;color:#ddd;padding:5px 10px;font-size:12px;border-radius:14px;flex:none}
-#lyrics{display:none;position:fixed;left:0;right:0;top:0;bottom:150px;background:rgba(10,10,10,.96);z-index:4;overflow-y:auto;padding:24px 20px;text-align:center}
+#lyrics{display:none;position:fixed;left:0;right:0;bottom:148px;height:44vh;background:rgba(10,10,10,.97);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #333}
 #lyrics.open{display:block}
-#lyrics p{color:#888;font-size:15px;line-height:1.5;margin:10px 0;transition:color .2s}
+#lyrics p{color:#888;font-size:15px;line-height:1.5;margin:10px 0}
 #lyrics p.cur{color:#ff4d6d;font-size:17px;font-weight:600}
 #toast{position:fixed;left:50%;bottom:165px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;display:none;z-index:9;max-width:88vw;text-align:center}
 </style>
@@ -77,93 +80,134 @@ button:active{opacity:.75}
 <script>
 "use strict";
 var API="https://music-api.gdstudio.xyz/api.php";
+var SNAPSHOT=[{"id": "3399839173", "url_id": "3399839173", "pic_id": "109951173482378749", "lyric_id": "3399839173", "name": "甲乙丙丁 (你我怎么两清)", "artist": "李佳薇", "album": "甲乙丙丁", "cover": "https://p2.music.126.net/H9iDvukTit_jx-fmhhvXUQ==/109951173482378749.jpg?param=100y100"}, {"id": "1456890009", "url_id": "1456890009", "pic_id": "109951165076380471", "lyric_id": "1456890009", "name": "罗生门（Follow）", "artist": "梨冻紧 / Wiz_H张子豪", "album": "罗生门（Follow）", "cover": "https://p2.music.126.net/yN1ke1xYMJ718FiHaDWtYQ==/109951165076380471.jpg?param=100y100"}, {"id": "1973665667", "url_id": "1973665667", "pic_id": "109951170483249998", "lyric_id": "1973665667", "name": "海屿你", "artist": "马也_Crabbit", "album": "海屿你", "cover": "https://p2.music.126.net/Enhy6dPn4gpyqrKhVEQvgA==/109951170483249998.jpg?param=100y100"}, {"id": "3333988321", "url_id": "3333988321", "pic_id": "109951172511748152", "lyric_id": "3333988321", "name": "一半一半", "artist": "Top Barry / INDEcompany", "album": "一半一半", "cover": "https://p2.music.126.net/EgbPD3CwVQojZ4OWse4YrA==/109951172511748152.jpg?param=100y100"}, {"id": "1876179147", "url_id": "1876179147", "pic_id": "109951170141514361", "lyric_id": "1876179147", "name": "别怕变老", "artist": "王以太 / 艾热 AIR", "album": "幸存者的负罪感", "cover": "https://p2.music.126.net/yWV3b1I7vwMv53NL-QwBqw==/109951170141514361.jpg?param=100y100"}, {"id": "316100", "url_id": "316100", "pic_id": "109951172020385959", "lyric_id": "316100", "name": "雨爱", "artist": "杨丞琳", "album": "雨爱", "cover": "https://p2.music.126.net/Qt6sfLxRCscFZVXhbQ4bfg==/109951172020385959.jpg?param=100y100"}, {"id": "3382908505", "url_id": "3382908505", "pic_id": "109951173234747322", "lyric_id": "3382908505", "name": "玻璃", "artist": "Gareth.T", "album": "玻璃", "cover": "https://p2.music.126.net/MSKoQP60up7v3y1P1d3JIQ==/109951173234747322.jpg?param=100y100"}, {"id": "1330348068", "url_id": "1330348068", "pic_id": "109951163699673355", "lyric_id": "1330348068", "name": "起风了", "artist": "冯沁苑(买辣椒也用券)", "album": "起风了", "cover": "https://p2.music.126.net/diGAyEmpymX8G7JcnElncQ==/109951163699673355.jpg?param=100y100"}, {"id": "441491828", "url_id": "441491828", "pic_id": "2946691248081599", "lyric_id": "441491828", "name": "水星记", "artist": "郭顶", "album": "飞行器的执行周期", "cover": "https://p2.music.126.net/wSMfGvFzOAYRU_yVIfquAA==/2946691248081599.jpg?param=100y100"}, {"id": "529668356", "url_id": "529668356", "pic_id": "109951173981297286", "lyric_id": "529668356", "name": "你要的全拿走", "artist": "胡彦斌", "album": "覅忒好", "cover": "https://p2.music.126.net/mASak-Tv2UwVlqY6Czm4xg==/109951173981297286.jpg?param=100y100"}, {"id": "1403318151", "url_id": "1403318151", "pic_id": "109951164485969446", "lyric_id": "1403318151", "name": "把回忆拼好给你", "artist": "王贰浪", "album": "把回忆拼好给你", "cover": "https://p2.music.126.net/CBx2K_jEN3SNWwYztagPPw==/109951164485969446.jpg?param=100y100"}, {"id": "1391891631", "url_id": "1391891631", "pic_id": "109951164373633387", "lyric_id": "1391891631", "name": "嗜好", "artist": "颜人中", "album": "嗜好", "cover": "https://p2.music.126.net/J6HaJjtgv-yVVjyUm-h-AA==/109951164373633387.jpg?param=100y100"}, {"id": "2097443876", "url_id": "2097443876", "pic_id": "109951169256300966", "lyric_id": "2097443876", "name": "碎碎念", "artist": "队长", "album": "碎碎念", "cover": "https://p2.music.126.net/RYIrCEYzgeAD85DJ0rgOQA==/109951169256300966.jpg?param=100y100"}, {"id": "453268268", "url_id": "453268268", "pic_id": "18746673255294451", "lyric_id": "453268268", "name": "舍得", "artist": "王唯旖", "album": "哈NI，非WO陌属", "cover": "https://p2.music.126.net/Y2caOTiYFLIK1uAaz1hr4w==/18746673255294451.jpg?param=100y100"}, {"id": "2697656415", "url_id": "2697656415", "pic_id": "109951170776174055", "lyric_id": "2697656415", "name": "亲爱的你啊", "artist": "任素汐", "album": "亲爱的你啊", "cover": "https://p2.music.126.net/s0D6UTU1YUtMcOCtwKHaRA==/109951170776174055.jpg?param=100y100"}, {"id": "1417849873", "url_id": "1417849873", "pic_id": "109951164640697307", "lyric_id": "1417849873", "name": "一程山路", "artist": "毛不易", "album": "小王", "cover": "https://p2.music.126.net/XPPeIZu7wgcGXZ0666mfFg==/109951164640697307.jpg?param=100y100"}, {"id": "1363553440", "url_id": "1363553440", "pic_id": "109951164054054313", "lyric_id": "1363553440", "name": "出现又离开 (Live)", "artist": "梁博", "album": "我是唱作人 第2期", "cover": "https://p2.music.126.net/mAV2OH6nPJd4XLwn80kwpA==/109951164054054313.jpg?param=100y100"}, {"id": "287063", "url_id": "287063", "pic_id": "109951173219336672", "lyric_id": "287063", "name": "我怀念的", "artist": "孙燕姿", "album": "逆光", "cover": "https://p2.music.126.net/wF25xzePLml5EGUWM2eInw==/109951173219336672.jpg?param=100y100"}, {"id": "1895330088", "url_id": "1895330088", "pic_id": "109951166625738075", "lyric_id": "1895330088", "name": "予你", "artist": "队长", "album": "予你", "cover": "https://p2.music.126.net/yxVm_vRFOode6yP67NmMcA==/109951166625738075.jpg?param=100y100"}, {"id": "1303464858", "url_id": "1303464858", "pic_id": "109951163478499713", "lyric_id": "1303464858", "name": "于是", "artist": "郑润泽", "album": "于是", "cover": "https://p2.music.126.net/PEGvmO3OqgGOkx4m9qxAJA==/109951163478499713.jpg?param=100y100"}];
 var $=function(id){return document.getElementById(id)};
-var audio=$("audio"),list=[],idx=-1,mode=0,lyricLines=[],seeking=false,playToken=0;
+var audio=$("audio"),list=[],idx=-1,mode=0,lyricLines=[],lyricCur=-2,seeking=false,playToken=0,curKw="",userTouched=false;
 var MODES=["顺序","随机","单曲"];
+var urlCache={},lyricCache={},coverCache={};
+try{coverCache=JSON.parse(localStorage.getItem("mp_covers")||"{}")}catch(e){}
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
-function api(params){
+function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function api(params,timeout){
   var q=Object.keys(params).map(function(k){return k+"="+encodeURIComponent(params[k])}).join("&");
   var ctrl=("AbortController" in window)?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort()},12000):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},timeout||8000):null;
   return fetch(API+"?"+q,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
     if(timer)clearTimeout(timer);
     if(!r.ok)throw new Error("接口返回 "+r.status);
     return r.json();
-  });
+  },function(e){if(timer)clearTimeout(timer);throw e});
 }
-function search(kw){
+function norm(d){return (d||[]).map(function(s){return{id:s.id,url_id:s.url_id||s.id,pic_id:s.pic_id,lyric_id:s.lyric_id||s.id,
+  name:s.name||"未知歌曲",artist:Array.isArray(s.artist)?s.artist.join(" / "):(s.artist||"未知歌手"),album:s.album||"",
+  cover:s.cover||coverCache[s.pic_id]||""}})}
+function cacheGet(k){try{var v=JSON.parse(localStorage.getItem("mp_search_"+k)||"null");return v}catch(e){return null}}
+function cacheSet(k,data){try{localStorage.setItem("mp_search_"+k,JSON.stringify({t:Date.now(),data:data}))}catch(e){}}
+function showList(data,kw){
+  list=norm(data);curKw=kw;
+  $("status").textContent="共 "+list.length+" 首，点一首播放";
+  render();
+}
+function search(kw,background){
   kw=(kw||"").trim();if(!kw){toast("先输入歌名或歌手");return}
-  $("status").textContent="正在搜索「"+kw+"」…";$("list").innerHTML="";
-  api({types:"search",source:"netease",name:kw,count:30,pages:1}).then(function(d){
-    if(!Array.isArray(d)||!d.length){$("status").textContent="没搜到「"+kw+"」，换个词试试";list=[];return}
-    list=d.map(function(s){return{id:s.id,url_id:s.url_id||s.id,pic_id:s.pic_id,lyric_id:s.lyric_id||s.id,
-      name:s.name||"未知歌曲",artist:(s.artist||[]).join(" / ")||"未知歌手",album:s.album||"",cover:""}});
-    $("status").textContent="共 "+list.length+" 首，点一首播放";
-    render();
-  }).catch(function(e){$("status").textContent="加载失败："+e.message+"，检查网络后重试"});
+  var cached=cacheGet(kw);
+  if(cached&&cached.data&&cached.data.length){
+    if(idx<0)showList(cached.data,kw); /* 缓存秒开，播放中不换列表 */
+    if(Date.now()-cached.t<5*60*1000)return; /* 5分钟内不重复请求 */
+  }else if(!background){
+    $("status").textContent="正在搜索「"+kw+"」…"; /* 不清空旧列表，避免白屏等待 */
+  }
+  api({types:"search",source:"netease",name:kw,count:20,pages:1}).then(function(d){
+    if(!Array.isArray(d)||!d.length){if(!cached)$("status").textContent="没搜到「"+kw+"」，换个词试试";return}
+    var data=norm(d);cacheSet(kw,data);
+    /* 仍在看这个词、且没在播这批列表时才刷新界面 */
+    if(idx<0&&($("kw").value.trim()===kw||curKw===kw||!curKw))showList(data,kw);
+  }).catch(function(e){if(!cached)$("status").textContent="加载失败："+e.message+"，检查网络后重试"});
+}
+/* 封面：限并发3、播放取链时让路、结果缓存 */
+var coverQueue=[],coverActive=0,playLoading=false;
+function loadCover(i,img){
+  var s=list[i];if(!s||s.cover||!s.pic_id)return;
+  if(coverCache[s.pic_id]){s.cover=coverCache[s.pic_id];if(img)img.src=s.cover;return}
+  coverQueue.push([i,img]);pumpCovers();
+}
+function pumpCovers(){
+  while(coverActive<3&&coverQueue.length&&!playLoading){
+    var job=coverQueue.shift(),i=job[0],img=job[1],s=list[i];
+    if(!s||s.cover)continue;
+    coverActive++;
+    (function(s,i,img){
+      api({types:"pic",source:"netease",id:s.pic_id,size:100},8000).then(function(d){
+        if(d&&d.url){s.cover=d.url;coverCache[s.pic_id]=d.url;
+          try{localStorage.setItem("mp_covers",JSON.stringify(coverCache))}catch(e){}
+          if(img&&img.isConnected)img.src=d.url;if(i===idx)$("cover").src=d.url}
+      }).catch(function(){}).then(function(){coverActive--;pumpCovers()});
+    })(s,i,img);
+  }
 }
 var coverObs=("IntersectionObserver" in window)?new IntersectionObserver(function(es){
   es.forEach(function(en){if(en.isIntersecting){coverObs.unobserve(en.target);loadCover(+en.target.dataset.i,en.target)}});
-},{rootMargin:"200px"}):null;
-function loadCover(i,img){
-  var s=list[i];if(!s||s.cover||!s.pic_id)return;
-  api({types:"pic",source:"netease",id:s.pic_id,size:200}).then(function(d){
-    if(d&&d.url){s.cover=d.url;if(img)img.src=d.url;if(i===idx)$("cover").src=d.url}
-  }).catch(function(){});
-}
+},{rootMargin:"120px"}):null;
 function render(){
-  var html=list.map(function(s,i){
-    return '<div class="song'+(i===idx?" playing":"")+'" data-i="'+i+'"><img data-i="'+i+'" alt="" '+(s.cover?'src="'+esc(s.cover)+'"':"")+'>'+
+  $("list").innerHTML=list.map(function(s,i){
+    return '<div class="song'+(i===idx?" playing":"")+'" data-i="'+i+'"><img data-i="'+i+'" alt="" loading="lazy" decoding="async" '+(s.cover?'src="'+esc(s.cover)+'"':"")+'>'+
       '<div class="meta"><div class="name">'+esc(s.name)+'</div><div class="sub">'+esc(s.artist)+(s.album?" · "+esc(s.album):"")+'</div></div>'+
       '<div class="eq">♪ 播放中</div></div>';
   }).join("");
-  $("list").innerHTML=html;
-  Array.prototype.forEach.call(document.querySelectorAll(".song"),function(el){
-    el.onclick=function(){playAt(+el.dataset.i)};
-    var img=el.querySelector("img");
-    if(coverObs)coverObs.observe(img);else loadCover(+el.dataset.i,img);
-  });
+  if(coverObs)Array.prototype.forEach.call(document.querySelectorAll(".song img"),function(img){
+    if(!img.getAttribute("src"))coverObs.observe(img)});
 }
+$("list").addEventListener("click",function(e){
+  var el=e.target.closest?e.target.closest(".song"):null;
+  if(el){userTouched=true;playAt(+el.dataset.i)}
+});
 function markPlaying(){
   Array.prototype.forEach.call(document.querySelectorAll(".song"),function(el){
     el.classList.toggle("playing",+el.dataset.i===idx);
   });
 }
-function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function tryUrl(id,br){
-  return api({types:"url",source:"netease",id:id,br:br,_:Date.now()}).then(function(d){
+  return api({types:"url",source:"netease",id:id,br:br},8000).then(function(d){
     if(!d||!d.url)throw new Error("无可播地址");
     return d.url;
   });
 }
 function getPlayUrl(s){
-  // 1) 原接口重试+降码率：320失败重试一次，再192、128
+  var hit=urlCache[s.url_id];
+  if(hit&&Date.now()-hit.t<20*60*1000)return Promise.resolve(hit.url);
+  /* 128优先：文件约320的四成，起播缓冲快；失败再升码率/换版本/备用接口 */
   var chain=Promise.reject(new Error("start"));
-  [[s.url_id,320,0],[s.url_id,320,900],[s.url_id,192,400],[s.url_id,128,400]].forEach(function(a){
-    chain=chain.catch(function(){return delay(a[2]).then(function(){return tryUrl(a[0],a[1])})});
+  [[128,0],[128,700],[192,300],[320,300]].forEach(function(a){
+    chain=chain.catch(function(){return delay(a[1]).then(function(){return tryUrl(s.url_id,a[0])})});
   });
-  // 2) 换同名同歌手另一版本
   chain=chain.catch(function(){
     return api({types:"search",source:"netease",name:s.name+" "+s.artist.split(" / ")[0],count:10,pages:1}).then(function(d){
       var alt=(d||[]).filter(function(x){return String(x.url_id||x.id)!==String(s.url_id)&&x.name===s.name})[0];
       if(!alt)throw new Error("无备用版本");
-      return tryUrl(alt.url_id||alt.id,192).catch(function(){return tryUrl(alt.url_id||alt.id,128)});
+      return tryUrl(alt.url_id||alt.id,128).catch(function(){return tryUrl(alt.url_id||alt.id,192)});
     });
   });
-  // 3) 备用接口直链（302到音频文件）
   chain=chain.catch(function(){
     return "https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id);
   });
-  return chain;
+  return chain.then(function(url){urlCache[s.url_id]={url:url,t:Date.now()};return url});
+}
+function prefetch(i){
+  if(i<0||i>=list.length)return;
+  var s=list[i];
+  if(urlCache[s.url_id])return;
+  getPlayUrl(s).catch(function(){});
 }
 function playAt(i){
   if(i<0||i>=list.length)return;
   idx=i;var s=list[i],token=++playToken;
   $("nowName").textContent=s.name;$("nowArtist").textContent=s.artist+" · 加载中…";
   if(s.cover)$("cover").src=s.cover;else loadCover(i,null);
-  markPlaying();loadLyric(s);
+  markPlaying();
+  openLyrics(true);loadLyric(s);
+  playLoading=true;
   getPlayUrl(s).then(function(url){
     if(token!==playToken)return;
     audio.src=url;
@@ -176,6 +220,10 @@ function playAt(i){
     $("nowArtist").textContent=s.artist;
     toast("《"+s.name+"》重试后仍播不了，自动下一首");
     setTimeout(function(){if(token===playToken)next()},600);
+  }).then(function(){
+    if(token===playToken){playLoading=false;pumpCovers();
+      /* 起播后空闲预取下一首直链，切歌不用再等接口 */
+      setTimeout(function(){if(token===playToken&&mode===0)prefetch((idx+1)%list.length)},2500);}
   });
 }
 function next(){
@@ -185,23 +233,55 @@ function next(){
   if(mode===1&&list.length>1&&n===idx)n=(n+1)%list.length;
   playAt(n);
 }
-function prev(){
-  if(!list.length)return;
-  playAt((idx-1+list.length)%list.length);
+function prev(){if(list.length)playAt((idx-1+list.length)%list.length)}
+/* 歌词：点歌自动打开、缓存、多时间戳解析、只在换行时滚动 */
+function openLyrics(open){
+  $("lyrics").classList.toggle("open",!!open);
+  $("lyricBtn").textContent=open?"收起歌词":"歌词";
+}
+function parseLyric(text){
+  var out=[];
+  String(text||"").split(/\n/).forEach(function(line){
+    var tags=line.match(/\[\d+:\d+(?:\.\d+)?\]/g);if(!tags)return;
+    var txt=line.replace(/\[\d+:\d+(?:\.\d+)?\]/g,"").trim();if(!txt)return;
+    tags.forEach(function(tag){
+      var m=tag.match(/\[(\d+):(\d+(?:\.\d+)?)\]/);
+      out.push({t:(+m[1])*60+(+m[2]),text:txt});
+    });
+  });
+  return out.sort(function(a,b){return a.t-b.t});
 }
 function loadLyric(s){
-  lyricLines=[];$("lyrics").innerHTML="<p>歌词加载中…</p>";
+  lyricLines=[];lyricCur=-2;
+  var cached=lyricCache[s.lyric_id];
+  if(!cached){try{cached=localStorage.getItem("mp_lyric_"+s.lyric_id)}catch(e){}}
+  if(cached){showLyric(cached);return}
+  $("lyrics").innerHTML="<p>歌词加载中…</p>";
   api({types:"lyric",source:"netease",id:s.lyric_id}).then(function(d){
     var text=(d&&(d.lyric||""))||"";
-    lyricLines=text.split(/\n/).map(function(line){
-      var m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\](.*)/);
-      return m?{t:(+m[1])*60+(+m[2]),text:m[3].trim()}:null;
-    }).filter(function(x){return x&&x.text});
-    $("lyrics").innerHTML=lyricLines.length?lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join(""):"<p>暂无歌词</p>";
-  }).catch(function(){$("lyrics").innerHTML="<p>歌词加载失败</p>"});
+    lyricCache[s.lyric_id]=text;
+    try{localStorage.setItem("mp_lyric_"+s.lyric_id,text)}catch(e){}
+    if(list[idx]===s)showLyric(text);
+  }).catch(function(){if(list[idx]===s)$("lyrics").innerHTML="<p>歌词加载失败，点歌词按钮重试</p>"});
 }
-$("searchBtn").onclick=function(){search($("kw").value)};
-$("kw").addEventListener("keydown",function(e){if(e.key==="Enter")search($("kw").value)});
+function showLyric(text){
+  lyricLines=parseLyric(text);lyricCur=-2;
+  $("lyrics").innerHTML=lyricLines.length?lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join(""):"<p>暂无歌词</p>";
+  syncLyric();
+}
+function syncLyric(){
+  if(!lyricLines.length)return;
+  var cur=-1;
+  for(var i=0;i<lyricLines.length;i++){if(audio.currentTime>=lyricLines[i].t)cur=i;else break}
+  if(cur===lyricCur)return;
+  lyricCur=cur;
+  var ps=$("lyrics").children;
+  for(var j=0;j<ps.length;j++)ps[j].classList.toggle("cur",j===cur);
+  if(cur>=0&&ps[cur]&&$("lyrics").classList.contains("open"))
+    ps[cur].scrollIntoView({block:"center",behavior:"smooth"});
+}
+$("searchBtn").onclick=function(){userTouched=true;search($("kw").value)};
+$("kw").addEventListener("keydown",function(e){if(e.key==="Enter"){userTouched=true;search($("kw").value)}});
 $("playBtn").onclick=function(){
   if(idx<0){if(list.length)playAt(0);return}
   if(audio.paused)audio.play().catch(function(e){toast("播放失败："+e.message)});else audio.pause();
@@ -209,7 +289,11 @@ $("playBtn").onclick=function(){
 $("nextBtn").onclick=next;
 $("prevBtn").onclick=prev;
 $("modeBtn").onclick=function(){mode=(mode+1)%3;$("modeBtn").textContent=MODES[mode];toast("播放模式："+MODES[mode])};
-$("lyricBtn").onclick=function(){$("lyrics").classList.toggle("open")};
+$("lyricBtn").onclick=function(){
+  var open=!$("lyrics").classList.contains("open");
+  openLyrics(open);
+  if(open){if(idx>=0&&!lyricLines.length)loadLyric(list[idx]);else syncLyric()}
+};
 audio.addEventListener("play",function(){$("playBtn").textContent="⏸"});
 audio.addEventListener("pause",function(){$("playBtn").textContent="▶"});
 audio.addEventListener("ended",next);
@@ -225,23 +309,22 @@ audio.addEventListener("error",function(){
 audio.addEventListener("timeupdate",function(){
   if(!seeking&&audio.duration)$("prog").value=Math.round(audio.currentTime/audio.duration*1000);
   $("cur").textContent=fmt(audio.currentTime);$("dur").textContent=fmt(audio.duration);
-  if(lyricLines.length&&$("lyrics").classList.contains("open")){
-    var cur=-1;
-    for(var i=0;i<lyricLines.length;i++){if(audio.currentTime>=lyricLines[i].t)cur=i;else break}
-    var ps=$("lyrics").children;
-    for(var j=0;j<ps.length;j++)ps[j].classList.toggle("cur",j===cur);
-    if(cur>=0&&ps[cur])ps[cur].scrollIntoView({block:"center",behavior:"smooth"});
-  }
+  syncLyric();
 });
 $("prog").addEventListener("input",function(){seeking=true;
   if(audio.duration)$("cur").textContent=fmt($("prog").value/1000*audio.duration)});
 $("prog").addEventListener("change",function(){seeking=false;
-  if(audio.duration)audio.currentTime=$("prog").value/1000*audio.duration});
+  if(audio.duration){audio.currentTime=$("prog").value/1000*audio.duration;syncLyric()}});
 ["热歌","周杰伦","林俊杰","邓紫棋","抖音热歌","经典老歌","粤语"].forEach(function(k){
   var c=document.createElement("span");c.className="chip";c.textContent=k;
-  c.onclick=function(){$("kw").value=k;search(k)};$("chips").appendChild(c);
+  c.onclick=function(){userTouched=true;$("kw").value=k;search(k)};$("chips").appendChild(c);
 });
-search("热歌");
+/* 首页快照秒开：先渲染内嵌列表，再后台刷新；空闲预取第一首直链 */
+$("kw").value="热歌";
+var bootCache=cacheGet("热歌");
+showList(bootCache&&bootCache.data&&bootCache.data.length?bootCache.data:SNAPSHOT,"热歌");
+setTimeout(function(){if(!userTouched&&idx<0)search("热歌",true)},4000);
+setTimeout(function(){if(!userTouched&&idx<0)prefetch(0)},2500);
 </script>
 </body>
 </html>
