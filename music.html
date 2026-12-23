@@ -39,7 +39,7 @@ button:active{opacity:.75}
 #playBtn{background:#e60026;width:50px;height:50px;font-size:20px}
 #progRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#999}
 #prog{flex:1;accent-color:#e60026;height:22px}
-#modeBtn,#lyricBtn{background:#2c2c2c;color:#ddd;padding:5px 10px;font-size:12px;border-radius:14px;flex:none}
+#modeBtn,#lyricBtn,#qualityBtn{background:#2c2c2c;color:#ddd;padding:5px 10px;font-size:12px;border-radius:14px;flex:none}
 #lyrics{display:none;position:fixed;left:0;right:0;bottom:148px;height:44vh;background:rgba(10,10,10,.97);z-index:4;overflow-y:auto;padding:18px 20px;text-align:center;border-top:1px solid #333}
 #lyrics.open{display:block}
 #lyrics p{color:#888;font-size:15px;line-height:1.5;margin:10px 0}
@@ -72,6 +72,7 @@ button:active{opacity:.75}
     <span id="cur">0:00</span>
     <input id="prog" type="range" min="0" max="1000" value="0">
     <span id="dur">0:00</span>
+    <button id="qualityBtn">流畅</button>
     <button id="modeBtn">顺序</button>
     <button id="lyricBtn">歌词</button>
   </div>
@@ -84,6 +85,8 @@ var SNAPSHOT=[{"id": "3399839173", "url_id": "3399839173", "pic_id": "1099511734
 var $=function(id){return document.getElementById(id)};
 var audio=$("audio"),list=[],idx=-1,mode=0,lyricLines=[],lyricCur=-2,seeking=false,playToken=0,curKw="",userTouched=false;
 var MODES=["顺序","随机","单曲"];
+var QUALITIES=[{name:"流畅",brs:[128,128,192,320]},{name:"高品质",brs:[320,192,128]},{name:"无损",brs:[999,320,192,128]}];
+var quality=0;try{quality=Math.min(2,Math.max(0,+localStorage.getItem("mp_quality")||0))}catch(e){}
 var urlCache={},lyricCache={},coverCache={};
 try{coverCache=JSON.parse(localStorage.getItem("mp_covers")||"{}")}catch(e){}
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2600)}
@@ -171,33 +174,37 @@ function markPlaying(){
 function tryUrl(id,br){
   return api({types:"url",source:"netease",id:id,br:br},8000).then(function(d){
     if(!d||!d.url)throw new Error("无可播地址");
-    return d.url;
+    return d;
   });
 }
 function getPlayUrl(s){
-  var hit=urlCache[s.url_id];
+  var key=s.url_id+"_"+quality;
+  var hit=urlCache[key];
   if(hit&&Date.now()-hit.t<20*60*1000)return Promise.resolve(hit.url);
-  /* 128优先：文件约320的四成，起播缓冲快；失败再升码率/换版本/备用接口 */
+  var brs=QUALITIES[quality].brs;
   var chain=Promise.reject(new Error("start"));
-  [[128,0],[128,700],[192,300],[320,300]].forEach(function(a){
-    chain=chain.catch(function(){return delay(a[1]).then(function(){return tryUrl(s.url_id,a[0])})});
+  brs.forEach(function(br,i){
+    chain=chain.catch(function(){return delay(i?400:0).then(function(){return tryUrl(s.url_id,br)})});
   });
   chain=chain.catch(function(){
     return api({types:"search",source:"netease",name:s.name+" "+s.artist.split(" / ")[0],count:10,pages:1}).then(function(d){
       var alt=(d||[]).filter(function(x){return String(x.url_id||x.id)!==String(s.url_id)&&x.name===s.name})[0];
       if(!alt)throw new Error("无备用版本");
-      return tryUrl(alt.url_id||alt.id,128).catch(function(){return tryUrl(alt.url_id||alt.id,192)});
+      return tryUrl(alt.url_id||alt.id,brs[0]).catch(function(){return tryUrl(alt.url_id||alt.id,128)});
     });
   });
   chain=chain.catch(function(){
-    return "https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id);
+    return {url:"https://api.injahow.cn/meting/?server=netease&type=url&id="+encodeURIComponent(s.url_id),br:0};
   });
-  return chain.then(function(url){urlCache[s.url_id]={url:url,t:Date.now()};return url});
+  return chain.then(function(d){
+    if(quality===2&&d.br&&d.br<=320)toast("这首无无损，已降为"+d.br+"k播放");
+    if(quality===2&&d.br>320)toast("无损 "+d.br+"kbps · "+Math.round((d.size||0)/1048576)+"MB，费流量");
+    urlCache[key]={url:d.url,t:Date.now()};return d.url});
 }
 function prefetch(i){
   if(i<0||i>=list.length)return;
   var s=list[i];
-  if(urlCache[s.url_id])return;
+  if(urlCache[s.url_id+"_"+quality])return;
   getPlayUrl(s).catch(function(){});
 }
 function playAt(i){
@@ -251,23 +258,94 @@ function parseLyric(text){
   });
   return out.sort(function(a,b){return a.t-b.t});
 }
+var lyricToken=0,lyricFailed=false;
+function fetchText(url,timeout){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},timeout||6000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok)throw new Error("接口返回 "+r.status);
+    return r.text();
+  },function(e){if(timer)clearTimeout(timer);throw e});
+}
+function lyricFromInjahow(id){
+  return fetchText("https://api.injahow.cn/meting/?server=netease&type=lrc&id="+encodeURIComponent(id),7000)
+    .then(function(t){if(!parseLyric(t).length)throw new Error("无歌词");return t});
+}
+function lyricFromGd(id){
+  return api({types:"lyric",source:"netease",id:id},6000).then(function(d){
+    var t=(d&&(d.lyric||d.tlyric||""))||"";
+    if(!parseLyric(t).length)throw new Error("无歌词");
+    return t;
+  });
+}
+function lyricFromLrclib(s){
+  var name=s.name.replace(/[（(].*?[)）]/g,"").trim()||s.name;
+  var artist=s.artist.split(" / ")[0].trim();
+  var url="https://lrclib.net/api/get?track_name="+encodeURIComponent(name)+"&artist_name="+encodeURIComponent(artist);
+  return fetchText(url,7000).then(function(t){
+    var d=JSON.parse(t),text=d.syncedLyrics||d.plainLyrics||"";
+    if(!text.trim())throw new Error("无歌词");
+    return text;
+  });
+}
+function lyricFromAltVersion(s){
+  return api({types:"search",source:"netease",name:s.name+" "+s.artist.split(" / ")[0],count:10,pages:1},6000)
+    .then(function(d){
+      var alts=(d||[]).filter(function(x){return String(x.lyric_id||x.id)!==String(s.lyric_id)&&x.name===s.name});
+      if(!alts.length)throw new Error("无同名版本");
+      var chain=Promise.reject(new Error("start"));
+      alts.slice(0,3).forEach(function(a){
+        chain=chain.catch(function(){return lyricFromInjahow(a.lyric_id||a.id)});
+      });
+      return chain;
+    });
+}
+function firstOk(promises){
+  return new Promise(function(resolve,reject){
+    var left=promises.length,lastErr=null;
+    if(!left)reject(new Error("无可用接口"));
+    promises.forEach(function(p){
+      p.then(resolve,function(e){lastErr=e;if(--left===0)reject(lastErr||new Error("全部失败"))});
+    });
+  });
+}
 function loadLyric(s){
-  lyricLines=[];lyricCur=-2;
+  lyricLines=[];lyricCur=-2;lyricFailed=false;
+  var token=++lyricToken;
   var cached=lyricCache[s.lyric_id];
   if(!cached){try{cached=localStorage.getItem("mp_lyric_"+s.lyric_id)}catch(e){}}
-  if(cached){showLyric(cached);return}
+  if(cached&&parseLyric(cached).length){showLyric(cached);return}
   $("lyrics").innerHTML="<p>歌词加载中…</p>";
-  api({types:"lyric",source:"netease",id:s.lyric_id}).then(function(d){
-    var text=(d&&(d.lyric||""))||"";
-    lyricCache[s.lyric_id]=text;
-    try{localStorage.setItem("mp_lyric_"+s.lyric_id,text)}catch(e){}
-    if(list[idx]===s)showLyric(text);
-  }).catch(function(){if(list[idx]===s)$("lyrics").innerHTML="<p>歌词加载失败，点歌词按钮重试</p>"});
+  /* 两路并行竞速：备用接口与原接口谁先回来用谁；原接口503/超时不拖住 */
+  firstOk([lyricFromInjahow(s.lyric_id),lyricFromGd(s.lyric_id)])
+    .catch(function(){return delay(600).then(function(){return lyricFromInjahow(s.lyric_id)})})
+    .catch(function(){return lyricFromLrclib(s)})
+    .catch(function(){return lyricFromAltVersion(s)})
+    .then(function(text){
+      if(token!==lyricToken)return;
+      lyricCache[s.lyric_id]=text; /* 只缓存成功歌词，失败不缓存 */
+      try{localStorage.setItem("mp_lyric_"+s.lyric_id,text)}catch(e){}
+      showLyric(text);
+    })
+    .catch(function(){
+      if(token!==lyricToken)return;
+      lyricFailed=true;
+      $("lyrics").innerHTML="<p>这首暂时没找到歌词<br>点这里重试</p>";
+    });
 }
+$("lyrics").addEventListener("click",function(){
+  if(lyricFailed&&idx>=0)loadLyric(list[idx]);
+});
 function showLyric(text){
   lyricLines=parseLyric(text);lyricCur=-2;
-  $("lyrics").innerHTML=lyricLines.length?lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join(""):"<p>暂无歌词</p>";
-  syncLyric();
+  if(lyricLines.length){
+    $("lyrics").innerHTML=lyricLines.map(function(l){return "<p>"+esc(l.text)+"</p>"}).join("");
+    syncLyric();
+  }else{ /* 无时间轴的纯文本歌词也显示，不当作没歌词 */
+    var plain=String(text||"").split(/\n/).map(function(x){return x.trim()}).filter(Boolean);
+    $("lyrics").innerHTML=plain.length?plain.map(function(x){return "<p>"+esc(x)+"</p>"}).join(""):"<p>暂无歌词</p>";
+  }
 }
 function syncLyric(){
   if(!lyricLines.length)return;
@@ -288,6 +366,19 @@ $("playBtn").onclick=function(){
 };
 $("nextBtn").onclick=next;
 $("prevBtn").onclick=prev;
+$("qualityBtn").textContent=QUALITIES[quality].name;
+$("qualityBtn").onclick=function(){
+  quality=(quality+1)%3;
+  try{localStorage.setItem("mp_quality",quality)}catch(e){}
+  $("qualityBtn").textContent=QUALITIES[quality].name;
+  toast("音质："+QUALITIES[quality].name+(quality===2?"（文件大，费流量）":""));
+  if(idx>=0){var t=audio.currentTime,wasPlaying=!audio.paused,i=idx;
+    playAt(i);
+    var restore=function(){try{audio.currentTime=t}catch(e){}audio.removeEventListener("loadedmetadata",restore)};
+    audio.addEventListener("loadedmetadata",restore);
+    if(!wasPlaying)setTimeout(function(){audio.pause()},800);
+  }
+};
 $("modeBtn").onclick=function(){mode=(mode+1)%3;$("modeBtn").textContent=MODES[mode];toast("播放模式："+MODES[mode])};
 $("lyricBtn").onclick=function(){
   var open=!$("lyrics").classList.contains("open");
