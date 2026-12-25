@@ -1,27 +1,27 @@
 # -*- coding: utf-8 -*-
-# 色花堂/98堂 (sehuatang) Discuz 论坛 TVBox Python 源 v1（2026-12-25 探针先行新写）
-# 探针定性（我方网络 2026-12-25 实测）：
-#   sehuatang.net/www、www.sehuatang.com、98tang.net/.com -> Cloudflare
-#     "Just a moment" 403；sehuatang.org/www、sehuatang.com 断连；
-#     sehuatang.me 超时；sehuatang.cc 跳无关站；sehuatang.xyz 403 blocked。
-#   sehuatang.live -> 无盾本体：根路径 18+ 落地页，/forum.php Discuz 论坛
-#     游客可看版块与帖子标题，详情正文与帖内图片游客可见；
-#     附件下载需登录/积分，游客面无 magnet/ed2k——不绕登录、不带登录态。
-#   站内搜索 search.php 游客 403，?mod= 类 URL 回论坛首页；可用路由只有
-#     伪静态 forum-<fid>-<page>.html / thread-<tid>-1-1.html。
-# 版块取舍（内容审查）：只收番号帖版块 新作区159/字幕分享121/自译字幕146/
-#   自提字幕145，且列表只留标题含番号、过敏感词过滤的帖；原创自拍/转贴自拍/
-#   华人街拍（偷拍风险）、乱伦人妻、青春校园、AI专区/短剧（deepfake 风险）、
-#   小说/套图/亚洲·欧美性爱（图集帖无番号）等整块不收。标题敏感词
-#   （幼态/师生/校生/学生/偷拍/流出/强奸/乱伦/迷奸等）过滤，过滤保证不了
-#   整站干净，壳里验收为准。
-# 列表页无封面图：封面并发抓详情首图（tu.* 图床）回填并缓存，失败留空不阻塞。
-# 播放：标题提取番号 -> MissAV 公开页现查（番号变体去零/补零、归一化匹配、
-#   主线优先720p/备线优先480p反序域名、首分片探活后 parse:0）；无番号给
-#   诊断条目。详情另出剧照 pics 线。骨架：继承 base.spider 三级导入、
-#   homeContent 带 list、移动 UA、单请求5秒/总时限12秒、失败条目带原因、
-#   失败不缓存、真分页（共 N 页）、vod_id 只存 tid、gzip、extend 镜像注入、
-#   header dict、localProxy 四项。只 GET 公开内容。
+# 色花堂/98堂 TVBox Python 源 v2 2026-12-25（探针先行写法重写，自己探自己写）
+# 探针定性（我方网络 2026-12-25 复核）: sehuatang.net 403、98tang.com 403、
+#   sehuatang.xyz 403 blocked；www.sehuatang.net/.org/.com、sehuatang.org/.com、
+#   98tang.net 断连；sehuatang.me 超时；sehuatang.cc 跳无关站；
+#   sehuatang.live 无盾 Discuz 本体，游客可看版块/标题/详情正文与帖内图，
+#   附件与磁力/ed2k 游客不可见（登录墙，不绕登录、不带登录态）；
+#   站内搜索游客 403、?mod= 回首页，可用路由 forum-<fid>-<页>.html /
+#   thread-<tid>-1-1.html。
+# 栏目（全站 27 版块探清，收 12）：新作区159/字幕分享121/自译字幕146/
+#   自提字幕145/亚洲性爱48/欧美性爱49/卡通动漫117/套图165/TXT小说139/
+#   原创小说154/激情都市136/武侠虚幻138。整块不收：华人街拍50（偷拍风险）、
+#   转贴自拍125/原创自拍155（自拍流出风险）、乱伦人妻135、青春校园137、
+#   AI专区166/AI短剧172/AI交流174（deepfake），及综合讨论/投诉/资源出售/
+#   网友原创/转帖交流/求片悬赏/投稿送邀请码等非内容版块。标题敏感词
+#   （幼态/师生/校生/偷拍/流出/强奸/乱伦/迷奸等）过滤，过滤保证不了整站
+#   干净，壳里验收为准。
+# 播放四级：中继第一（MissAV 服务端直提 m3u8，主720/备480，分片验真
+#   #EXTM3U+首分片）；外站直连第二（123AV 番号现查，探不到直链如实报
+#   原因不伪造）；磁力第三（游客详情可见才给，不可见说明登录墙）；
+#   诊断第四（失败说清卡在哪）。无番号帖给外站关键词/诊断。
+# 骨架：base.spider 三级导入、homeContent 带 list、移动 UA、单请求5秒/
+#   总时限12秒、失败条目带原因、失败不缓存、真分页、vod_id 只存 tid、
+#   gzip、extend 镜像注入、header dict、localProxy 四项。只 GET 公开内容。
 import sys, re, json, time, gzip, zlib, html as _html
 import urllib.request, urllib.parse, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -48,6 +48,14 @@ class Spider(_BaseSpider):
         {'type_id': '121', 'type_name': '字幕分享'},
         {'type_id': '146', 'type_name': '自译字幕'},
         {'type_id': '145', 'type_name': '自提字幕'},
+        {'type_id': '48', 'type_name': '亚洲性爱'},
+        {'type_id': '49', 'type_name': '欧美性爱'},
+        {'type_id': '117', 'type_name': '卡通动漫'},
+        {'type_id': '165', 'type_name': '套图'},
+        {'type_id': '139', 'type_name': 'TXT小说'},
+        {'type_id': '154', 'type_name': '原创小说'},
+        {'type_id': '136', 'type_name': '激情都市'},
+        {'type_id': '138', 'type_name': '武侠虚幻'},
     ]
     MISSAV_HOSTS = ['https://missav.media', 'https://missav.fans']
     CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d{3,}|[A-Za-z]{2,10}[- ]\d{2,6}|[A-Za-z]{2,10}\d{3,6})\b', re.I)
@@ -183,13 +191,13 @@ class Spider(_BaseSpider):
                 continue
             title = self._clean(m.group(1))
             code = self._code_of(title)
-            if not code or BAD.search(title):
+            if BAD.search(title):
                 continue
             seen.add(tid)
             em = re.search(r'<em>\[(?:<a[^>]*>)?([^\]<]+)', row)
             typ = self._clean(em.group(1)) if em else ''
             nums = re.findall(r'<td class="num">.*?<a[^>]*>(\d+)</a>.*?/(\d+)', row, re.S)
-            remarks = code + ((' · ' + typ) if typ else '')
+            remarks = (code or typ or '帖子') + ((' · ' + typ) if code and typ else '')
             if nums:
                 remarks += ' · 回复%s/查看%s' % nums[0]
             vod = {'vod_id': tid, 'vod_name': title,
@@ -220,17 +228,32 @@ class Spider(_BaseSpider):
         return imgs[:30]
 
     def _fill_covers(self, vods, deadline):
-        need = [v for v in vods if not v.get('vod_pic')][:24]
+        need = [v for v in vods if not v.get('vod_pic')][:20]
         if not need or time.time() >= deadline:
             return
 
         def one(vod):
-            page = self._get('/thread-%s-1-1.html' % vod['vod_id'], deadline)
-            imgs = self._detail_imgs(page) if page else []
+            # 直连无盾本体取首图，不走 _get 的坏域名标记（并发失败会误标本体）
+            left = deadline - time.time()
+            if left <= 0.5:
+                return vod, ''
+            req = urllib.request.Request(
+                self.hosts[0] + '/thread-%s-1-1.html' % vod['vod_id'],
+                headers={'User-Agent': UA, 'Accept-Encoding': 'gzip',
+                         'Referer': self.hosts[0] + '/forum.php'})
+            try:
+                with urllib.request.urlopen(req, timeout=min(5, left)) as r:
+                    raw = r.read(512 * 1024)
+                    if 'gzip' in (r.headers.get('Content-Encoding') or '') \
+                            or raw[:2] == b'\x1f\x8b':
+                        raw = gzip.decompress(raw)
+                imgs = self._detail_imgs(raw.decode('utf-8', 'ignore'))
+            except Exception:
+                imgs = []
             return vod, (imgs[0] if imgs else '')
 
         try:
-            with ThreadPoolExecutor(max_workers=10) as ex:
+            with ThreadPoolExecutor(max_workers=12) as ex:
                 futs = [ex.submit(one, v) for v in need]
                 try:
                     for fut in as_completed(
@@ -295,7 +318,7 @@ class Spider(_BaseSpider):
                 'limit': max(len(vods), 1), 'total': pc * max(len(vods), 1)}
 
     def searchContent(self, key, quick=False, pg='1'):
-        # 站内搜索游客不可用：四版块首页标题扫描 + 番号合成条目
+        # 站内搜索游客不可用：番号四版块首页标题扫描 + 番号合成条目
         deadline = time.time() + 12
         key = self._clean(key)
         if not key or BAD.search(key):
@@ -310,7 +333,7 @@ class Spider(_BaseSpider):
 
         try:
             with ThreadPoolExecutor(max_workers=4) as ex:
-                for vods in ex.map(scan, self.CLASSES,
+                for vods in ex.map(scan, self.CLASSES[:4],
                                    timeout=max(1, deadline - time.time())):
                     for v in vods:
                         hit = (norm and self._norm_code(
@@ -341,6 +364,7 @@ class Spider(_BaseSpider):
         pic = meta.get('vod_pic', '') or self._pics.get(vid, '')
         content = ''
         imgs = []
+        magnets = []
         if vid.isdigit():
             page = self._get('/thread-%s-1-1.html' % vid, deadline)
             if page:
@@ -357,6 +381,7 @@ class Spider(_BaseSpider):
                 if body:
                     content = self._clean(body.group(1))[:500]
                 imgs = self._detail_imgs(page)
+                magnets = re.findall(r'magnet:\?xt=urn:btih:[A-Za-z0-9]+[^\s"<]*', page)[:5]
                 if imgs:
                     pic = pic or imgs[0]
                     self._pics[vid] = pic
@@ -369,16 +394,27 @@ class Spider(_BaseSpider):
         code = self._code_of(title) or (vid[5:] if vid.startswith('code:') else '')
         froms, urls = [], []
         if code:
-            froms.append('番号现查')
-            urls.append('%s$code:%s' % (self._ep(code), code))
-            froms.append('番号备线')
-            urls.append('%s$code2:%s' % (self._ep(code + ' 备线'), code))
+            froms.append('番号中继')
+            urls.append('%s 主线720$code:%s#%s 备线480$code2:%s'
+                        % (self._ep(code), code, self._ep(code), code))
+            froms.append('外站直连')
+            urls.append('123AV现查$ext123:%s' % code)
         else:
-            froms.append('色花堂')
+            froms.append('番号中继')
+            urls.append('无番号无法中继$diag:nocode')
+            froms.append('外站直连')
             urls.append('无番号无法现查$diag:nocode')
+        froms.append('磁力')
+        if magnets:
+            urls.append('#'.join('磁力%d$%s' % (i + 1, m)
+                                 for i, m in enumerate(magnets)))
+        else:
+            urls.append('磁力需登录不可见$diag:magnet')
         if imgs:
             froms.append('剧照')
             urls.append('剧照%d张$pics://%s' % (len(imgs), '&&'.join(imgs)))
+        froms.append('诊断')
+        urls.append('播放说明$diag:info')
         vod = {'vod_id': vid, 'vod_name': title or ('帖子 ' + vid),
                'vod_pic': pic, 'vod_remarks': code,
                'vod_content': content or '附件/磁力需登录，本源不绕登录，播放靠番号现查。',
@@ -669,6 +705,32 @@ class Spider(_BaseSpider):
                 'header': {'User-Agent': UA}, 'format': '',
                 'msg': '番号 %s 现查失败: %s' % (code, '；'.join(errs[:3]) or '超时')}
 
+    def _play_123av(self, code):
+        # 外站直连第二级：123AV 公开页现查，抽不到直链如实降级不伪造
+        deadline = time.time() + 12
+        slug = str(code or '').strip().lower()
+        errs = []
+        for path in ('/en/v/' + slug, '/en/search?keyword=' + slug):
+            if time.time() >= deadline:
+                break
+            try:
+                _, page = self._fetch_text('https://123av.com' + path, deadline,
+                                           'https://123av.com/')
+            except Exception as e:
+                errs.append('%s %s' % (path, type(e).__name__))
+                continue
+            for u in re.findall(r'https?://[^\s"\'\\]+\.m3u8[^\s"\'\\]*', page):
+                if self._probe(u, deadline, 'https://123av.com/'):
+                    return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
+                            'header': {'User-Agent': UA,
+                                       'Referer': 'https://123av.com/'},
+                            'format': 'application/x-mpegURL'}
+            errs.append('%s 页面无公开直链(播放器走站内接口/验证)' % path)
+        return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '',
+                'header': {'User-Agent': UA}, 'format': '',
+                'msg': '123AV 现查 %s 无直链: %s，请用番号中继线'
+                       % (code, '；'.join(errs[:2]))}
+
     def playerContent(self, flag, id, vipFlags=None):
         try:
             eid = str(id or '')
@@ -677,10 +739,19 @@ class Spider(_BaseSpider):
                 return self._play_by_code(eid[6:], alt=True)
             if eid.startswith('code:'):
                 return self._play_by_code(eid[5:])
+            if eid.startswith('ext123:'):
+                return self._play_123av(eid[7:])
+            if eid.startswith('magnet:'):
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': eid,
+                        'header': header, 'format': ''}
             if eid.startswith('diag:'):
+                msgs = {'nocode': '该帖标题无番号，中继/外站现查无从下手；可看剧照或换番号帖',
+                        'magnet': '磁力/附件在登录墙内，游客不可见，本源不绕登录',
+                        'info': '四级：番号中继(MissAV主720/备480)>外站直连(123AV)>磁力(需登录)>诊断；中继失败多为该番号未收录或流域名不可达，换备线或换帖',
+                        'bad': '该帖标题含敏感词，已过滤'}
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '',
                         'header': header, 'format': '',
-                        'msg': '该帖无番号或标题含敏感词，无法现查直链'}
+                        'msg': msgs.get(eid[5:], '无法播放: ' + eid[5:])}
             if eid.startswith('pics://'):
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': eid,
                         'header': header, 'format': ''}
