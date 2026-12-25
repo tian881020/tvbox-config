@@ -124,21 +124,70 @@ class Spider(_BaseSpider):
                     picked = aw[:3]; break
         return ' '.join(picked[:3])
 
+    # MissAV 导航/分类/功能页 slug，搜索兜底扫描时排除
+    _MISSAV_NAV = {'vip','chinese-subtitle','new','release','uncensored-leak','actresses',
+                   'genres','makers','today-hot','weekly-hot','monthly-hot','saved',
+                   'playlists','history','contact','ads','terms','upload','articles',
+                   'search','login','register','fc2','heyzo','tokyohot','1pondo',
+                   'caribbeancom','caribbeancompr','10musume','pacopacomama','gachinco',
+                   'xxxav','marriedslash','madou','twav','furuke','klive','clive'}
+
+    def _kw_variants(self, kw):
+        words = kw.split()
+        cands = [kw]
+        if len(words) >= 3:
+            cands.append(' '.join(words[1:]))    # 去掉首词（如厂牌名）
+            cands.append(' '.join(words[-2:]))   # 末两词（通常是演员名）
+            cands.append(' '.join(words[:2]))    # 首两词
+            for i in range(len(words)):
+                for j in range(i + 1, len(words)):
+                    cands.append(words[i] + ' ' + words[j])
+        elif len(words) == 2:
+            cands.append(words[1]); cands.append(words[0])
+        out = []
+        for c in cands:
+            if c and c not in out and not BAD.search(c): out.append(c)
+        return out[:5]
+
+    def _missav_slugs(self, sp):
+        # 结果卡片锚点形如 <a href=".../cn/<slug>" alt="<slug>">，含欧美非番号 slug
+        slugs = []
+        for x, alt in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"\s+alt="([^"]*)"', sp):
+            if x == alt and x not in slugs and x not in self._MISSAV_NAV \
+                    and not BAD.search(x):
+                slugs.append(x)
+        if not slugs:
+            # 兜底全页扫描：只收带连字符的疑似视频 slug，排除导航/分类/演员等路径
+            for x in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp):
+                if '-' not in x or x in slugs or x in self._MISSAV_NAV \
+                        or BAD.search(x):
+                    continue
+                slugs.append(x)
+        # 番号式 slug 优先，其余保持原顺序
+        slugs.sort(key=lambda x: 0 if re.match(r'^[a-z]{2,}-\d{2,}', x) else 1)
+        return slugs
+
     def _play_by_keyword(self, kw):
         kw = self._clean(kw)
         if not kw or BAD.search(kw):
             return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'','msg':'无番号且无可用关键词，无法现查'}
         deadline = time.time() + 12; errs = []
+        variants = self._kw_variants(kw)
         for host in self.MISSAV_HOSTS:
             if time.time() >= deadline: break
-            try:
-                sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(kw), deadline)
-                slugs = []
-                for x in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp):
-                    if not re.match(r'^[a-z]{2,}-\d{2,}', x) or x in slugs: continue
-                    slugs.append(x)
+            host_ok = False
+            for var in variants:
+                if time.time() >= deadline: break
+                try:
+                    sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(var), deadline)
+                except Exception as e:
+                    errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+                    break  # 该域名不可达，换下一个域名
+                host_ok = True
+                slugs = self._missav_slugs(sp)
                 if not slugs:
-                    errs.append(host + ' 搜索无结果'); continue
+                    errs.append('%s「%s」无结果' % (urllib.parse.urlparse(host).netloc, var))
+                    continue  # 渐进回退到下一组关键词
                 for slug in slugs[:3]:
                     if time.time() >= deadline: break
                     try:
@@ -146,15 +195,15 @@ class Spider(_BaseSpider):
                     except Exception:
                         continue
                     for u in self._missav_sources(page):
-                        if self._probe(u):
+                        if time.time() < deadline and self._probe(u):
                             return {'parse':0,'jx':0,'playUrl':'','url':u,
                                     'header':{'User-Agent':UA,'Referer':host+'/cn/'+slug},
                                     'format':'application/x-mpegURL'}
-                errs.append(host + ' 搜索结果无可播直链')
-            except Exception as e:
-                errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+                errs.append('%s「%s」结果无可播直链' % (urllib.parse.urlparse(host).netloc, var))
+            if host_ok:
+                break  # 首选域名可达且已试完全部变体，不再重复第二域名耗时间
         return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'',
-                'msg':'关键词 %s 现查失败: %s' % (kw, '；'.join(errs[:2]) or '超时')}
+                'msg':'关键词 %s 现查失败: %s' % (kw, '；'.join(errs[:3]) or '超时')}
 
     def _missav_get(self, host, path, deadline):
         req = urllib.request.Request(host + path, headers={
