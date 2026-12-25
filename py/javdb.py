@@ -259,6 +259,33 @@ class Spider(_BaseSpider):
         except Exception:
             return False
 
+    def _norm_code(self, s):
+        # 番号归一化：去连字符/空格，数字段去前导零（DVRT-08201 与 dvrt-8201 同归一）
+        t = re.sub(r'[^A-Za-z0-9]', '', str(s or '')).upper()
+        m = re.match(r'^([A-Z]+)0*(\d+)$', t)
+        return (m.group(1) + m.group(2)) if m else t
+
+    def _code_variants(self, code):
+        # 番号变体：原样 → 数字段去前导零 → 补零到 5 位/3 位，去重上限 4 组
+        cands = [code]
+        m = re.match(r'^(.*?)-(\d+)$', code)
+        if m:
+            pre, num = m.group(1), m.group(2)
+            cands.append(pre + '-' + (num.lstrip('0') or '0'))
+            cands.append(pre + '-' + num.zfill(5))
+            cands.append(pre + '-' + num.zfill(3))
+        out = []
+        for c in cands:
+            if c and c not in out: out.append(c)
+        return out[:4]
+
+    def _slug_matches_code(self, slug, norm):
+        if self._norm_code(slug) == norm:
+            return True
+        # 带后缀的 slug（如 dvrt-8201-uncensored-leak）取前两段比较
+        parts = str(slug or '').split('-')
+        return len(parts) > 2 and self._norm_code('-'.join(parts[:2])) == norm
+
     def _play_by_code(self, code):
         code = self._code_of(code) or str(code or '').strip().upper()
         deadline = time.time() + 12
@@ -266,32 +293,76 @@ class Spider(_BaseSpider):
         if not code or BAD.search(code):
             return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
                     'format': '', 'msg': '无番号，无法现查播放直链'}
-        slug = code.lower()
+        norm = self._norm_code(code)
+        variants = self._code_variants(code)
+
+        def _try_page(host, slug, page):
+            # 页面归一化文本含目标番号才认（带零番号直达会落到去零页，不能按原样比对）
+            if norm not in re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper():
+                # 归一化番号也可能以带零形式出现，逐个变体再核一遍
+                flat = re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper()
+                if not any(self._norm_code(v) == norm and
+                           re.sub(r'[^A-Za-z0-9]', '', v).upper() in flat
+                           for v in variants):
+                    return None
+            for u in self._missav_sources(page):
+                if time.time() < deadline and self._probe(u):
+                    return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
+                            'header': {'User-Agent': UA, 'Referer': host + '/cn/' + slug},
+                            'format': 'application/x-mpegURL'}
+            return False  # 对版但无可播直链
+
         for host in self.MISSAV_HOSTS:
             if time.time() >= deadline: break
-            try:
-                page = self._missav_get(host, '/cn/' + urllib.parse.quote(slug), deadline)
-                # 直达页不对版时走搜索页找 slug
-                if code.replace('-', '') not in re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper():
-                    sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(code), deadline)
-                    sm = re.search(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp)
-                    # 优先番号 slug
-                    cand = [x for x in re.findall(r'/cn/([a-z0-9][a-z0-9-]*)', sp)
-                            if x.replace('-', '') == slug.replace('-', '')]
-                    if cand:
+            netloc = urllib.parse.urlparse(host).netloc
+            host_ok = False
+            # 1) 变体逐个直达
+            for var in variants:
+                if time.time() >= deadline: break
+                slug = var.lower()
+                try:
+                    page = self._missav_get(host, '/cn/' + urllib.parse.quote(slug), deadline)
+                except urllib.error.HTTPError as e:
+                    host_ok = True  # 有 HTTP 响应即域名可达（404=该变体未收录）
+                    if e.code != 404:
+                        errs.append('%s HTTP %s' % (netloc, e.code))
+                    continue
+                except Exception as e:
+                    errs.append('%s %s' % (netloc, type(e).__name__))
+                    break  # 域名不可达，换下一个域名
+                host_ok = True
+                r = _try_page(host, slug, page)
+                if r: return r
+                if r is False:
+                    errs.append('%s %s 未抽到可播直链' % (netloc, var))
+            # 2) 直达全落空时搜索变体，slug 归一化匹配（不拿同厂牌不同号的第一条凑数）
+            if host_ok and time.time() < deadline:
+                for var in variants:
+                    if time.time() >= deadline: break
+                    try:
+                        sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(var), deadline)
+                    except Exception as e:
+                        errs.append('%s %s' % (netloc, type(e).__name__))
+                        break
+                    cand = [x for x in self._missav_slugs(sp)
+                            if self._slug_matches_code(x, norm)]
+                    if not cand:
+                        continue
+                    try:
                         page = self._missav_get(host, '/cn/' + cand[0], deadline)
-                    elif sm and 'search' not in sm.group(1):
-                        errs.append(host + ' 搜索无番号匹配'); continue
-                for u in self._missav_sources(page):
-                    if self._probe(u):
-                        return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
-                                'header': {'User-Agent': UA, 'Referer': host + '/cn/' + slug},
-                                'format': 'application/x-mpegURL'}
-                errs.append(host + ' 未抽到可播直链')
-            except Exception as e:
-                errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+                    except Exception:
+                        continue
+                    r = _try_page(host, cand[0], page)
+                    if r: return r
+                    if r is False:
+                        errs.append('%s %s 未抽到可播直链' % (netloc, cand[0]))
+                    break  # 已找到匹配 slug，不再搜其他变体
+                else:
+                    errs.append('%s 搜索无番号匹配' % netloc)
+            if host_ok:
+                break  # 首选域名可达且变体试完，不再等第二域名
         return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
-                'format': '', 'msg': '番号 %s 现查失败: %s' % (code, '；'.join(errs[:2]) or '超时')}
+                'format': '', 'msg': '番号 %s 现查失败: %s' % (code, '；'.join(errs[:3]) or '超时')}
 
     def _fail(self, why=''):
         return {'vod_id': 'fail', 'vod_name': '加载失败: ' + (why or self._last_err or '网络超时'),
