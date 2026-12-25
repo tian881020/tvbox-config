@@ -324,3 +324,5 @@ aipan.py
 yinpai_quark.py
 tianji_yingshi.py
 tianji_app.py
+wangpan_juhe.py
+kanju_ai.py
