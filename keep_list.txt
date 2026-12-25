@@ -328,3 +328,7 @@ wangpan_juhe.py
 kanju_ai.py
 woniu_i4k.py
 miandenglu_quark.py
+wmrq.py
+rjsq.py
+bjxc.py
+mgy.py
