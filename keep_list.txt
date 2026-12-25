@@ -332,3 +332,6 @@ wmrq.py
 rjsq.py
 bjxc.py
 mgy.py
+xsys.py
+tsmm.py
+ywxsl.py
