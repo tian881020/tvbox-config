@@ -2920,7 +2920,7 @@
    "key": "Glimmer-JavDB",
    "name": "[测试]JavDB-G",
    "type": 3,
-   "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/javdb.py",
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/javdb.py",
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
