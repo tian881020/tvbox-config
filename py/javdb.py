@@ -11,7 +11,7 @@
 # 路由：有码 /、无码 /uncensored、欧美 /western、FC2 /fc2，翻页 ?page=N；
 # 排行榜 /rankings/movies，搜索 /search?q=<词>&f=all&page=N（无码/演员页可能要求登录，
 # 整页登录页时给诊断条目）。播放：磁力线（壳 magnet 处理）+ 预览 mp4 线（如有）+
-# 剧照 pics 线。敏感过滤：幼态/师生/学生/萝莉/偷拍/流出/强奸/乱伦等类与标题不进壳；
+# 剧照 pics 线。CF403/无磁力时详情带番号线，播放用番号去 MissAV 公开页现查直链。敏感过滤：幼态/师生/学生/萝莉/偷拍/流出/强奸/乱伦等类与标题不进壳；
 # 动漫栏目不收。骨架：继承 base.spider 三级导入、移动UA、单请求5秒/总时限12秒、
 # 失败条目带原因、失败不缓存、vod_id只存站内id、gzip、extend镜像、快照栏目+
 # 首页list（403时为诊断条目，非空）、header dict、localProxy四项。只GET公开内容。
@@ -48,6 +48,8 @@ class Spider(_BaseSpider):
     ]
     ROUTES = {'censored': '/', 'uncensored': '/uncensored', 'western': '/western',
               'fc2': '/fc2', 'rankings': '/rankings/movies'}
+    MISSAV_HOSTS = ['https://missav.media', 'https://missav.fans']
+    CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d+|[A-Za-z]{2,10}[- ]?\d{2,6})\b', re.I)
 
     def __init__(self):
         self.hosts = list(self.HOSTS); self.host = self.hosts[0]
@@ -94,6 +96,104 @@ class Spider(_BaseSpider):
         if u.startswith('//'): return 'https:' + u
         if u.startswith('http'): return u
         return urllib.parse.urljoin(self.host + '/', u)
+
+
+    def _code_of(self, text):
+        m = self.CODE_RE.search(str(text or ''))
+        if not m: return ''
+        code = re.sub(r'\s+', '-', m.group(0).strip()).upper()
+        code = re.sub(r'^(FC2)-?(PPV)-?(\d+)$', r'\1-\2-\3', code)
+        if '-' not in code:
+            code = re.sub(r'^([A-Z]+)(\d+)$', r'\1-\2', code)
+        return code
+
+    def _missav_get(self, host, path, deadline):
+        req = urllib.request.Request(host + path, headers={
+            'User-Agent': UA, 'Accept-Encoding': 'gzip',
+            'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/cn'})
+        with urllib.request.urlopen(req, timeout=min(5, max(1, deadline - time.time()))) as r:
+            raw = r.read(2 * 1024 * 1024)
+            enc = (r.headers.get('Content-Encoding') or '').lower()
+            if 'gzip' in enc: raw = gzip.decompress(raw)
+            elif 'deflate' in enc: raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+            return raw.decode('utf-8', 'ignore')
+
+    @staticmethod
+    def _unpack(payload, radix, count, words):
+        digs = '0123456789abcdefghijklmnopqrstuvwxyz'
+        def tb(n):
+            if n == 0: return '0'
+            out = ''
+            while n:
+                out = digs[n % radix] + out; n //= radix
+            return out
+        table = {tb(i): (words[i] if i < len(words) and words[i] else tb(i)) for i in range(count)}
+        return re.sub(r'\b\w+\b', lambda m: table.get(m.group(0), m.group(0)), payload)
+
+    def _missav_sources(self, page):
+        found = []
+        m = re.search(r"""eval\(function\(p,a,c,k,e,d\).*?\}\s*\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(['"])((?:\\.|(?!\5).)*)\5\s*\.split\(\s*(['"])\|\7\s*\)""", page or '', re.S)
+        texts = []
+        if m:
+            try:
+                texts.append(self._unpack(m.group(2).replace("\\'", "'"), int(m.group(3)), int(m.group(4)), m.group(6).replace("\\'", "'").split('|')))
+            except Exception:
+                pass
+        texts.append(page or '')
+        for src in texts:
+            src = src.replace('\\/', '/')
+            for mm in re.finditer(r"https?://[^\s\"'<>]+?\.m3u8(?:\?[^\s\"'<>]*)?", src):
+                u = _html.unescape(mm.group(0))
+                if u not in found and not re.search(r'preview|trailer|/ads?/', u, re.I):
+                    found.append(u)
+            if found: break
+        if not found:
+            mm = re.search(r'surrit[^\s\"\']*?/([0-9a-f-]{36})/', page or '')
+            if mm: found.append('https://surrit.mrstcdn.store/%s/playlist.m3u8' % mm.group(1))
+        found.sort(key=lambda u: (0 if '/1080p/' in u else 1 if '/720p/' in u else 2))
+        return found
+
+    def _probe(self, url):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-1023'})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return b'#EXTM3U' in r.read(1024)
+        except Exception:
+            return False
+
+    def _play_by_code(self, code):
+        code = self._code_of(code) or str(code or '').strip().upper()
+        deadline = time.time() + 12
+        errs = []
+        if not code or BAD.search(code):
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
+                    'format': '', 'msg': '无番号，无法现查播放直链'}
+        slug = code.lower()
+        for host in self.MISSAV_HOSTS:
+            if time.time() >= deadline: break
+            try:
+                page = self._missav_get(host, '/cn/' + urllib.parse.quote(slug), deadline)
+                # 直达页不对版时走搜索页找 slug
+                if code.replace('-', '') not in re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper():
+                    sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(code), deadline)
+                    sm = re.search(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp)
+                    # 优先番号 slug
+                    cand = [x for x in re.findall(r'/cn/([a-z0-9][a-z0-9-]*)', sp)
+                            if x.replace('-', '') == slug.replace('-', '')]
+                    if cand:
+                        page = self._missav_get(host, '/cn/' + cand[0], deadline)
+                    elif sm and 'search' not in sm.group(1):
+                        errs.append(host + ' 搜索无番号匹配'); continue
+                for u in self._missav_sources(page):
+                    if self._probe(u):
+                        return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
+                                'header': {'User-Agent': UA, 'Referer': host + '/cn/' + slug},
+                                'format': 'application/x-mpegURL'}
+                errs.append(host + ' 未抽到可播直链')
+            except Exception as e:
+                errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+        return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
+                'format': '', 'msg': '番号 %s 现查失败: %s' % (code, '；'.join(errs[:2]) or '超时')}
 
     def _fail(self, why=''):
         return {'vod_id': 'fail', 'vod_name': '加载失败: ' + (why or self._last_err or '网络超时'),
@@ -264,16 +364,21 @@ class Spider(_BaseSpider):
             meta = self._meta.get(vid, {})
             if vid == 'fail' or not vid:
                 return {'list': [dict(self._fail(), vod_play_from='JavDB',
-                                      vod_play_url='重试$' + self.host + '/')]}
+                                      vod_play_url='重试$diag:fail')]}
             page = self._get('/v/' + urllib.parse.quote(vid))
             if not page:
                 vod = dict(meta)
                 vod.setdefault('vod_id', vid)
                 vod.setdefault('vod_name', vid)
                 vod.setdefault('vod_pic', '')
-                vod['vod_content'] = '详情加载失败: ' + self._last_err
-                vod['vod_play_from'] = 'JavDB'
-                vod['vod_play_url'] = '打开详情页$' + self.host + '/v/' + vid
+                code = self._code_of(meta.get('vod_name', ''))
+                vod['vod_content'] = '详情加载失败: ' + self._last_err + ('；已带番号线现查' if code else '；列表标题无番号')
+                if code:
+                    vod['vod_play_from'] = '番号现查'
+                    vod['vod_play_url'] = code + '$code:' + code
+                else:
+                    vod['vod_play_from'] = '诊断'
+                    vod['vod_play_url'] = '无番号无法现查$diag:' + vid
                 return {'list': [vod]}
             title = ''
             tm = re.search(r'class="current-title"[^>]*>(.*?)</', page, re.S)
@@ -333,9 +438,13 @@ class Spider(_BaseSpider):
             if pics:
                 lines.append('剧照')
                 urls.append('图集$pics://' + '&&'.join(pics[:60]))
+            code = code or self._code_of(title) or self._code_of(meta.get('vod_name', ''))
+            if code:
+                lines.append('番号现查')
+                urls.append(code + '$code:' + code)
             if not lines:
-                lines.append('JavDB')
-                urls.append('打开详情页$' + self.host + '/v/' + vid)
+                lines.append('诊断')
+                urls.append('无磁力且无番号$diag:' + vid)
             vod = {
                 'vod_id': vid, 'vod_name': title, 'vod_pic': pic or meta.get('vod_pic', ''),
                 'vod_remarks': self._field(page, ['日期', '發行日期', '发行日期']),
@@ -357,12 +466,17 @@ class Spider(_BaseSpider):
             return {'list': [vod]}
         except Exception as e:
             return {'list': [dict(self._fail(str(e)), vod_play_from='JavDB',
-                                  vod_play_url='重试$' + self.host + '/')]}
+                                  vod_play_url='重试$diag:fail')]}
 
     def playerContent(self, flag, id, vipFlags=None):
         try:
             eid = str(id or '')
             header = {'User-Agent': UA, 'Referer': self.host + '/'}
+            if eid.startswith('code:'):
+                return self._play_by_code(eid[5:])
+            if eid.startswith('diag:'):
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': header,
+                        'format': '', 'msg': 'JavDB 被 CF 拦截且无番号，无法现查直链'}
             if eid.startswith('mag:'):
                 _, vid, idx = eid.split(':', 2)
                 magnets = self._magnets.get(vid) or []
@@ -373,8 +487,11 @@ class Spider(_BaseSpider):
                 if 0 <= i < len(magnets):
                     return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': magnets[i][1],
                             'header': header, 'format': ''}
-                return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': self.host + '/v/' + vid,
-                        'header': header, 'format': ''}
+                code = self._code_of((self._meta.get(vid) or {}).get('vod_name', ''))
+                if code:
+                    return self._play_by_code(code)
+                return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': header,
+                        'format': '', 'msg': '磁力已失效且无番号，无法现查直链'}
             if eid.startswith('pics://'):
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': eid,
                         'header': header, 'format': ''}
@@ -387,11 +504,14 @@ class Spider(_BaseSpider):
             if '.mp4' in eid:
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': eid,
                         'header': header, 'format': 'video/mp4'}
-            return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': eid or self.host + '/',
-                    'header': header, 'format': ''}
-        except Exception:
-            return {'parse': 1, 'jx': 0, 'playUrl': '', 'url': self.host + '/',
-                    'header': {'User-Agent': UA, 'Referer': self.host + '/'}, 'format': ''}
+            code = self._code_of(eid)
+            if code:
+                return self._play_by_code(code)
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': header,
+                    'format': '', 'msg': '播放地址无法解析: ' + eid[:60]}
+        except Exception as e:
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '',
+                    'header': {'User-Agent': UA}, 'format': '', 'msg': '播放现查失败: ' + type(e).__name__}
 
     def isVideoFormat(self, url):
         return bool(re.search(r'\.(m3u8|mp4|mkv|avi|mov|flv|ts)(\?|$)', str(url or ''), re.I))
