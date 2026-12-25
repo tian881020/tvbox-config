@@ -1,19 +1,37 @@
 # -*- coding: utf-8 -*-
 """
-八戒修车 TVBox/Py影视 Python 源 (2026-12-25 实测)
+八戒修车 TVBox/Py影视 Python 源 (2026-12-25 修复版, Avery 手机加载不出来)
 入口 https://exm.bjxc7.motorcycles/bjxc/ 302 跳转到轮换域名(实测 lde.bjxc3.autos),
-站内路径在根下: 分类 /vodtype/{tid}.html 分页 /vodtype/{tid}-{pg}.html (尾页链接给总页数),
-详情/播放合一 /{id}.html, 播放直链在隐藏 textarea#__v3_u (m3u8 master, 无防盗链实测200),
-封面 textarea#__v3_p; 搜索 /s/index.html?wd=词; 卡片 div.item.mac-ux-vc。
+站内路径在根下: 首页 /bjxc/ (注意: 根 / 是导航页, 无卡片), 分类 /vodtype/{tid}.html,
+分页 /vodtype/{tid}-{pg}.html, 详情/播放合一 /{id}.html,
+播放直链在隐藏 textarea#__v3_u (m3u8 master), 封面 textarea#__v3_p;
+搜索 /s/index.html?wd=词; 卡片 div.item.mac-ux-vc。
 原站18栏, 过滤侵犯乱伦(31)/童颜巨乳(30)两栏, 余16栏; 标题再过滤未成年/偷拍/乱伦词。
-首页快照秒开+后台刷新; 移动UA; 单请求5秒/总12秒; 失败显示原因不空白; requests缺失走urllib。
+
+修复要点(相对上一版):
+1. 纯标准库 urllib, 不再 import requests/bs4: 上一版 requests 只要能 import 就
+   全程只用 requests、失败也不降级 urllib, 手机壳 requests 的 SSL/证书出问题
+   时整站空白。本版零第三方依赖。
+2. 首页后台刷新改抓 /bjxc/ (上一版抓根 / 导航页, 0 卡片, 快照永远不更新)。
+3. 每个域名只试一轮(mirror http -> 入口 https -> mirror https), 单请求5秒,
+   总预算约11秒内返回, 不再 3域名x2轮拖到壳超时空白。
+4. 内容校验: 页面须含卡片/播放标记才算成功, 域名被劫持/轮换返回导航页时
+   自动换下一个域名, 不把错页当成功。
+5. 首页快照秒开(新抓), 失败显示原因不空白, 移动UA, gzip 解压, 读长封顶。
 """
-import re, json, time, zlib, base64, html, threading, ssl, sys
-import urllib.parse, urllib.request
-try:
-    import requests
-except Exception:
-    requests = None
+import re
+import json
+import time
+import zlib
+import base64
+import html
+import threading
+import ssl
+import sys
+import urllib.parse
+import urllib.request
+import urllib.error
+
 try:
     from base.spider import Spider as BaseSpider
 except Exception:
@@ -29,7 +47,7 @@ except Exception:
                 pass
 
 HOST = "https://exm.bjxc7.motorcycles"
-MIRROR = "http://lde.bjxc3.autos"  # 2026-12-25入口跳转到的当前域名,http直连快;入口跳转后自动更新
+MIRROR = "http://lde.bjxc3.autos"  # 2026-12-25入口跳转到的当前域名;入口跳转后自动更新
 UA = ("Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
 BAD = re.compile(
@@ -41,10 +59,17 @@ CATS = [("21", "国产大片"), ("25", "中文剧情"), ("20", "国产原创"), 
         ("32", "激情口爆"), ("34", "欧美风情"), ("37", "热门AI短剧"), ("26", "日韩无码"),
         ("27", "高清有码"), ("23", "约炮实拍"), ("35", "卡通动漫"), ("33", "暗黑调教"),
         ("29", "气质人妻"), ("36", "经典伦理"), ("28", "黑丝美腿"), ("24", "热舞直播")]
-SNAP_B64 = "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" "VqAFWTYEPsALimC0PYC///K/oAQmBw=="
+SNAP_B64 = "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" "//K/oAQmBw=="
 
 
 class Spider(BaseSpider):
+    # 类属性兜底: 部分壳不调 __init__/init 也能用
+    host = HOST
+    mirror = MIRROR
+    _cache = None
+    _snap = None
+    _ctx = None
+
     def __init__(self):
         try:
             super(Spider, self).__init__()
@@ -52,8 +77,6 @@ class Spider(BaseSpider):
             pass
         self.host = HOST
         self.mirror = MIRROR
-        self.headers = {"User-Agent": UA, "Referer": HOST + "/bjxc/",
-                        "Accept-Language": "zh-CN,zh;q=0.9"}
         self._cache = {}
         self._snap = None
 
@@ -61,10 +84,10 @@ class Spider(BaseSpider):
         return "八戒修车"
 
     def init(self, extend=""):
+        self._ensure()
         if extend and "." in str(extend) and "=" not in str(extend):
             h = str(extend).strip()
             self.host = (h if h.startswith("http") else "https://" + h).rstrip("/")
-            self.headers["Referer"] = self.host + "/"
 
     def isVideoFormat(self, url):
         return bool(re.search(r"\.(m3u8|mp4)(\?|$)", url or "", re.I))
@@ -84,8 +107,33 @@ class Spider(BaseSpider):
     def destroy(self):
         pass
 
-    # ---------- 网络: 单请求5秒, 总12秒内重试 ----------
+    def _ensure(self):
+        if not isinstance(getattr(self, "_cache", None), dict):
+            self._cache = {}
+        if not getattr(self, "host", None):
+            self.host = HOST
+        if not getattr(self, "mirror", None):
+            self.mirror = MIRROR
+
+    def _headers(self):
+        return {"User-Agent": UA,
+                "Referer": HOST + "/bjxc/",
+                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                "Accept-Language": "zh-CN,zh;q=0.9",
+                "Accept-Encoding": "gzip",
+                "Connection": "close"}
+
+    def _ssl_ctx(self):
+        if Spider._ctx is None:
+            try:
+                Spider._ctx = ssl._create_unverified_context()
+            except Exception:
+                Spider._ctx = False
+        return Spider._ctx or None
+
+    # ---------- 网络: 纯 urllib, 单请求5秒, 总预算约11秒, 每域名一轮 ----------
     def _get(self, path):
+        self._ensure()
         if path.startswith("http"):
             urls = [path]
         else:
@@ -99,32 +147,35 @@ class Spider(BaseSpider):
             hit = self._cache.get(url)
             if hit and time.time() - hit[0] < 300:
                 return hit[1]
-        deadline = time.time() + 12
+        deadline = time.time() + 11
         last = None
-        for url in urls * 2:  # 首轮常被限速,12秒内第二轮重试
-            if time.time() >= deadline:
-                break
+        for url in urls:
             remain = deadline - time.time()
+            if remain <= 0.5:
+                break
             try:
-                if requests is not None:
-                    # connect+read 合计不超过单请求5秒
-                    r = requests.get(url, headers=self.headers,
-                                     timeout=(min(2.0, remain), min(3.0, remain)))
-                    if r.status_code != 200:
-                        raise IOError("HTTP %s" % r.status_code)
-                    r.encoding = "utf-8"
-                    text = r.text
-                    final = r.url
-                else:
-                    req = urllib.request.Request(url, headers=self.headers)
-                    ctx = ssl._create_unverified_context()
-                    with urllib.request.urlopen(
-                            req, timeout=min(5.0, remain), context=ctx) as resp:
-                        text = resp.read().decode("utf-8", "ignore")
-                        final = resp.geturl()
+                req = urllib.request.Request(url, headers=self._headers())
+                with urllib.request.urlopen(
+                        req, timeout=min(5.0, remain),
+                        context=self._ssl_ctx()) as resp:
+                    raw = resp.read(2000000)
+                    final = resp.geturl()
+                    enc = (resp.headers.get("Content-Encoding") or "").lower()
+                if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+                    raw = zlib.decompress(raw, 16 + zlib.MAX_WBITS)
+                elif enc == "deflate":
+                    try:
+                        raw = zlib.decompress(raw)
+                    except Exception:
+                        raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+                text = raw.decode("utf-8", "ignore")
                 if len(text) < 2000:
                     raise IOError("页面过短(%d字节)" % len(text))
-                # 入口跳转到轮换域名时记住新域名,后续直连
+                # 内容校验: 导航页/劫持页/验证页不算成功, 换下一个域名
+                if ("mac-ux-vc" not in text and "__v3_u" not in text
+                        and "vodtype/" not in text):
+                    raise IOError("页面无内容标记(域名可能已轮换)")
+                # 入口跳转到轮换域名时记住新域名, 后续直连
                 m = re.match(r"(https?://[^/]+)", final or "")
                 if m and "bjxc" in m.group(1):
                     self.mirror = "http://" + m.group(1).split("://", 1)[1]
@@ -173,19 +224,28 @@ class Spider(BaseSpider):
 
         def refresh():
             try:
-                page = self._get("/")
+                page = self._get("/bjxc/")
                 lst = self._cards(page)[:36]
                 if lst:
                     self._snap = {"class": self._classes(), "list": lst}
             except Exception:
                 pass
 
-        threading.Thread(target=refresh, daemon=True).start()
+        try:
+            threading.Thread(target=refresh, daemon=True).start()
+        except Exception:
+            pass
+        lst = [dict(x) for x in (snap.get("list") or [])]
+        if not lst:
+            lst = self._err("首页加载失败, 点任意分类重试")["list"]
         return {"class": snap.get("class") or self._classes(), "filters": {},
-                "list": snap.get("list") or []}
+                "list": lst}
 
     def homeVideoContent(self):
-        return {"list": self._snapshot().get("list") or []}
+        lst = [dict(x) for x in (self._snapshot().get("list") or [])]
+        if not lst:
+            lst = self._err("首页加载失败, 点任意分类重试")["list"]
+        return {"list": lst}
 
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
         try:
@@ -280,7 +340,7 @@ class Spider(BaseSpider):
     def playerContent(self, flag, ids, vipFlags=None):
         vid = ids[0] if isinstance(ids, (list, tuple)) else ids
         vid = str(vid or "")
-        header = {"User-Agent": UA, "Referer": self.host + "/"}
+        header = {"User-Agent": UA, "Referer": HOST + "/"}
         try:
             if vid.startswith("http") and self.isVideoFormat(vid):
                 url = vid
@@ -297,5 +357,5 @@ class Spider(BaseSpider):
                     "header": header, "format": "application/x-mpegURL"}
         except Exception as e:
             return {"parse": 1, "jx": 0, "playUrl": "",
-                    "url": self.host + "/" + re.sub(r"\D", "", vid) + ".html",
+                    "url": HOST + "/" + re.sub(r"\D", "", vid) + ".html",
                     "header": header, "msg": "解析失败: %s" % e}

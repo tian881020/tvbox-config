@@ -9,24 +9,27 @@
 #        页内 player_data JSON, encrypt=0, url 为 m3u8 直链 (实测可拉清单)
 #   搜索 /index.php/vod/search/wd/{词}/page/{pg}.html
 #   卡片: a[href*=vod/play/id/N] title=片名, data-echo/data-background=封面
-# 手机优化: 首页快照秒开+后台刷新、移动UA、单请求5秒/总12秒、
-#   失败显示「加载失败: 原因」不空白、只缓存成功、域名轮换+入口跳转发现、
-#   base.spider 三重import兜底、无requests降级urllib、extend可注入镜像域名。
+# 手机优化: 首页快照秒开+后台刷新、移动UA、单请求5秒/总10秒、
+#   失败显示「加载失败: 原因」不空白、只缓存成功、域名顺序轮换+入口跳转发现、
+#   base.spider 三重import兜底、extend可注入镜像域名。
+# 2026-12-25 修复版: 纯标准库 urllib (去掉 requests 依赖)。
+#   原版 requests 优先且 trust_env=False、失败不降级: 手机壳里 requests
+#   路径一挂 (SSL/代理/版本问题) 分类详情播放全失败。现 urllib 单路径,
+#   先走环境代理 (无环境代理时即直连), 快速失败再试直连; 不再双域名
+#   线程竞速 (壳超时/线程兼容风险), 主域名优先顺序试, 总预算10秒。
 # 过滤: 未成年/偷拍/乱伦/强奸 分类与标题 (强奸乱伦、嫩妹少女两栏不进壳)。
 import base64
+import gzip
 import html as _html
 import json
+import os
 import re
 import ssl
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
-
-try:
-    import requests
-except Exception:
-    requests = None
 
 try:
     from base.spider import Spider as BaseSpider
@@ -230,15 +233,20 @@ class Spider(BaseSpider):
         except Exception:
             pass
         self.hosts = list(self.HOSTS)
-        self._trust_env = False
-        self._sess = None
-        if requests is not None:
-            try:
-                self._sess = requests.Session()
-                self._sess.trust_env = False
-            except Exception:
-                self._sess = None
-        self.s = self.session = self.sess = self._sess
+        # 纯标准库 urllib: 一个走环境代理 (手机无环境代理时等同直连),
+        # 一个强制直连作快速失败时的兜底。SSL 不校验 (站点证书链不稳)。
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        self._opener_env = urllib.request.build_opener(
+            urllib.request.ProxyHandler(),
+            urllib.request.HTTPSHandler(context=ctx))
+        self._opener_direct = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}),
+            urllib.request.HTTPSHandler(context=ctx))
+        self._has_env_proxy = bool(
+            os.environ.get("https_proxy") or os.environ.get("HTTPS_PROXY")
+            or os.environ.get("all_proxy") or os.environ.get("ALL_PROXY"))
 
     # ---------- 基础 ----------
     def getName(self):
@@ -278,75 +286,68 @@ class Spider(BaseSpider):
     def localProxy(self, param):
         return [404, "text/plain", b"not supported", {}]
 
-    # ---------- 请求层: 单请求5秒, 总预算12秒, 域名轮换 ----------
-    def _raw_get(self, url, timeout):
-        headers = {"User-Agent": self.UA, "Accept-Language": "zh-CN,zh;q=0.9",
-                   "Accept-Encoding": "gzip", "Referer": self.hosts[0] + "/"}
-        if requests is not None:
-            sess = requests.Session()
-            sess.trust_env = self._trust_env
-            r = sess.get(url, headers=headers,
-                         timeout=(min(2.0, timeout), timeout),
-                         verify=False, allow_redirects=True)
-            if r.status_code != 200:
-                raise IOError("HTTP %s" % r.status_code)
-            return r.text, r.url
-        ctx = ssl._create_unverified_context()
+    # ---------- 请求层: 纯urllib, 单请求5秒, 总预算10秒, 域名顺序轮换 ----------
+    def _open_once(self, opener, url, timeout):
+        headers = {"User-Agent": self.UA,
+                   "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                   "Accept-Language": "zh-CN,zh;q=0.9",
+                   "Accept-Encoding": "gzip",
+                   "Referer": self.hosts[0] + "/"}
         req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-            raw = resp.read()
-            if resp.headers.get("Content-Encoding") == "gzip":
-                import gzip
-                raw = gzip.decompress(raw)
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read(3000000)
+            enc = (resp.headers.get("Content-Encoding") or "").lower()
+            if "gzip" in enc or raw[:2] == b"\x1f\x8b":
+                try:
+                    raw = gzip.decompress(raw)
+                except Exception:
+                    pass
             return raw.decode("utf-8", "ignore"), resp.geturl()
 
-    def _get(self, path, deadline):
-        """path 以 / 开头拼 PREFIX; 返回 (html, host)。失败抛带原因异常。"""
-        last = "无可用域名"
-        # 双域名并行竞速, 先成功者胜 (单请求5秒, 总预算12秒)
-        results = {}
+    def _raw_get(self, url, timeout):
+        """先环境代理 opener (手机无环境代理=直连); 快速失败且有环境
+        代理时再试直连。HTTP 错误码直接抛带码原因。"""
+        t0 = time.time()
+        try:
+            return self._open_once(self._opener_env, url, timeout)
+        except urllib.error.HTTPError as e:
+            raise IOError("HTTP %s" % e.code)
+        except Exception as e:
+            remain = timeout - (time.time() - t0)
+            if self._has_env_proxy and remain > 0.5 and time.time() - t0 < 2.0:
+                try:
+                    return self._open_once(self._opener_direct, url, remain)
+                except urllib.error.HTTPError as e2:
+                    raise IOError("HTTP %s" % e2.code)
+            raise
 
-        def race(host):
+    def _get(self, path, deadline):
+        """path 以 / 开头拼 PREFIX; 返回 (html, host)。失败抛带原因异常。
+        主域名优先顺序试 (无线程竞速), 每域名单请求<=5秒。"""
+        last = "无可用域名"
+        hosts = list(self.hosts)
+        for i, host in enumerate(hosts):
             remain = deadline - time.time()
             if remain <= 0.3:
-                return
+                break
+            # 站点偶发卡顿且双域名同后端: 前面域名最多4秒, 留预算给后面重试
+            cap = 5.0 if i == len(hosts) - 1 else 4.0
             try:
                 text, _ = self._raw_get(host + self.PREFIX + path,
-                                        min(5.0, remain))
+                                        min(cap, remain))
                 if len(text) >= 500 and "vod" in text:
-                    results[host] = text
-                else:
-                    results[host] = IOError("返回异常内容")
+                    if host != self.hosts[0]:
+                        self.hosts.remove(host)
+                        self.hosts.insert(0, host)
+                    return text, host
+                last = "%s: 返回异常内容" % host
             except Exception as e:
-                results[host] = e
-
-        for _attempt in range(2):  # 站点抖动时预算内再竞速一轮
-            results.clear()
-            threads = []
-            for host in list(self.hosts):
-                th = threading.Thread(target=race, args=(host,), daemon=True)
-                th.start()
-                threads.append(th)
-            while time.time() < deadline:
-                for host, val in list(results.items()):
-                    if isinstance(val, str):
-                        if host != self.hosts[0]:
-                            self.hosts.remove(host)
-                            self.hosts.insert(0, host)
-                        return val, host
-                if not any(th.is_alive() for th in threads):
-                    break
-                time.sleep(0.05)
-            for host, val in results.items():
-                if isinstance(val, Exception):
-                    last = "%s: %s" % (host, self._err(val))
-            if deadline - time.time() < 3.0:
-                break
-        # 域名全挂: 跟入口跳转发现新域名再试一次
+                last = "%s: %s" % (host, self._err(e))
+        # 域名全挂且预算还够: 跟入口跳转发现新域名再试一次
         remain = deadline - time.time()
-        if remain > 1.0:
+        if remain > 2.0:
             try:
-                _, final = self._raw_get(self.ENTRY, min(5.0, remain))
+                _, final = self._raw_get(self.ENTRY, min(5.0, remain - 1.0))
                 m = re.match(r"(https?://[^/]+)", final or "")
                 if m and m.group(1) not in self.hosts:
                     self.hosts.insert(0, m.group(1))
@@ -354,8 +355,9 @@ class Spider(BaseSpider):
                     if remain > 0.3:
                         text, _ = self._raw_get(
                             m.group(1) + self.PREFIX + path, min(5.0, remain))
-                        if len(text) >= 500:
+                        if len(text) >= 500 and "vod" in text:
                             return text, m.group(1)
+                        last = "%s: 返回异常内容" % m.group(1)
             except Exception as e:
                 last = "入口跳转失败: %s" % self._err(e)
         raise IOError(last)
@@ -363,10 +365,17 @@ class Spider(BaseSpider):
     @staticmethod
     def _err(e):
         s = str(e) or e.__class__.__name__
-        if "timed out" in s.lower() or "timeout" in s.lower():
+        low = s.lower()
+        if "timed out" in low or "timeout" in low:
             return "连接超时(站点慢或需换网络/节点)"
-        if "Name or service" in s or "getaddrinfo" in s:
-            return "域名解析失败"
+        if "name or service" in low or "getaddrinfo" in low or "nodename" in low:
+            return "域名解析失败(换网络/节点再试)"
+        if "ssl" in low or "certificate" in low or "wrong_version" in low:
+            return "SSL连接失败(换网络/节点再试)"
+        if "reset" in low or "refused" in low or "eof" in low:
+            return "连接被断开(换网络/节点再试)"
+        if s.startswith("HTTP "):
+            return s + "(站点拦截或改版)"
         return s[:120]
 
     # ---------- 解析 ----------
@@ -426,7 +435,7 @@ class Spider(BaseSpider):
 
         def work():
             try:
-                text, _ = self._get("/", time.time() + 12)
+                text, _ = self._get("/", time.time() + 10)
                 cards = self._cards(text)
                 if cards:
                     Spider._home_cache = cards[:30]
@@ -443,7 +452,7 @@ class Spider(BaseSpider):
 
     # ---------- 分类 / 搜索 ----------
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
-        deadline = time.time() + 12
+        deadline = time.time() + 10
         try:
             pg = max(1, int(pg))
         except Exception:
@@ -469,7 +478,7 @@ class Spider(BaseSpider):
                     "list": [self._fail(str(e))]}
 
     def searchContent(self, key, quick=False, pg="1"):
-        deadline = time.time() + 12
+        deadline = time.time() + 10
         try:
             pg = max(1, int(pg))
         except Exception:
@@ -500,7 +509,7 @@ class Spider(BaseSpider):
         return m.group(1) if m else ""
 
     def detailContent(self, ids):
-        deadline = time.time() + 12
+        deadline = time.time() + 10
         vid = self._norm_id(ids)
         if not vid:
             return {"list": [dict(self._fail("无效ID"),
@@ -550,7 +559,7 @@ class Spider(BaseSpider):
         return {"list": [vod]}
 
     def playerContent(self, flag, ids, vipFlags=None):
-        deadline = time.time() + 12
+        deadline = time.time() + 10
         raw = ids[0] if isinstance(ids, (list, tuple)) and ids else ids
         m = re.match(r"(\d+)(?:-(\d+)-(\d+))?$", str(raw or "").strip())
         if not m:

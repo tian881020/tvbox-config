@@ -1,14 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-母狗园 (aty.mgy4.xyz/mgy/ -> 当前跳转 fcp.mgy9.best) - Py影视/TVBox 单文件源
-结构实测(2026-12-25): MacCMS 类站, 分类 /vodtype/{tid}[-{pg}].html,
-详情=播放页 /{id}.html (隐藏 textarea#__v3_u 内含 m3u8 直链),
+母狗园 - Py影视/TVBox 单文件源 (修复版 2026-12-25)
+站点 https://aty.mgy4.xyz/mgy/ -> 跳转 https://fcp.mgy9.best/mgy/
+结构: MacCMS 类站, 分类 /vodtype/{tid}[-{pg}].html,
+详情=播放页 /{id}.html (textarea#__v3_u 内含 m3u8 直链),
 搜索 /s/{词}.html, 翻页 /s/{词}/page/{pg}.html。
-- 首页快照秒开 + 后台线程刷新栏目/推荐
-- 移动 UA, 单请求 5 秒, 单接口总预算 12 秒
-- 失败返回可见错误条目, 不空白
+
+修复要点(针对手机加载不出来):
+- 纯标准库 urllib, 不 import requests/bs4/urllib3, 手机壳缺库也能跑
+- gzip 压缩传输(首页 209KB->38KB, 分类 103KB->19KB), 手机慢网明显更快
+- 单请求硬上限 5 秒(连接+读取全程), 双域名各试一次不再同域名重试两遍,
+  读到一半超时但已有足够内容时用已读部分解析, 不整页作废
+- 首页快照秒开, 后台线程刷新(失败也节流, 不反复起线程抢网络)
+- 失败返回带原因的可见条目, 不空白
 - 过滤未成年/偷拍/乱伦等分类与标题
 """
+import gzip
 import html as htmllib
 import json
 import re
@@ -16,10 +23,12 @@ import ssl
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
-# ---- 三重 import fallback: base.spider -> 加路径重试 -> 空基类 ----
+# ---- base.spider 兼容: 有就用, 没有用空基类, 不因缺基类加载失败 ----
 try:
     from base.spider import Spider as BaseSpider
 except Exception:
@@ -33,27 +42,19 @@ except Exception:
             def init(self, extend=""):
                 pass
 
-try:
-    import requests
-except Exception:
-    requests = None
-try:
-    import urllib3
-    urllib3.disable_warnings()
-except Exception:
-    pass
-
 UA = ("Mozilla/5.0 (Linux; Android 13; Redmi Note 12) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
+# 直连当前域名少一跳重定向; 原域名作备用
 HOSTS = ["https://fcp.mgy9.best", "https://aty.mgy4.xyz"]
-REQ_TIMEOUT = 5
-TOTAL_BUDGET = 12
+REQ_TIMEOUT = 5.0      # 单请求硬上限(秒)
+TOTAL_BUDGET = 11.0    # 单接口总预算: 双域名各 5 秒 + 余量
+MAX_WIRE = 1500000     # 单页最多读的传输字节
 
 # 过滤: 未成年 / 偷拍 / 乱伦 / 非自愿 (分类名与标题都查)
-BANNED = ["未成年", "幼女", "幼童", "儿童", "小学生", "初中生", "高中生",
-          "萝莉", "loli", "偷拍", "偷录", "乱伦", "强奸", "迷奸", "强暴",
-          "下药", "童颜"]
-# 栏目快照 (2026-12-25 实测 19 个, 已剔除 禁忌乱伦/童颜巨乳)
+BANNED = ["未成年", "未满十八", "未满18", "幼女", "幼童", "幼齿", "儿童",
+          "小学生", "初中生", "高中生", "萝莉", "loli", "underage",
+          "偷拍", "偷录", "乱伦", "强奸", "迷奸", "强暴", "下药", "童颜"]
+# 栏目快照 (2026-12-25 实测, 已剔除禁忌乱伦/童颜巨乳等)
 SNAP_CLASSES = [
     ("26", "日本无码"), ("22", "吃瓜黑料"), ("27", "亚洲有码"),
     ("25", "中文字幕"), ("37", "精选解说"), ("38", "AI短剧"),
@@ -65,7 +66,6 @@ SNAP_CLASSES = [
 SNAP_LIST = [
     {"vod_id": "1200207", "vod_name": "莫莉·德文 恰到好处的时机", "vod_pic": "https://jp98jpg5.bar/upload/vod/20261223-1/14ad71f5625b274964199461299239e6.jpg", "vod_remarks": ""},
     {"vod_id": "1200205", "vod_name": "LVVW 685 抖音女神聂小雨无码潮喷", "vod_pic": "https://jp1009.vip/m2/20261223/ikdSLpMr/1.jpg", "vod_remarks": ""},
-    {"vod_id": "1200201", "vod_name": "反差清纯网红美少女优咪捆绑调教sm强制高潮后入爆肏", "vod_pic": "https://pp2.xbp261216.top/upload/vod/20261224-1/6d53b4b93c9d85c6482cf1b560053588.jpg", "vod_remarks": ""},
     {"vod_id": "341303", "vod_name": "HMN266C 新人 ただのエッチな秘書でもAV女優になれますか？？", "vod_pic": "https://sghiwygwns.com/20230226/xdMfAZu9/1.jpg", "vod_remarks": ""},
     {"vod_id": "295629", "vod_name": "MMGH280 顔面S級的女孩", "vod_pic": "https://pic15.ufshuiyin.com/pic/20220129/209b3994eb9b4cf1f39e1a73fcdf7ab9/1.jpg", "vod_remarks": ""},
     {"vod_id": "315337", "vod_name": "刘涛 性交舔脚", "vod_pic": "https://sghiwygwns.com/20230123/n4NBlq9I/1.jpg", "vod_remarks": ""},
@@ -90,10 +90,9 @@ class Spider(BaseSpider):
     _classes = None
     _home_list = None
     _play_cache = {}
-    _last_refresh = 0
+    _last_try = 0
     _refreshing = False
     _lock = threading.Lock()
-    _session = None
     _ctx = None
 
     def getName(self):
@@ -115,78 +114,94 @@ class Spider(BaseSpider):
             h = cfg.get("host") or cfg.get("site")
             if isinstance(h, str) and h.startswith("http"):
                 self.host = h.rstrip("/")
-        self._ensure()
+        self._play_cache = {}
         self._refresh_async()
 
-    def _ensure(self):
-        if self._ctx is None:
+    def _ssl_ctx(self):
+        if Spider._ctx is None:
             try:
-                self._ctx = ssl._create_unverified_context()
+                Spider._ctx = ssl._create_unverified_context()
             except Exception:
-                self._ctx = None
-        if requests is not None and self._session is None:
-            try:
-                s = requests.Session()
-                s.verify = False
-                self._session = s
-            except Exception:
-                self._session = None
+                try:
+                    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                    ctx.check_hostname = False
+                    ctx.verify_mode = ssl.CERT_NONE
+                    Spider._ctx = ctx
+                except Exception:
+                    Spider._ctx = False
+        return Spider._ctx or None
 
-    # ---------- 网络: 单请求 5s / 总预算 12s, requests 缺失走 urllib ----------
-    def _get(self, path, deadline=None):
-        """返回 (html, final_host) 或抛异常带原因。path 为站内路径。"""
-        self._ensure()
-        if deadline is None:
-            deadline = time.time() + TOTAL_BUDGET
-        # 站点间歇卡顿: 同域名重试一次再换备用域名, 总预算内完成
-        hosts = [self.host, self.host] + [h for h in HOSTS if h != self.host]
+    # ---------- 网络: 纯 urllib + gzip, 单请求硬上限 5 秒 ----------
+    def _fetch_once(self, url, host, deadline):
+        """单次请求, 返回解码后的 html; 超时但已读到足够内容时返回部分。"""
+        remain = deadline - time.time()
+        if remain <= 0.3:
+            raise RuntimeError("超时(预算用完) %s" % host)
+        timeout = max(0.5, min(REQ_TIMEOUT, remain))
+        req_deadline = time.time() + timeout
+        headers = {
+            "User-Agent": UA,
+            "Referer": host + "/mgy/",
+            "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Accept-Encoding": "gzip",
+            "Connection": "close",
+        }
+        req = urllib.request.Request(url, headers=headers)
+        chunks, size, encoding, final_url = [], 0, "", url
+        try:
+            with urllib.request.urlopen(req, timeout=timeout,
+                                        context=self._ssl_ctx()) as resp:
+                if getattr(resp, "status", 200) != 200:
+                    raise RuntimeError("HTTP %s %s" % (resp.status, host))
+                encoding = (resp.headers.get("Content-Encoding") or "").lower()
+                final_url = resp.geturl() or url
+                while size < MAX_WIRE:
+                    left = req_deadline - time.time()
+                    if left <= 0:
+                        break
+                    try:
+                        # 缩短 socket 超时, 让读取也受 5 秒硬上限约束
+                        resp.fp.raw._sock.settimeout(max(0.3, left))
+                    except Exception:
+                        pass
+                    chunk = resp.read(16384)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    size += len(chunk)
+        except RuntimeError:
+            raise
+        except Exception as e:
+            if size < 10000:      # 没读到像样内容才算失败
+                raise RuntimeError("%s %s" % (str(e)[:100], host))
+            # 已读到一部分: 下面用部分内容解析, 不整页作废
+        body = b"".join(chunks)
+        if "gzip" in encoding or body[:2] == b"\x1f\x8b":
+            try:
+                body = gzip.decompress(body)
+            except Exception:
+                try:  # 截断的 gzip 也尽量解出已读部分
+                    body = zlib.decompressobj(31).decompress(body)
+                except Exception:
+                    pass
+        final = urllib.parse.urlparse(final_url)
+        if final.scheme and final.netloc:
+            self.host = "%s://%s" % (final.scheme, final.netloc)
+        return body.decode("utf-8", "ignore")
+
+    def _get(self, path):
+        """双域名各试一次(成功域名优先), 总预算内完成, 失败抛带原因异常。"""
+        deadline = time.time() + TOTAL_BUDGET
+        hosts = [self.host] + [h for h in HOSTS if h != self.host]
         last_err = "无可用域名"
         for host in hosts:
-            remain = deadline - time.time()
-            if remain <= 0.3:
+            if deadline - time.time() <= 0.3:
                 break
-            url = host + path
-            timeout = max(1.0, min(float(REQ_TIMEOUT), remain))
-            headers = {"User-Agent": UA, "Referer": host + "/mgy/",
-                       "Accept-Language": "zh-CN,zh;q=0.9"}
             try:
-                # 流式读: 分类/搜索页滴流慢, 读到够用就停, 不等整页
-                req_deadline = time.time() + timeout
-                if self._session is not None:
-                    r = self._session.get(url, headers=headers,
-                                          timeout=timeout, stream=True)
-                    if r.status_code != 200:
-                        last_err = "HTTP %s (%s)" % (r.status_code, host)
-                        r.close()
-                        continue
-                    chunks, size = [], 0
-                    try:
-                        for chunk in r.iter_content(16384):
-                            if chunk:
-                                chunks.append(chunk)
-                                size += len(chunk)
-                            if size >= 600000 or time.time() > req_deadline:
-                                break
-                    finally:
-                        r.close()
-                    final = urllib.parse.urlparse(r.url)
-                    self.host = "%s://%s" % (final.scheme, final.netloc)
-                    return b"".join(chunks).decode("utf-8", "ignore"), self.host
-                req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=timeout,
-                                            context=self._ctx) as resp:
-                    chunks, size = [], 0
-                    while size < 600000 and time.time() <= req_deadline:
-                        chunk = resp.read(16384)
-                        if not chunk:
-                            break
-                        chunks.append(chunk)
-                        size += len(chunk)
-                    final = urllib.parse.urlparse(resp.geturl())
-                    self.host = "%s://%s" % (final.scheme, final.netloc)
-                    return b"".join(chunks).decode("utf-8", "ignore"), self.host
+                return self._fetch_once(host + path, host, deadline)
             except Exception as e:
-                last_err = "%s (%s)" % (str(e)[:120], host)
+                last_err = str(e)[:140]
                 continue
         raise RuntimeError(last_err)
 
@@ -197,17 +212,19 @@ class Spider(BaseSpider):
                 r'<a([^>]*href="/(\d+)\.html"[^>]*)>(.*?)</a>',
                 page, re.S | re.I):
             attrs, vid, inner = m.group(1), m.group(2), m.group(3)
-            tm = re.search(r'title="([^"]*)"', attrs)
-            title = _clean(tm.group(1)) if tm else ""
             if vid in seen:
                 continue
+            tm = re.search(r'title="([^"]*)"', attrs)
+            title = _clean(tm.group(1)) if tm else ""
             if not title:
-                t = re.search(r'class="[^"]*item-title[^"]*"[^>]*>(.*?)</', inner, re.S)
+                t = re.search(r'class="[^"]*item-title[^"]*"[^>]*>(.*?)</',
+                              inner, re.S)
                 title = _clean(t.group(1)) if t else ""
             if not title or _banned(title):
                 continue
             pic = ""
-            im = re.search(r'<img[^>]+(?:data-original|data-src|src)="([^"]+)"', inner)
+            im = re.search(r'<img[^>]+(?:data-original|data-src|src)="([^"]+)"',
+                           inner)
             if im:
                 pic = im.group(1)
                 if pic.startswith("//"):
@@ -222,24 +239,29 @@ class Spider(BaseSpider):
         return items
 
     def _pagecount(self, page, cur):
-        counts = [int(x) for x in re.findall(r'(?:vodtype/\d+-|/page/)(\d+)\.html', page)]
+        counts = [int(x) for x in
+                  re.findall(r'(?:vodtype/\d+-|/page/)(\d+)\.html', page)]
         return max(counts) if counts else cur
 
     def _err_item(self, msg):
-        return [{"vod_id": "__error__", "vod_name": "加载失败：" + msg,
-                 "vod_pic": "", "vod_remarks": "返回重试/换网络"}]
+        # 带封面图, 保证壳里能渲染成可见条目而不是空白
+        return [{"vod_id": "__error__",
+                 "vod_name": "加载失败：" + str(msg)[:120],
+                 "vod_pic": SNAP_LIST[0]["vod_pic"],
+                 "vod_remarks": "返回重试/换网络"}]
 
     # ---------- 首页快照 + 后台刷新 ----------
     def _refresh_async(self):
         now = time.time()
-        with self._lock:
-            if self._refreshing or now - self._last_refresh < 600:
+        with Spider._lock:
+            if Spider._refreshing or now - Spider._last_try < 600:
                 return
-            self._refreshing = True
+            Spider._refreshing = True
+            Spider._last_try = now   # 失败也节流, 不反复起线程
 
         def work():
             try:
-                page, _ = self._get("/mgy/", time.time() + TOTAL_BUDGET)
+                page = self._get("/mgy/")
                 classes, seen = [], set()
                 for m in re.finditer(
                         r'<a[^>]+href="/vodtype/(\d+)\.html"[^>]*>(.*?)</a>',
@@ -250,33 +272,33 @@ class Spider(BaseSpider):
                     seen.add(tid)
                     classes.append({"type_id": tid, "type_name": name})
                 lst = self._parse_cards(page)[:24]
-                with self._lock:
+                with Spider._lock:
                     if len(classes) >= 5:
-                        self._classes = classes
+                        Spider._classes = classes
                     if lst:
-                        self._home_list = lst
-                    self._last_refresh = time.time()
+                        Spider._home_list = lst
             except Exception:
                 pass
             finally:
-                with self._lock:
-                    self._refreshing = False
+                with Spider._lock:
+                    Spider._refreshing = False
 
         try:
             threading.Thread(target=work, daemon=True).start()
         except Exception:
-            with self._lock:
-                self._refreshing = False
+            with Spider._lock:
+                Spider._refreshing = False
 
     def homeContent(self, filter=None):
         self._refresh_async()
-        classes = self._classes or [{"type_id": t, "type_name": n}
-                                     for t, n in SNAP_CLASSES]
+        classes = Spider._classes or [
+            {"type_id": t, "type_name": n} for t, n in SNAP_CLASSES
+            if not _banned(n)]
         return {"class": classes, "filters": {}}
 
     def homeVideoContent(self):
-        self._refresh_async()
-        return {"list": self._home_list or list(SNAP_LIST)}
+        return {"list": Spider._home_list or
+                [dict(x) for x in SNAP_LIST if not _banned(x["vod_name"])]}
 
     # ---------- 分类 / 搜索 ----------
     def categoryContent(self, tid, pg=1, filter=None, extend=None):
@@ -291,7 +313,7 @@ class Spider(BaseSpider):
         path = ("/vodtype/%s.html" % tid if pg == 1
                 else "/vodtype/%s-%d.html" % (tid, pg))
         try:
-            page, _ = self._get(path)
+            page = self._get(path)
             items = self._parse_cards(page)
             if not items:
                 items = self._err_item("分类页无可显示条目（可能全被过滤或站方改版）")
@@ -314,7 +336,7 @@ class Spider(BaseSpider):
         q = urllib.parse.quote(kw)
         path = "/s/%s.html" % q if pg == 1 else "/s/%s/page/%d.html" % (q, pg)
         try:
-            page, _ = self._get(path)
+            page = self._get(path)
             items = self._parse_cards(page)
             if not items:
                 items = self._err_item("没搜到「%s」" % kw)
@@ -326,8 +348,8 @@ class Spider(BaseSpider):
                     "pagecount": pg, "limit": 0, "total": 0}
 
     # ---------- 详情 / 播放 ----------
-    def _detail_page(self, vid, deadline=None):
-        page, _ = self._get("/%s.html" % vid, deadline)
+    def _detail_page(self, vid):
+        page = self._get("/%s.html" % vid)
         title = ""
         m = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S | re.I)
         if m:
@@ -340,14 +362,16 @@ class Spider(BaseSpider):
         if m:
             pic = m.group(1).strip()
         if not pic:
-            m = re.search(r'<img[^>]+(?:data-original|data-src|src)="(https?://[^"]+\.(?:jpg|png|webp)[^"]*)"',
+            m = re.search(r'<img[^>]+(?:data-original|data-src|src)='
+                          r'"(https?://[^"]+\.(?:jpg|png|webp)[^"]*)"',
                           page, re.I)
             pic = m.group(1) if m else ""
         play = ""
         m = re.search(r'<textarea id="__v3_u"[^>]*>([^<]+)</textarea>', page)
         if m:
             cand = m.group(1).strip().replace("\\/", "/")
-            mm = re.search(r'https?://[^\s$#]+\.(?:m3u8|mp4)(?:\?[^\s$#]*)?', cand, re.I)
+            mm = re.search(r'https?://[^\s$#]+\.(?:m3u8|mp4)(?:\?[^\s$#]*)?',
+                           cand, re.I)
             play = mm.group(0) if mm else ""
         if not play:
             mm = re.search(r'https?://[^\s"\'<>$#]+\.m3u8(?:\?[^\s"\'<>$#]*)?',
@@ -364,7 +388,8 @@ class Spider(BaseSpider):
         if vid == "__error__" or not vid:
             return {"list": [{"vod_id": "__error__",
                               "vod_name": "加载失败：请返回重试",
-                              "vod_pic": "", "vod_remarks": "",
+                              "vod_pic": SNAP_LIST[0]["vod_pic"],
+                              "vod_remarks": "",
                               "vod_play_from": "母狗园",
                               "vod_play_url": "重试$__error__"}]}
         vid = re.sub(r"\D", "", vid) or vid
@@ -384,8 +409,9 @@ class Spider(BaseSpider):
                               "vod_play_url": "播放$" + vid}]}
         except Exception as e:
             return {"list": [{"vod_id": vid,
-                              "vod_name": "加载失败：" + str(e),
-                              "vod_pic": "", "vod_remarks": "返回重试",
+                              "vod_name": "加载失败：" + str(e)[:120],
+                              "vod_pic": SNAP_LIST[0]["vod_pic"],
+                              "vod_remarks": "返回重试",
                               "vod_play_from": "母狗园",
                               "vod_play_url": "重试$" + vid}]}
 
@@ -412,7 +438,8 @@ class Spider(BaseSpider):
                     self._play_cache[vid] = play
             except Exception as e:
                 return {"parse": 0, "jx": 0, "playUrl": "", "url": "",
-                        "header": headers, "msg": "取播放地址失败：" + str(e)}
+                        "header": headers,
+                        "msg": "取播放地址失败：" + str(e)[:120]}
         if not play:
             return {"parse": 0, "jx": 0, "playUrl": "", "url": "",
                     "header": headers, "msg": "详情页未找到 m3u8/mp4 直链"}
@@ -432,19 +459,16 @@ class Spider(BaseSpider):
         if not url:
             return [404, "text/plain", b"no url", {}]
         try:
-            self._ensure()
             headers = {"User-Agent": UA, "Referer": self.host + "/"}
-            if self._session is not None:
-                r = self._session.get(url, headers=headers, timeout=REQ_TIMEOUT)
-                return [r.status_code, r.headers.get("Content-Type", "text/plain"),
-                        r.content, {}]
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=REQ_TIMEOUT,
-                                        context=self._ctx) as resp:
-                return [resp.status, resp.headers.get("Content-Type", "text/plain"),
+                                        context=self._ssl_ctx()) as resp:
+                return [resp.status,
+                        resp.headers.get("Content-Type", "text/plain"),
                         resp.read(), {}]
         except Exception as e:
-            return [502, "text/plain", ("proxy error: " + str(e)).encode(), {}]
+            return [502, "text/plain",
+                    ("proxy error: " + str(e)[:120]).encode(), {}]
 
     def manualVideoCheck(self):
         return False
