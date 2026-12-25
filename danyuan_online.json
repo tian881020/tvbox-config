@@ -3193,6 +3193,42 @@
    "searchable": 1,
    "quickSearch": 1,
    "filterable": 1
+  },
+  {
+   "key": "Glimmer-DuoduoKuake",
+   "name": "[测试]六站夸克-G",
+   "type": 3,
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/duoduo_kuake.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "Glimmer-Xiaohuangshu",
+   "name": "[测试]小黄书-G",
+   "type": 3,
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/xiaohuangshu.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "Glimmer-HongguoDuanju",
+   "name": "[测试]红果短剧-G",
+   "type": 3,
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/hongguo_duanju.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
+  },
+  {
+   "key": "Glimmer-ZakaLiveTV",
+   "name": "[测试]电视直播-G",
+   "type": 3,
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/zakatv_live_tv.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "spider": "https://s1.tuoguanyun.cn/autoupload/f/0s7l7/20261224/MCc2/0X0/easy12.25-1.png;md5;6292597d4be16b66ff61ecb387b64713"
