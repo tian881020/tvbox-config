@@ -326,3 +326,5 @@ tianji_yingshi.py
 tianji_app.py
 wangpan_juhe.py
 kanju_ai.py
+woniu_i4k.py
+miandenglu_quark.py

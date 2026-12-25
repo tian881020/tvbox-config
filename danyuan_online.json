@@ -1709,6 +1709,24 @@
       "filterable": 1
     },
     {
+      "key": "woniu_i4k",
+      "name": "[影视]蜗牛I4K",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/woniu_i4k.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "miandenglu_quark",
+      "name": "[影视]免登录夸克·满速版",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/miandenglu_quark.py",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "ximalaya",
       "name": "[音乐]ximalaya",
       "type": 3,
