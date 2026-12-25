@@ -49,7 +49,7 @@ class Spider(_BaseSpider):
     ROUTES = {'censored': '/', 'uncensored': '/uncensored', 'western': '/western',
               'fc2': '/fc2', 'rankings': '/rankings/movies'}
     MISSAV_HOSTS = ['https://missav.media', 'https://missav.fans']
-    CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d+|[A-Za-z]{2,10}[- ]?\d{2,6})\b', re.I)
+    CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d{3,}|[A-Za-z]{2,10}[- ]\d{2,6}|[A-Za-z]{2,10}\d{3,6})\b', re.I)
 
     def __init__(self):
         self.hosts = list(self.HOSTS); self.host = self.hosts[0]
@@ -106,6 +106,55 @@ class Spider(_BaseSpider):
         if '-' not in code:
             code = re.sub(r'^([A-Z]+)(\d+)$', r'\1-\2', code)
         return code
+
+    def _keywords(self, title, actors=None):
+        text = str(title or '')
+        text = re.sub(r'^(?:清單|清单|列表|合集|精選|精选)\s*', '', text)
+        words = re.findall(r'[A-Za-z][A-Za-z\'\-]{1,}', text)
+        stop = {'the','and','with','for','from','part','vol','hd','fuck','fucking','sex','porn','video','uncensored','censored'}
+        picked = []
+        for w in words:
+            if w.lower() in stop: continue
+            if w not in picked: picked.append(w)
+            if len(picked) >= 3: break
+        if len(picked) < 2 and actors:
+            for a in actors:
+                aw = re.findall(r'[A-Za-z][A-Za-z\'\-]{1,}', str(a))
+                if len(aw) >= 2:
+                    picked = aw[:3]; break
+        return ' '.join(picked[:3])
+
+    def _play_by_keyword(self, kw):
+        kw = self._clean(kw)
+        if not kw or BAD.search(kw):
+            return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'','msg':'无番号且无可用关键词，无法现查'}
+        deadline = time.time() + 12; errs = []
+        for host in self.MISSAV_HOSTS:
+            if time.time() >= deadline: break
+            try:
+                sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(kw), deadline)
+                slugs = []
+                for x in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp):
+                    if not re.match(r'^[a-z]{2,}-\d{2,}', x) or x in slugs: continue
+                    slugs.append(x)
+                if not slugs:
+                    errs.append(host + ' 搜索无结果'); continue
+                for slug in slugs[:3]:
+                    if time.time() >= deadline: break
+                    try:
+                        page = self._missav_get(host, '/cn/' + slug, deadline)
+                    except Exception:
+                        continue
+                    for u in self._missav_sources(page):
+                        if self._probe(u):
+                            return {'parse':0,'jx':0,'playUrl':'','url':u,
+                                    'header':{'User-Agent':UA,'Referer':host+'/cn/'+slug},
+                                    'format':'application/x-mpegURL'}
+                errs.append(host + ' 搜索结果无可播直链')
+            except Exception as e:
+                errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+        return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'',
+                'msg':'关键词 %s 现查失败: %s' % (kw, '；'.join(errs[:2]) or '超时')}
 
     def _missav_get(self, host, path, deadline):
         req = urllib.request.Request(host + path, headers={
@@ -377,8 +426,13 @@ class Spider(_BaseSpider):
                     vod['vod_play_from'] = '番号现查'
                     vod['vod_play_url'] = code + '$code:' + code
                 else:
-                    vod['vod_play_from'] = '诊断'
-                    vod['vod_play_url'] = '无番号无法现查$diag:' + vid
+                    kw = self._keywords(meta.get('vod_name', ''))
+                    if kw:
+                        vod['vod_play_from'] = '关键词现查'
+                        vod['vod_play_url'] = kw + '$kw:' + urllib.parse.quote(kw)
+                    else:
+                        vod['vod_play_from'] = '诊断'
+                        vod['vod_play_url'] = '无番号无法现查$diag:' + vid
                 return {'list': [vod]}
             title = ''
             tm = re.search(r'class="current-title"[^>]*>(.*?)</', page, re.S)
@@ -386,7 +440,7 @@ class Spider(_BaseSpider):
             if not title:
                 tm = re.search(r'<title>(.*?)</title>', page, re.S)
                 title = self._clean(tm.group(1)).split('|')[0].strip() if tm else vid
-            code = self._field(page, ['番號', '番号'])
+            code = self._code_of(self._field(page, ['番號', '番号']))
             if code and code not in title:
                 title = code + ' ' + title
             pic = ''
@@ -442,6 +496,11 @@ class Spider(_BaseSpider):
             if code:
                 lines.append('番号现查')
                 urls.append(code + '$code:' + code)
+            else:
+                kw = self._keywords(title, actors)
+                if kw:
+                    lines.append('关键词现查')
+                    urls.append(kw + '$kw:' + urllib.parse.quote(kw))
             if not lines:
                 lines.append('诊断')
                 urls.append('无磁力且无番号$diag:' + vid)
@@ -474,6 +533,8 @@ class Spider(_BaseSpider):
             header = {'User-Agent': UA, 'Referer': self.host + '/'}
             if eid.startswith('code:'):
                 return self._play_by_code(eid[5:])
+            if eid.startswith('kw:'):
+                return self._play_by_keyword(urllib.parse.unquote(eid[3:]))
             if eid.startswith('diag:'):
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': header,
                         'format': '', 'msg': 'JavDB 被 CF 拦截且无番号，无法现查直链'}
@@ -490,6 +551,9 @@ class Spider(_BaseSpider):
                 code = self._code_of((self._meta.get(vid) or {}).get('vod_name', ''))
                 if code:
                     return self._play_by_code(code)
+                kw = self._keywords((self._meta.get(vid) or {}).get('vod_name', ''))
+                if kw:
+                    return self._play_by_keyword(kw)
                 return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': header,
                         'format': '', 'msg': '磁力已失效且无番号，无法现查直链'}
             if eid.startswith('pics://'):
