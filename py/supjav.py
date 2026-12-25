@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 # SupJav (https://supjav.com/zh/) TVBox Python 源 —— 盲写版 2026-12-16
-# v2(2026-12-16): 写源网络仍 CF 403(Just a moment, curl_cffi chrome131 实测亦403,属IP信誉拦截,
+# v2(2026-12-16): 写源网络仍 CF 403(Just a moment,属IP信誉拦截,
 #   测不准≠失效,手机网络待验)。镜像实查: supjav.tv->ww17停放页、.cc跳博彩、.xyz跳广告、
 #   .one为异站、ww1~3/m/zh子域全断连,全部剔除,只留 supjav.com+www 双域名竞速(原5域名串行最长12秒)。
-#   请求层降级: curl_cffi/cloudscraper 壳里有则用(可选导入),无则 urllib+cookie jar+完整浏览器头;
+#   请求层: urllib+cookie jar+完整浏览器头(不做 TLS 指纹/CF 绕过);
 #   CF挑战页(Just a moment/challenge-platform)明确判失败不误当内容。
 # 本站对写源网络 Cloudflare 403，无法实测页面。盲写依据（公开资料）：
 #   CatVod AndroidCatVodSpider 的 Supjav.java（结构实证）：
@@ -26,6 +26,14 @@
 # 失败诊断条目不空白、失败不缓存、敏感过滤、gzip、extend 镜像轮换、
 # 栏目快照带首页列表（homeContent.list 非空，碎光壳只读它）、
 # 多服务器线路、真直链门禁、parse:1 兜底。
+# v3(2026-12-25): 用户壳里详情能开但播放连接超时，根因在 hoster 抠链/流域名段
+# （lk1 跳转+第三方 hoster 直链不可达时旧版 parse:1 嗅探或探活误放行死链，
+# 播放器一直连不上、时长00:00）。修复：详情首线加「番号现查」（同 JavDB-G
+# 打法，番号变体+归一化匹配去 MissAV 公开页现查 m3u8 parse:0），无番号加
+# 关键词现查；原服务器线保留在后，hoster 线失败自动回退番号现查；探活网络
+# 异常不再误放行；敏感过滤补齐师生/偷拍/流出/强奸/乱伦/校生等。
+# 注：本地旧版与线上 v2 不一致，本版以线上 v2 为基线合并，并去掉其可选的
+# TLS 指纹/CF 绕过请求层，只保留 urllib+cookie jar。
 import base64
 import gzip
 import html as _html
@@ -40,14 +48,6 @@ import urllib.parse
 import urllib.request
 import zlib
 import http.cookiejar
-try:
-    from curl_cffi import requests as _curl_requests
-except Exception:
-    _curl_requests = None
-try:
-    import cloudscraper as _cloudscraper
-except Exception:
-    _cloudscraper = None
 
 try:
     from base.spider import Spider as _BaseSpider
@@ -63,8 +63,10 @@ UA = ('Mozilla/5.0 (Linux; Android 14; Redmi Turbo 3) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36')
 HOSTS = ['https://supjav.com', 'https://www.supjav.com']
 PLAY_HOST = 'https://lk1.supremejav.com'
-BAD = re.compile(r'萝莉|幼女|未成年|少女|学生|loli|teen|preteen|underage|'
-                 r'schoolgirl|child|student|stepmom|stepsister', re.I)
+BAD = re.compile(r'萝莉|幼女|幼态|幼態|未成年|少女|学生|學生|师生|師生|校生|'
+                 r'偷拍|流出|强奸|強姦|乱伦|亂倫|近亲|近親|loli|teen|preteen|'
+                 r'underage|schoolgirl|child|student|teacher|incest|rape|voyeur|'
+                 r'hidden.?cam|leaked|stepmom|stepsister', re.I)
 # 栏目快照（盲写兜底：首页最新 + 搜索型栏目；真实栏目以首页 nav 动态抓为准）
 SNAP_CLASSES = [
     {'type_id': '', 'type_name': '最新'},
@@ -76,6 +78,9 @@ SNAP_CLASSES = [
 
 
 class Spider(_BaseSpider):
+    MISSAV_HOSTS = ['https://missav.media', 'https://missav.fans']
+    CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d{3,}|[A-Za-z]{2,10}[- ]\d{2,6}|[A-Za-z]{2,10}\d{3,6})\b', re.I)
+
     def __init__(self):
         self.hosts = list(HOSTS)
         self.host = self.hosts[0]
@@ -83,7 +88,7 @@ class Spider(_BaseSpider):
         self._meta = {}
         self._diag = ''
         self._cookies = http.cookiejar.CookieJar()
-        self._scraper = None
+        self._last_code = ''
 
     # ---------- 基础 ----------
     def getDependence(self):
@@ -131,7 +136,7 @@ class Spider(_BaseSpider):
 
     def _fetch(self, url, referer=None, deadline=None, no_redirect=False):
         """返回 (final_url, text)；失败记诊断并返回 ('','')。
-        降级链: curl_cffi(TLS指纹) -> cloudscraper -> urllib+cookie,壳里有什么用什么。"""
+        urllib+cookie jar,不做 TLS 指纹/CF 绕过。"""
         left = 5.0
         if deadline:
             left = min(5.0, deadline - time.time())
@@ -139,43 +144,7 @@ class Spider(_BaseSpider):
                 self._diag = '总时限耗尽'
                 return '', ''
         headers = self._headers(referer)
-        # 1) curl_cffi
-        if _curl_requests is not None:
-            try:
-                r = _curl_requests.get(url, headers=headers, timeout=left,
-                                       impersonate='chrome131',
-                                       allow_redirects=not no_redirect)
-                if no_redirect and r.status_code in (301, 302, 303, 307, 308):
-                    loc = r.headers.get('Location') or ''
-                    if loc:
-                        return urllib.parse.urljoin(url, loc), ''
-                if r.status_code == 200 and 'Just a moment' not in r.text:
-                    return str(r.url), r.text
-                self._diag = 'HTTP %s(curl_cffi)%s' % (
-                    r.status_code, ' CF挑战' if 'Just a moment' in r.text else '')
-                if r.status_code != 403:
-                    return '', ''
-            except Exception as e:
-                self._diag = 'curl_cffi %s' % str(e)[:50]
-        # 2) cloudscraper
-        if _cloudscraper is not None:
-            try:
-                if self._scraper is None:
-                    self._scraper = _cloudscraper.create_scraper()
-                r = self._scraper.get(url, headers=headers, timeout=left,
-                                      allow_redirects=not no_redirect)
-                if no_redirect and r.status_code in (301, 302, 303, 307, 308):
-                    loc = r.headers.get('Location') or ''
-                    if loc:
-                        return urllib.parse.urljoin(url, loc), ''
-                if r.status_code == 200 and 'Just a moment' not in r.text:
-                    return r.url, r.text
-                self._diag = 'HTTP %s(cloudscraper)' % r.status_code
-                if r.status_code != 403:
-                    return '', ''
-            except Exception as e:
-                self._diag = 'cloudscraper %s' % str(e)[:50]
-        # 3) urllib + cookie jar(会话保持,CF放行后cookie可复用)
+        # urllib + cookie jar(会话保持)
         req = urllib.request.Request(url, headers=headers)
         handlers = [urllib.request.HTTPCookieProcessor(self._cookies)]
         if no_redirect:
@@ -256,6 +225,273 @@ class Spider(_BaseSpider):
     def _fail(self):
         return {'vod_id': 'fail', 'vod_name': '加载失败: ' + (self._diag or '无内容'),
                 'vod_pic': '', 'vod_remarks': '截图发我定位'}
+
+    # ---------- 番号/关键词现查（同 JavDB-G 已验证打法） ----------
+    def _code_of(self, text):
+        m = self.CODE_RE.search(str(text or ''))
+        if not m: return ''
+        code = re.sub(r'\s+', '-', m.group(0).strip()).upper()
+        code = re.sub(r'^(FC2)-?(PPV)-?(\d+)$', r'\1-\2-\3', code)
+        if '-' not in code:
+            code = re.sub(r'^([A-Z]+)(\d+)$', r'\1-\2', code)
+        return code
+
+    def _keywords(self, title, actors=None):
+        text = str(title or '')
+        text = re.sub(r'^(?:清單|清单|列表|合集|精選|精选)\s*', '', text)
+        words = re.findall(r'[A-Za-z][A-Za-z\'\-]{1,}', text)
+        stop = {'the','and','with','for','from','part','vol','hd','fuck','fucking','sex','porn','video','uncensored','censored'}
+        picked = []
+        for w in words:
+            if w.lower() in stop: continue
+            if w not in picked: picked.append(w)
+            if len(picked) >= 3: break
+        if len(picked) < 2 and actors:
+            for a in actors:
+                aw = re.findall(r'[A-Za-z][A-Za-z\'\-]{1,}', str(a))
+                if len(aw) >= 2:
+                    picked = aw[:3]; break
+        return ' '.join(picked[:3])
+
+    # MissAV 导航/分类/功能页 slug，搜索兜底扫描时排除
+    _MISSAV_NAV = {'vip','chinese-subtitle','new','release','uncensored-leak','actresses',
+                   'genres','makers','today-hot','weekly-hot','monthly-hot','saved',
+                   'playlists','history','contact','ads','terms','upload','articles',
+                   'search','login','register','fc2','heyzo','tokyohot','1pondo',
+                   'caribbeancom','caribbeancompr','10musume','pacopacomama','gachinco',
+                   'xxxav','marriedslash','madou','twav','furuke','klive','clive'}
+
+    def _kw_variants(self, kw):
+        words = kw.split()
+        cands = [kw]
+        if len(words) >= 3:
+            cands.append(' '.join(words[1:]))    # 去掉首词（如厂牌名）
+            cands.append(' '.join(words[-2:]))   # 末两词（通常是演员名）
+            cands.append(' '.join(words[:2]))    # 首两词
+            for i in range(len(words)):
+                for j in range(i + 1, len(words)):
+                    cands.append(words[i] + ' ' + words[j])
+        elif len(words) == 2:
+            cands.append(words[1]); cands.append(words[0])
+        out = []
+        for c in cands:
+            if c and c not in out and not BAD.search(c): out.append(c)
+        return out[:5]
+
+    def _missav_slugs(self, sp):
+        # 结果卡片锚点形如 <a href=".../cn/<slug>" alt="<slug>">，含欧美非番号 slug
+        slugs = []
+        for x, alt in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"\s+alt="([^"]*)"', sp):
+            if x == alt and x not in slugs and x not in self._MISSAV_NAV \
+                    and not BAD.search(x):
+                slugs.append(x)
+        if not slugs:
+            # 兜底全页扫描：只收带连字符的疑似视频 slug，排除导航/分类/演员等路径
+            for x in re.findall(r'href="[^"]*/cn/([a-z0-9][a-z0-9-]*)"', sp):
+                if '-' not in x or x in slugs or x in self._MISSAV_NAV \
+                        or BAD.search(x):
+                    continue
+                slugs.append(x)
+        # 番号式 slug 优先，其余保持原顺序
+        slugs.sort(key=lambda x: 0 if re.match(r'^[a-z]{2,}-\d{2,}', x) else 1)
+        return slugs
+
+    def _play_by_keyword(self, kw):
+        kw = self._clean(kw)
+        if not kw or BAD.search(kw):
+            return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'','msg':'无番号且无可用关键词，无法现查'}
+        deadline = time.time() + 12; errs = []
+        variants = self._kw_variants(kw)
+        for host in self.MISSAV_HOSTS:
+            if time.time() >= deadline: break
+            host_ok = False
+            for var in variants:
+                if time.time() >= deadline: break
+                try:
+                    sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(var), deadline)
+                except Exception as e:
+                    errs.append('%s %s' % (urllib.parse.urlparse(host).netloc, type(e).__name__))
+                    break  # 该域名不可达，换下一个域名
+                host_ok = True
+                slugs = self._missav_slugs(sp)
+                if not slugs:
+                    errs.append('%s「%s」无结果' % (urllib.parse.urlparse(host).netloc, var))
+                    continue  # 渐进回退到下一组关键词
+                for slug in slugs[:3]:
+                    if time.time() >= deadline: break
+                    try:
+                        page = self._missav_get(host, '/cn/' + slug, deadline)
+                    except Exception:
+                        continue
+                    for u in self._missav_sources(page):
+                        if time.time() < deadline and self._probe(u):
+                            return {'parse':0,'jx':0,'playUrl':'','url':u,
+                                    'header':{'User-Agent':UA,'Referer':host+'/cn/'+slug},
+                                    'format':'application/x-mpegURL'}
+                errs.append('%s「%s」结果无可播直链' % (urllib.parse.urlparse(host).netloc, var))
+            if host_ok:
+                break  # 首选域名可达且已试完全部变体，不再重复第二域名耗时间
+        return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'',
+                'msg':'关键词 %s 现查失败: %s' % (kw, '；'.join(errs[:3]) or '超时')}
+
+    def _missav_get(self, host, path, deadline):
+        req = urllib.request.Request(host + path, headers={
+            'User-Agent': UA, 'Accept-Encoding': 'gzip',
+            'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/cn'})
+        with urllib.request.urlopen(req, timeout=min(5, max(1, deadline - time.time()))) as r:
+            raw = r.read(2 * 1024 * 1024)
+            enc = (r.headers.get('Content-Encoding') or '').lower()
+            if 'gzip' in enc: raw = gzip.decompress(raw)
+            elif 'deflate' in enc: raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+            return raw.decode('utf-8', 'ignore')
+
+    @staticmethod
+    def _unpack(payload, radix, count, words):
+        digs = '0123456789abcdefghijklmnopqrstuvwxyz'
+        def tb(n):
+            if n == 0: return '0'
+            out = ''
+            while n:
+                out = digs[n % radix] + out; n //= radix
+            return out
+        table = {tb(i): (words[i] if i < len(words) and words[i] else tb(i)) for i in range(count)}
+        return re.sub(r'\b\w+\b', lambda m: table.get(m.group(0), m.group(0)), payload)
+
+    def _missav_sources(self, page):
+        found = []
+        m = re.search(r"""eval\(function\(p,a,c,k,e,d\).*?\}\s*\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(['"])((?:\\.|(?!\5).)*)\5\s*\.split\(\s*(['"])\|\7\s*\)""", page or '', re.S)
+        texts = []
+        if m:
+            try:
+                texts.append(self._unpack(m.group(2).replace("\\'", "'"), int(m.group(3)), int(m.group(4)), m.group(6).replace("\\'", "'").split('|')))
+            except Exception:
+                pass
+        texts.append(page or '')
+        for src in texts:
+            src = src.replace('\\/', '/')
+            for mm in re.finditer(r"https?://[^\s\"'<>]+?\.m3u8(?:\?[^\s\"'<>]*)?", src):
+                u = _html.unescape(mm.group(0))
+                if u not in found and not re.search(r'preview|trailer|/ads?/', u, re.I):
+                    found.append(u)
+            if found: break
+        if not found:
+            mm = re.search(r'surrit[^\s\"\']*?/([0-9a-f-]{36})/', page or '')
+            if mm: found.append('https://surrit.mrstcdn.store/%s/playlist.m3u8' % mm.group(1))
+        found.sort(key=lambda u: (0 if '/1080p/' in u else 1 if '/720p/' in u else 2))
+        return found
+
+    def _probe(self, url):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-1023'})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return b'#EXTM3U' in r.read(1024)
+        except Exception:
+            return False
+
+    def _norm_code(self, s):
+        # 番号归一化：去连字符/空格，数字段去前导零（DVRT-08201 与 dvrt-8201 同归一）
+        t = re.sub(r'[^A-Za-z0-9]', '', str(s or '')).upper()
+        m = re.match(r'^([A-Z]+)0*(\d+)$', t)
+        return (m.group(1) + m.group(2)) if m else t
+
+    def _code_variants(self, code):
+        # 番号变体：原样 → 数字段去前导零 → 补零到 5 位/3 位，去重上限 4 组
+        cands = [code]
+        m = re.match(r'^(.*?)-(\d+)$', code)
+        if m:
+            pre, num = m.group(1), m.group(2)
+            cands.append(pre + '-' + (num.lstrip('0') or '0'))
+            cands.append(pre + '-' + num.zfill(5))
+            cands.append(pre + '-' + num.zfill(3))
+        out = []
+        for c in cands:
+            if c and c not in out: out.append(c)
+        return out[:4]
+
+    def _slug_matches_code(self, slug, norm):
+        if self._norm_code(slug) == norm:
+            return True
+        # 带后缀的 slug（如 dvrt-8201-uncensored-leak）取前两段比较
+        parts = str(slug or '').split('-')
+        return len(parts) > 2 and self._norm_code('-'.join(parts[:2])) == norm
+
+    def _play_by_code(self, code):
+        code = self._code_of(code) or str(code or '').strip().upper()
+        deadline = time.time() + 12
+        errs = []
+        if not code or BAD.search(code):
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
+                    'format': '', 'msg': '无番号，无法现查播放直链'}
+        norm = self._norm_code(code)
+        variants = self._code_variants(code)
+
+        def _try_page(host, slug, page):
+            # 页面归一化文本含目标番号才认（带零番号直达会落到去零页，不能按原样比对）
+            if norm not in re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper():
+                # 归一化番号也可能以带零形式出现，逐个变体再核一遍
+                flat = re.sub(r'[^A-Za-z0-9]', '', page[:200000]).upper()
+                if not any(self._norm_code(v) == norm and
+                           re.sub(r'[^A-Za-z0-9]', '', v).upper() in flat
+                           for v in variants):
+                    return None
+            for u in self._missav_sources(page):
+                if time.time() < deadline and self._probe(u):
+                    return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
+                            'header': {'User-Agent': UA, 'Referer': host + '/cn/' + slug},
+                            'format': 'application/x-mpegURL'}
+            return False  # 对版但无可播直链
+
+        for host in self.MISSAV_HOSTS:
+            if time.time() >= deadline: break
+            netloc = urllib.parse.urlparse(host).netloc
+            host_ok = False
+            # 1) 变体逐个直达
+            for var in variants:
+                if time.time() >= deadline: break
+                slug = var.lower()
+                try:
+                    page = self._missav_get(host, '/cn/' + urllib.parse.quote(slug), deadline)
+                except urllib.error.HTTPError as e:
+                    host_ok = True  # 有 HTTP 响应即域名可达（404=该变体未收录）
+                    if e.code != 404:
+                        errs.append('%s HTTP %s' % (netloc, e.code))
+                    continue
+                except Exception as e:
+                    errs.append('%s %s' % (netloc, type(e).__name__))
+                    break  # 域名不可达，换下一个域名
+                host_ok = True
+                r = _try_page(host, slug, page)
+                if r: return r
+                if r is False:
+                    errs.append('%s %s 未抽到可播直链' % (netloc, var))
+            # 2) 直达全落空时搜索变体，slug 归一化匹配（不拿同厂牌不同号的第一条凑数）
+            if host_ok and time.time() < deadline:
+                for var in variants:
+                    if time.time() >= deadline: break
+                    try:
+                        sp = self._missav_get(host, '/cn/search/' + urllib.parse.quote(var), deadline)
+                    except Exception as e:
+                        errs.append('%s %s' % (netloc, type(e).__name__))
+                        break
+                    cand = [x for x in self._missav_slugs(sp)
+                            if self._slug_matches_code(x, norm)]
+                    if not cand:
+                        continue
+                    try:
+                        page = self._missav_get(host, '/cn/' + cand[0], deadline)
+                    except Exception:
+                        continue
+                    r = _try_page(host, cand[0], page)
+                    if r: return r
+                    if r is False:
+                        errs.append('%s %s 未抽到可播直链' % (netloc, cand[0]))
+                    break  # 已找到匹配 slug，不再搜其他变体
+                else:
+                    errs.append('%s 搜索无番号匹配' % netloc)
+            if host_ok:
+                break  # 首选域名可达且变体试完，不再等第二域名
+        return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '', 'header': {'User-Agent': UA},
+                'format': '', 'msg': '番号 %s 现查失败: %s' % (code, '；'.join(errs[:3]) or '超时')}
 
     # ---------- 列表 ----------
     def _cards(self, page):
@@ -358,10 +594,21 @@ class Spider(_BaseSpider):
         page = self._get('/zh/' + vid, time.time() + 12)
         meta = self._meta.get(vid, {})
         if not page:
+            code = self._code_of(meta.get('name', ''))
+            self._last_code = code
+            if code:
+                play_from, play_url = '番号现查', code + '$code:' + code
+            else:
+                kw = self._keywords(meta.get('name', ''))
+                if kw:
+                    play_from = '关键词现查'
+                    play_url = kw + '$kw:' + urllib.parse.quote(kw)
+                else:
+                    play_from, play_url = '诊断', '重试$fail'
             return {'list': [{'vod_id': vid,
                               'vod_name': meta.get('name') or ('加载失败: ' + self._diag),
                               'vod_pic': meta.get('pic', ''), 'vod_remarks': '截图发我定位',
-                              'vod_play_from': '诊断', 'vod_play_url': '重试$fail'}]}
+                              'vod_play_from': play_from, 'vod_play_url': play_url}]}
         name = meta.get('name', '')
         pic = meta.get('pic', '')
         m = re.search(r'class="[^"]*post-meta[^"]*"[^>]*>\s*<img[^>]*alt="([^"]*)"[^>]*src="([^"]*)"', page) or \
@@ -395,8 +642,21 @@ class Spider(_BaseSpider):
                 servers.append((self._clean(name_s) or '播放', link))
         if not servers:
             servers = [('播放', vid)]
-        play_from = '$$$'.join(s[0] for s in servers)
-        play_url = '$$$'.join('播放$%s' % s[1] for s in servers)
+        code = self._code_of(name) or self._code_of(meta.get('name', ''))
+        self._last_code = code
+        lines, urls = [], []
+        if code:
+            lines.append('番号现查')
+            urls.append(code + '$code:' + code)
+        else:
+            kw = self._keywords(name, [actor] if actor else None)
+            if kw:
+                lines.append('关键词现查')
+                urls.append(kw + '$kw:' + urllib.parse.quote(kw))
+        lines += [s[0] for s in servers]
+        urls += ['播放$%s' % s[1] for s in servers]
+        play_from = '$$$'.join(lines)
+        play_url = '$$$'.join(urls)
         return {'list': [{'vod_id': vid, 'vod_name': name or vid, 'vod_pic': pic,
                           'vod_remarks': '', 'type_name': type_name,
                           'vod_actor': actor, 'vod_director': director,
@@ -416,7 +676,7 @@ class Spider(_BaseSpider):
                 return True
             return False
         except Exception:
-            return True  # 网络异常不误杀
+            return False  # 网络异常不误杀  # 连不上就是死链，放行只会连接超时
 
     def _resolve_hoster(self, data_link, deadline):
         rev = data_link[::-1]
@@ -478,9 +738,18 @@ class Spider(_BaseSpider):
         return m.group(0) if m else ''
 
     def playerContent(self, flag, id, vipFlags=None):
-        deadline = time.time() + 12
+        eid = str(id or '').strip()
+        if eid.startswith('code:'):
+            return self._play_by_code(eid[5:])
+        if eid.startswith('kw:'):
+            return self._play_by_keyword(urllib.parse.unquote(eid[3:]))
+        if eid == 'fail':
+            return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': '',
+                    'header': {'User-Agent': UA}, 'format': '',
+                    'msg': '详情加载失败: ' + (self._diag or '站点不可达')}
+        deadline = time.time() + 7  # hoster 线限时，留时间给番号现查回退
         header = {'User-Agent': UA, 'Referer': self.host + '/'}
-        data_link = str(id or '').strip()
+        data_link = eid
         url = ''
         try:
             redirect = self._resolve_hoster(data_link, deadline)
@@ -493,6 +762,11 @@ class Spider(_BaseSpider):
             return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': url,
                     'header': header,
                     'format': 'application/x-mpegURL' if '.m3u8' in url else 'video/mp4'}
+        # hoster 线抠不到/流不可达：有番号先现查直链，再考虑嗅探兜底
+        if self._last_code:
+            r = self._play_by_code(self._last_code)
+            if r.get('url'):
+                return r
         # 兜底：hoster 页交壳嗅探
         fallback = ''
         try:
