@@ -3184,6 +3184,15 @@
     "dataKey": "1234567887654321",
     "dataIv": "1234567887654321"
    }
+  },
+  {
+   "key": "Glimmer-Sehuatang",
+   "name": "[测试]色花堂-G",
+   "type": 3,
+   "api": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/py/sehuatang.py",
+   "searchable": 1,
+   "quickSearch": 1,
+   "filterable": 1
   }
  ],
  "spider": "https://s1.tuoguanyun.cn/autoupload/f/0s7l7/20261224/MCc2/0X0/easy12.25-1.png;md5;6292597d4be16b66ff61ecb387b64713"
