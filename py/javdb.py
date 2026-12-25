@@ -17,6 +17,11 @@
 # 首页list（403时为诊断条目，非空）、header dict、localProxy四项。只GET公开内容。
 # 2026-12-25 抗超时：现查探活验首分片、主线优先720备线优先480（code2:/kw2:，
 # 备线反序 MissAV 域名）；详情字段按 panel-block strong 标签解析防串位。
+# 2026-12-25 合并外来版长处：域名池更新 javdb586~580+javdb.com（我方探活
+# 586/585/584 及旧域名均超时，非403；壳里网络为准）、栏目/筛选扩充（热门榜/
+# 演员/片商/系列/标签 folder 栏目，AI 与无码破解不收）、folder 详情作品列表
+# 直达番号现查、相关推荐线、over18/locale cookie。外来版无 list/无现查/
+# localProxy 三项/total 假数/无敏感过滤等倒退项不吸收。
 import sys, re, json, time, gzip, zlib, html as _html
 import urllib.request, urllib.parse, urllib.error
 try:
@@ -34,22 +39,73 @@ BAD = re.compile(r'loli|preteen|underage|schoolgirl|student|teacher|incest|rape|
                  r'学生|學生|偷拍|流出|强奸|強姦|乱伦|亂倫|近親|近亲', re.I)
 
 class Spider(_BaseSpider):
-    HOSTS = ['https://javdb.com', 'https://javdb582.com', 'https://javdb581.com',
-             'https://javdb580.com', 'https://javdb575.com', 'https://javdb570.com']
+    HOSTS = ['https://javdb586.com', 'https://javdb585.com', 'https://javdb584.com',
+             'https://javdb583.com', 'https://javdb582.com', 'https://javdb581.com',
+             'https://javdb580.com', 'https://javdb.com']
     CLASSES = [
         {'type_id': 'censored', 'type_name': '有码'},
         {'type_id': 'uncensored', 'type_name': '无码'},
         {'type_id': 'western', 'type_name': '欧美'},
         {'type_id': 'fc2', 'type_name': 'FC2'},
+        {'type_id': 'cnsub', 'type_name': '中文字幕'},
         {'type_id': 'rankings', 'type_name': '排行榜'},
+        {'type_id': 'rank:daily', 'type_name': '今日热门'},
+        {'type_id': 'rank:weekly', 'type_name': '本周热门'},
+        {'type_id': 'rank:monthly', 'type_name': '本月热门'},
+        {'type_id': 'rank:playback', 'type_name': '热播榜'},
+        {'type_id': 'rank:top', 'type_name': 'TOP250'},
         {'type_id': 'censored:download', 'type_name': '有码·可下载'},
-        {'type_id': 'censored:cnsub', 'type_name': '有码·中字'},
         {'type_id': 'uncensored:download', 'type_name': '无码·可下载'},
         {'type_id': 'fc2:download', 'type_name': 'FC2·可下载'},
         {'type_id': 'western:download', 'type_name': '欧美·可下载'},
+        {'type_id': 'dir:/rankings/actors?t=censored', 'type_name': '演员榜(有码)'},
+        {'type_id': 'dir:/rankings/actors?t=uncensored', 'type_name': '演员榜(无码)'},
+        {'type_id': 'dir:/actors/censored', 'type_name': '有码演员'},
+        {'type_id': 'dir:/actors/uncensored', 'type_name': '无码演员'},
+        {'type_id': 'dir:/actors/western', 'type_name': '欧美演员'},
+        {'type_id': 'dir:/makers', 'type_name': '有码片商'},
+        {'type_id': 'dir:/makers/uncensored', 'type_name': '无码片商'},
+        {'type_id': 'dir:/makers/western', 'type_name': '欧美片商'},
+        {'type_id': 'dir:/series', 'type_name': '有码系列'},
+        {'type_id': 'dir:/series/uncensored', 'type_name': '无码系列'},
+        {'type_id': 'dir:/series/western', 'type_name': '欧美系列'},
+        {'type_id': 'dir:/tags?c2=1', 'type_name': '标签(有码)'},
+        {'type_id': 'dir:/tags?c5=1', 'type_name': '标签(无码)'},
+        {'type_id': 'dir:/tags?c2=1&c10=1', 'type_name': '标签(欧美)'},
     ]
     ROUTES = {'censored': '/', 'uncensored': '/uncensored', 'western': '/western',
-              'fc2': '/fc2', 'rankings': '/rankings/movies'}
+              'fc2': '/fc2', 'rankings': '/rankings/movies',
+              'cnsub': '/?vft=1&vst=2'}
+    _COMMON_FILTERS = [
+        {'key': 'vft', 'name': '类型', 'value': [
+            {'n': '全部', 'v': ''}, {'n': '有码', 'v': '1'}, {'n': '无码', 'v': '2'},
+            {'n': '欧美', 'v': '3'}, {'n': 'FC2', 'v': '4'}]},
+        {'key': 'vst', 'name': '状态', 'value': [
+            {'n': '全部', 'v': ''}, {'n': '可下载', 'v': '1'}, {'n': '含字幕', 'v': '2'},
+            {'n': '含短評', 'v': '3'}]},
+        {'key': 'sort', 'name': '排序', 'value': [
+            {'n': '默认', 'v': ''}, {'n': '发布日期', 'v': 'release_date'},
+            {'n': '评分', 'v': 'score'}]},
+    ]
+    _RANK_FILTERS = [
+        {'key': 'p', 'name': '周期', 'value': [
+            {'n': '日榜', 'v': 'daily'}, {'n': '周榜', 'v': 'weekly'},
+            {'n': '月榜', 'v': 'monthly'}]},
+        {'key': 't', 'name': '类型', 'value': [
+            {'n': '有码', 'v': 'censored'}, {'n': '无码', 'v': 'uncensored'},
+            {'n': '欧美', 'v': 'western'}, {'n': 'FC2', 'v': 'fc2'}]},
+    ]
+
+    @classmethod
+    def _filters(cls):
+        f = {}
+        for c in cls.CLASSES:
+            tid = c['type_id']
+            if tid.startswith('rank:') or tid == 'rankings':
+                f[tid] = cls._RANK_FILTERS
+            elif not tid.startswith('dir:'):
+                f[tid] = cls._COMMON_FILTERS
+        return f
     MISSAV_HOSTS = ['https://missav.media', 'https://missav.fans']
     CODE_RE = re.compile(r'\b(?:FC2[- ]?PPV[- ]?\d{3,}|[A-Za-z]{2,10}[- ]\d{2,6}|[A-Za-z]{2,10}\d{3,6})\b', re.I)
 
@@ -465,7 +521,8 @@ class Spider(_BaseSpider):
             try:
                 req = urllib.request.Request(url, headers={
                     'User-Agent': UA, 'Accept-Encoding': 'gzip',
-                    'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/'})
+                    'Accept-Language': 'zh-CN,zh;q=0.9', 'Referer': host + '/',
+                    'Cookie': 'over18=1; locale=zh; list_mode=h'})
                 with urllib.request.urlopen(req, timeout=min(5, max(1, deadline - time.time()))) as r:
                     raw = r.read(2 * 1024 * 1024)
                     enc = (r.headers.get('Content-Encoding') or '').lower()
@@ -474,6 +531,9 @@ class Spider(_BaseSpider):
                     txt = raw.decode('utf-8', 'ignore')
                     if 'Just a moment' in txt or 'cf_chl' in txt:
                         raise IOError('CF挑战页')
+                    if 'over18-modal' in txt and 'movie-list' not in txt \
+                            and 'video-meta-panel' not in txt and 'panel-block' not in txt:
+                        raise IOError('over18提示页')
                     if len(txt) < 2000:
                         raise IOError('页面过小 %d' % len(txt))
                     self.host = host
@@ -531,14 +591,65 @@ class Spider(_BaseSpider):
         nums = [int(n) for n in re.findall(r'[?&]page=(\d+)', page)]
         return max(nums) if nums else pg
 
-    def _path(self, tid, pg):
-        base, _, filt = str(tid or 'censored').partition(':')
-        route = self.ROUTES.get(base, '/')
-        q = {}
-        if filt == 'download': q['f'] = 'download'
-        elif filt == 'cnsub': q['f'] = 'cnsub'
+    def _path(self, tid, pg, extend=None):
+        tid = str(tid or 'censored')
+        ext = extend if isinstance(extend, dict) else {}
+        if tid.startswith('dir:'):
+            route = tid[4:]
+        elif tid.startswith('rank:'):
+            kind = tid[5:]
+            route = {'playback': '/rankings/playback', 'top': '/rankings/top'}.get(
+                kind, '/rankings/movies?p=' + kind)
+        else:
+            base, _, filt = tid.partition(':')
+            route = self.ROUTES.get(base, '/')
+            if filt == 'download':
+                route += ('&' if '?' in route else '?') + 'f=download'
+            elif filt == 'cnsub':
+                route += ('&' if '?' in route else '?') + 'f=cnsub'
+        path, _, qs = route.partition('?')
+        q = dict(urllib.parse.parse_qsl(qs, keep_blank_values=True))
+        for k in ('vft', 'vst', 'sort', 'p', 't'):
+            v = ext.get(k)
+            if v is not None and str(v) != '':
+                q[k] = str(v)
         if pg > 1: q['page'] = pg
-        return route + (('?' + urllib.parse.urlencode(q)) if q else '')
+        return path + (('?' + urllib.parse.urlencode(q)) if q else '')
+
+    def _parse_folder_list(self, page, tid):
+        # 演员/片商/系列/标签目录页 → folder 条目，点进 folder 详情看作品列表
+        out, seen = [], set()
+        pats = [r'href="(/actors/[A-Za-z0-9]+)"[^>]*>(.*?)</a>',
+                r'href="(/(?:makers|series|video_codes)/[^"?]+)"[^>]*>(.*?)</a>',
+                r'href="(/tags\?[^"]+)"[^>]*>(.*?)</a>']
+        for pat in pats:
+            for href, block in re.findall(pat, page or '', re.S):
+                href = _html.unescape(href)
+                if href in seen or href.rstrip('/') in ('/makers', '/series', '/actors'):
+                    continue
+                name = ''
+                nm = re.search(r'<strong[^>]*>(.*?)</strong>', block, re.S)
+                if nm: name = self._clean(nm.group(1))
+                if not name:
+                    tm = re.search(r'title="([^"]+)"', block)
+                    if tm: name = self._clean(tm.group(1))
+                if not name:
+                    name = self._clean(re.sub(r'<img[^>]*>', ' ', block))
+                if not name or len(name) > 60 or name in self._NAV_WORDS \
+                        or BAD.search(name):
+                    continue
+                pic = ''
+                pm = re.search(r'<img[^>]+(?:data-src|data-original|src)="([^"]+)"', block)
+                if pm: pic = self._abs(pm.group(1))
+                seen.add(href)
+                out.append({'vod_id': 'folder:' + href, 'vod_name': name,
+                            'vod_pic': pic, 'vod_remarks': '作品列表',
+                            'type_name': 'JavDB', 'vod_tag': 'folder'})
+                if len(out) >= 120:
+                    return out
+            if out:
+                break
+        return out
 
     def homeContent(self, filter=None):
         try:
@@ -546,9 +657,10 @@ class Spider(_BaseSpider):
             lst = self._parse_list(page) if page else []
             if not lst:
                 lst = [self._fail()]
-            return {'class': self.CLASSES, 'filters': {}, 'list': lst}
+            return {'class': self.CLASSES, 'filters': self._filters(), 'list': lst}
         except Exception as e:
-            return {'class': self.CLASSES, 'filters': {}, 'list': [self._fail(str(e))]}
+            return {'class': self.CLASSES, 'filters': self._filters(),
+                    'list': [self._fail(str(e))]}
 
     def homeVideoContent(self):
         try:
@@ -564,13 +676,16 @@ class Spider(_BaseSpider):
         except Exception:
             pg = 1
         try:
-            page = self._get(self._path(tid, pg))
+            page = self._get(self._path(tid, pg, extend))
             if not page:
                 return {'list': [self._fail()], 'page': pg, 'pagecount': pg, 'limit': 24, 'total': 0}
             if '/login' in page[:5000] and 'movie-list' not in page:
                 return {'list': [self._fail('该栏目要求登录（无码/演员页限制），有码栏目可看')],
                         'page': pg, 'pagecount': pg, 'limit': 24, 'total': 0}
-            lst = self._parse_list(page)
+            if str(tid).startswith('dir:'):
+                lst = self._parse_folder_list(page, tid) or self._parse_list(page)
+            else:
+                lst = self._parse_list(page)
             if not lst:
                 return {'list': [self._fail('列表为空，页面结构可能已改版')],
                         'page': pg, 'pagecount': pg, 'limit': 24, 'total': 0}
@@ -643,13 +758,59 @@ class Spider(_BaseSpider):
                 return text
         return ''
 
+    def _detail_folder(self, path):
+        # 演员/片商/系列/标签/清单作品列表：集直接走番号/关键词现查双线
+        page = self._get(path)
+        if not page:
+            return {'list': [dict(self._fail(), vod_play_from='JavDB',
+                                  vod_play_url='重试$diag:fail')]}
+        name = ''
+        nm = re.search(r'class="actor-section-name[^"]*"[^>]*>(.*?)</', page, re.S)
+        if nm: name = self._clean(nm.group(1))
+        if not name:
+            tm = re.search(r'class="current-title"[^>]*>(.*?)</', page, re.S)
+            if tm: name = self._clean(tm.group(1))
+        if not name:
+            tm = re.search(r'<title>(.*?)</title>', page, re.S)
+            name = self._clean(tm.group(1)).split('|')[0].strip() if tm else path
+        pic = ''
+        pm = re.search(r'property="og:image"[^>]+content="([^"]+)"', page)
+        if pm: pic = self._abs(pm.group(1))
+        videos = [v for v in self._parse_list(page) if not BAD.search(v['vod_name'])]
+        eps, eps2 = [], []
+        for v in videos[:60]:
+            label = self._ep(v['vod_name'])
+            code = self._code_of(v['vod_name'])
+            if code:
+                eps.append(label + '$code:' + code)
+                eps2.append(label + '$code2:' + code)
+            else:
+                kw = self._keywords(v['vod_name'])
+                if kw:
+                    eps.append(label + '$kw:' + urllib.parse.quote(kw))
+                    eps2.append(label + '$kw2:' + urllib.parse.quote(kw))
+        if not eps:
+            eps = ['暂无可播作品$diag:fail']; eps2 = eps
+        vod = {'vod_id': 'folder:' + path, 'vod_name': name or path,
+               'vod_pic': pic, 'vod_remarks': '作品列表 %d' % len(videos),
+               'vod_content': name or path, 'type_name': 'JavDB',
+               'vod_play_from': '番号现查$$$番号备线',
+               'vod_play_url': '#'.join(eps) + '$$$' + '#'.join(eps2)}
+        return {'list': [vod]}
+
     def detailContent(self, ids):
         try:
             if isinstance(ids, (list, tuple)):
                 vid = str(ids[0]) if ids else ''
             else:
                 vid = str(ids or '')
-            vid = vid.strip().split('/')[-1]
+            vid = vid.strip()
+            if vid.startswith('folder:'):
+                return self._detail_folder(vid[7:])
+            if re.match(r'^/(actors|makers|series|video_codes|lists)/', vid) \
+                    or vid.startswith('/tags'):
+                return self._detail_folder(vid)
+            vid = vid.split('/')[-1]
             meta = self._meta.get(vid, {})
             if vid == 'fail' or not vid:
                 return {'list': [dict(self._fail(), vod_play_from='JavDB',
@@ -762,6 +923,28 @@ class Spider(_BaseSpider):
                     urls.append(kw + '$kw:' + urllib.parse.quote(kw))
                     lines.append('关键词备线')
                     urls.append(kw + '备线$kw2:' + urllib.parse.quote(kw))
+            # 相关推荐（你可能也喜歡）：集走番号/关键词现查，敏感标题过滤
+            ridx = page.find('你可能也喜歡')
+            if ridx < 0: ridx = page.find('你可能也喜欢')
+            if ridx >= 0:
+                rel_eps, seen_r = [], set()
+                for rv in self._parse_list(page[ridx:ridx + 30000]):
+                    if rv['vod_id'] == vid or rv['vod_id'] in seen_r:
+                        continue
+                    seen_r.add(rv['vod_id'])
+                    rcode = self._code_of(rv['vod_name'])
+                    if rcode:
+                        rel_eps.append(self._ep(rv['vod_name']) + '$code:' + rcode)
+                    else:
+                        rkw = self._keywords(rv['vod_name'])
+                        if rkw:
+                            rel_eps.append(self._ep(rv['vod_name']) + '$kw:' +
+                                           urllib.parse.quote(rkw))
+                    if len(rel_eps) >= 12:
+                        break
+                if rel_eps:
+                    lines.append('相关推荐')
+                    urls.append('#'.join(rel_eps))
             if not lines:
                 lines.append('诊断')
                 urls.append('无磁力且无番号$diag:' + vid)
