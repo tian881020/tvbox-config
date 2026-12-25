@@ -15,6 +15,8 @@
 # 动漫栏目不收。骨架：继承 base.spider 三级导入、移动UA、单请求5秒/总时限12秒、
 # 失败条目带原因、失败不缓存、vod_id只存站内id、gzip、extend镜像、快照栏目+
 # 首页list（403时为诊断条目，非空）、header dict、localProxy四项。只GET公开内容。
+# 2026-12-25 抗超时：现查探活验首分片、主线优先720备线优先480（code2:/kw2:，
+# 备线反序 MissAV 域名）；详情字段按 panel-block strong 标签解析防串位。
 import sys, re, json, time, gzip, zlib, html as _html
 import urllib.request, urllib.parse, urllib.error
 try:
@@ -167,13 +169,15 @@ class Spider(_BaseSpider):
         slugs.sort(key=lambda x: 0 if re.match(r'^[a-z]{2,}-\d{2,}', x) else 1)
         return slugs
 
-    def _play_by_keyword(self, kw):
+    def _play_by_keyword(self, kw, alt=False):
         kw = self._clean(kw)
         if not kw or BAD.search(kw):
             return {'parse':0,'jx':0,'playUrl':'','url':'','header':{'User-Agent':UA},'format':'','msg':'无番号且无可用关键词，无法现查'}
         deadline = time.time() + 12; errs = []
         variants = self._kw_variants(kw)
-        for host in self.MISSAV_HOSTS:
+        hosts = list(reversed(self.MISSAV_HOSTS)) if alt else self.MISSAV_HOSTS
+        pref = self._Q_ALT if alt else self._Q_MAIN
+        for host in hosts:
             if time.time() >= deadline: break
             host_ok = False
             for var in variants:
@@ -194,8 +198,9 @@ class Spider(_BaseSpider):
                         page = self._missav_get(host, '/cn/' + slug, deadline)
                     except Exception:
                         continue
-                    for u in self._missav_sources(page):
-                        if time.time() < deadline and self._probe(u):
+                    for u in self._expand_sources(self._missav_sources(page), deadline,
+                                                   host + '/cn/' + slug, pref):
+                        if time.time() < deadline and self._probe(u, deadline, host + '/cn/' + slug):
                             return {'parse':0,'jx':0,'playUrl':'','url':u,
                                     'header':{'User-Agent':UA,'Referer':host+'/cn/'+slug},
                                     'format':'application/x-mpegURL'}
@@ -248,14 +253,93 @@ class Spider(_BaseSpider):
         if not found:
             mm = re.search(r'surrit[^\s\"\']*?/([0-9a-f-]{36})/', page or '')
             if mm: found.append('https://surrit.mrstcdn.store/%s/playlist.m3u8' % mm.group(1))
-        found.sort(key=lambda u: (0 if '/1080p/' in u else 1 if '/720p/' in u else 2))
+        found.sort(key=lambda u: self._quality_rank(u, self._Q_MAIN))
         return found
 
-    def _probe(self, url):
+    _Q_MAIN = ('720p', '480p', '360p', '240p', '1080p')
+    _Q_ALT = ('480p', '360p', '240p', '720p', '1080p')
+
+    def _quality_rank(self, url, pref):
+        # 清晰度写法两种：/720p/ 与 /1280x720/，统一抽高度比对
+        u = str(url or '').lower()
+        m = re.search(r'(?:x|/)(\d{3,4})p?(?:/|$)', u)
+        height = int(m.group(1)) if m else 0
+        for i, q in enumerate(pref):
+            if height == int(q[:-1]):
+                return i
+        return len(pref)  # master playlist / 未知清晰度排最后
+
+    def _fetch_text(self, url, deadline, referer=None, limit=262144):
+        left = 4.0
+        if deadline:
+            left = min(4.0, deadline - time.time())
+            if left <= 0.3:
+                return '', ''
+        headers = {'User-Agent': UA}
+        if referer:
+            headers['Referer'] = referer
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Range': 'bytes=0-1023'})
-            with urllib.request.urlopen(req, timeout=5) as r:
-                return b'#EXTM3U' in r.read(1024)
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers),
+                                        timeout=left) as r:
+                return r.geturl(), r.read(limit).decode('utf-8', 'ignore')
+        except Exception:
+            return '', ''
+
+    def _expand_sources(self, sources, deadline, referer, pref):
+        # master playlist 展开各清晰度 variant，与直达清晰度 playlist 合并去重后按偏好排序
+        out = []
+        have_pref = any(self._quality_rank(u, pref) == 0 for u in sources)
+        for u in sources:
+            if self._quality_rank(u, pref) < len(pref):
+                if u not in out:
+                    out.append(u)
+                continue
+            if have_pref:
+                if u not in out:
+                    out.append(u)
+                continue  # 已有首选清晰度直达，不必展开 master 省时限
+            final, txt = self._fetch_text(u, deadline, referer)
+            if '#EXTM3U' in txt:
+                for line in txt.splitlines():
+                    line = line.strip()
+                    if line and not line.startswith('#'):
+                        v = urllib.parse.urljoin(final or u, line)
+                        if '.m3u8' in v and v not in out:
+                            out.append(v)
+            if u not in out:
+                out.append(u)  # master 本身保留兜底（播放器自适应码率）
+        out.sort(key=lambda u: self._quality_rank(u, pref))
+        return out
+
+    def _probe(self, url, deadline=None, referer=None):
+        # 验 playlist 是真 m3u8 且首分片可达（只验 playlist 会放行流域名超时）
+        final, txt = self._fetch_text(url, deadline, referer)
+        if '#EXTM3U' not in txt:
+            return False
+        entries = [l.strip() for l in txt.splitlines()
+                   if l.strip() and not l.startswith('#')]
+        if not entries:
+            return False
+        first = urllib.parse.urljoin(final or url, entries[0])
+        if '.m3u8' in first:
+            # master：取偏好清晰度 variant 再验其首分片
+            pref = self._Q_MAIN
+            variants = sorted((urllib.parse.urljoin(final or url, e) for e in entries),
+                              key=lambda u: self._quality_rank(u, pref))
+            return self._probe(variants[0], deadline, referer)
+        left = 4.0
+        if deadline:
+            left = min(4.0, deadline - time.time())
+            if left <= 0.3:
+                return False
+        headers = {'User-Agent': UA, 'Range': 'bytes=0-1023'}
+        if referer:
+            headers['Referer'] = referer
+        try:
+            with urllib.request.urlopen(urllib.request.Request(first, headers=headers),
+                                        timeout=left) as r:
+                body = r.read(1024)
+                return r.status in (200, 206) and len(body) > 0
         except Exception:
             return False
 
@@ -286,7 +370,7 @@ class Spider(_BaseSpider):
         parts = str(slug or '').split('-')
         return len(parts) > 2 and self._norm_code('-'.join(parts[:2])) == norm
 
-    def _play_by_code(self, code):
+    def _play_by_code(self, code, alt=False):
         code = self._code_of(code) or str(code or '').strip().upper()
         deadline = time.time() + 12
         errs = []
@@ -305,14 +389,17 @@ class Spider(_BaseSpider):
                            re.sub(r'[^A-Za-z0-9]', '', v).upper() in flat
                            for v in variants):
                     return None
-            for u in self._missav_sources(page):
-                if time.time() < deadline and self._probe(u):
+            pref = self._Q_ALT if alt else self._Q_MAIN
+            for u in self._expand_sources(self._missav_sources(page), deadline,
+                                           host + '/cn/' + slug, pref):
+                if time.time() < deadline and self._probe(u, deadline, host + '/cn/' + slug):
                     return {'parse': 0, 'jx': 0, 'playUrl': '', 'url': u,
                             'header': {'User-Agent': UA, 'Referer': host + '/cn/' + slug},
                             'format': 'application/x-mpegURL'}
             return False  # 对版但无可播直链
 
-        for host in self.MISSAV_HOSTS:
+        hosts = list(reversed(self.MISSAV_HOSTS)) if alt else self.MISSAV_HOSTS
+        for host in hosts:
             if time.time() >= deadline: break
             netloc = urllib.parse.urlparse(host).netloc
             host_ok = False
@@ -513,14 +600,47 @@ class Spider(_BaseSpider):
         except Exception as e:
             return {'list': [self._fail(str(e))], 'page': pg, 'pagecount': pg, 'limit': 24, 'total': 0}
 
-    def _field(self, page, names):
+    _NAV_WORDS = {'有碼', '有码', '無碼', '无码', '歐美', '欧美', 'FC2', '排行榜',
+                  '番號', '番号', '日期', '時長', '时长', '導演', '导演', '片商',
+                  '系列', '類別', '类别', '演員', '演员', '發行', '发行'}
+
+    def _panel_fields(self, page):
+        # JavDB 详情 panel-block: <div class="panel-block"><strong>標籤:</strong> value/链接</div>
+        # 只认 panel-block 内的 strong 标签，避免导航词与相邻字段串位
+        fields = {}
+        for block in re.split(r'class="panel-block"', page or '')[1:]:
+            seg = block[:3000]
+            lm = re.search(r'<strong[^>]*>(.*?)</strong>', seg, re.S)
+            if not lm:
+                continue
+            label = self._clean(lm.group(1)).rstrip(':：').strip()
+            if not label or label in fields:
+                continue
+            rest = seg[lm.end():]
+            # value 区到本 panel-block 结束（下一个 panel-block 已被 split 切开）
+            rest = re.split(r'</div>\s*<div', rest)[0]
+            vm = re.search(r'class="value"[^>]*>(.*)', rest, re.S)
+            if vm:
+                rest = vm.group(1)  # 只取 value 区
+            rest = re.sub(r'<a[^>]*copy-to-clipboard[^>]*>.*?</a>', ' ', rest, flags=re.S)
+            links = [(_html.unescape(h), self._clean(t))
+                     for h, t in re.findall(r'href="([^"]+)"[^>]*>(.*?)</a>', rest, re.S)]
+            links = [(h, t) for h, t in links if t and t not in self._NAV_WORDS]
+            text = self._clean(re.sub(r'[♀♂]', ' ', rest))
+            fields[label] = (text, links)
+        return fields
+
+    def _field(self, page, names, fields=None):
+        fields = fields if fields is not None else self._panel_fields(page)
         for name in names:
-            m = re.search(re.escape(name) + r'\s*[:：]?\s*</strong>\s*<span[^>]*>(.*?)</span>', page, re.S)
-            if not m:
-                m = re.search(re.escape(name) + r'[^<]*</[^>]+>\s*(?:<[^>]+>)*([^<]+)', page)
-            if m:
-                v = self._clean(m.group(1))
-                if v: return v
+            item = fields.get(name)
+            if not item:
+                continue
+            text, links = item
+            if links:
+                return ' '.join(t for _, t in links)
+            if text and text not in self._NAV_WORDS:
+                return text
         return ''
 
     def detailContent(self, ids):
@@ -543,13 +663,15 @@ class Spider(_BaseSpider):
                 code = self._code_of(meta.get('vod_name', ''))
                 vod['vod_content'] = '详情加载失败: ' + self._last_err + ('；已带番号线现查' if code else '；列表标题无番号')
                 if code:
-                    vod['vod_play_from'] = '番号现查'
-                    vod['vod_play_url'] = code + '$code:' + code
+                    vod['vod_play_from'] = '番号现查$$$番号备线'
+                    vod['vod_play_url'] = (code + '$code:' + code + '$$$' +
+                                           code + '备线$code2:' + code)
                 else:
                     kw = self._keywords(meta.get('vod_name', ''))
                     if kw:
-                        vod['vod_play_from'] = '关键词现查'
-                        vod['vod_play_url'] = kw + '$kw:' + urllib.parse.quote(kw)
+                        vod['vod_play_from'] = '关键词现查$$$关键词备线'
+                        vod['vod_play_url'] = (kw + '$kw:' + urllib.parse.quote(kw) + '$$$' +
+                                               kw + '备线$kw2:' + urllib.parse.quote(kw))
                     else:
                         vod['vod_play_from'] = '诊断'
                         vod['vod_play_url'] = '无番号无法现查$diag:' + vid
@@ -568,14 +690,29 @@ class Spider(_BaseSpider):
             if not pm:
                 pm = re.search(r'property="og:image"[^>]+content="([^"]+)"', page)
             if pm: pic = self._abs(pm.group(1))
+            fields = self._panel_fields(page)
             actors = []
-            for am in re.finditer(r'href="/actors/[^"]+"[^>]*>([^<]+)</a>', page):
-                a = self._clean(am.group(1))
-                if a and a not in actors: actors.append(a)
+            for label in ('演員', '演员'):
+                for href, t in fields.get(label, ('', []))[1]:
+                    if '/actors/' in href and t not in actors and not BAD.search(t):
+                        actors.append(t)
+            if not actors:
+                for am in re.finditer(r'href="/actors/[^"]+"[^>]*>([^<]+)</a>', page):
+                    a = self._clean(am.group(1))
+                    if a and a not in actors and a not in self._NAV_WORDS \
+                            and not BAD.search(a):
+                        actors.append(a)
             tags = []
-            for gm in re.finditer(r'href="/tags\?[^"]+"[^>]*>([^<]+)</a>', page):
-                g = self._clean(gm.group(1))
-                if g and g not in tags and not BAD.search(g): tags.append(g)
+            for label in ('類別', '类别'):
+                for href, t in fields.get(label, ('', []))[1]:
+                    if '/tags' in href and t not in tags and not BAD.search(t):
+                        tags.append(t)
+            if not tags:
+                for gm in re.finditer(r'href="/tags\?[^"]+"[^>]*>([^<]+)</a>', page):
+                    g = self._clean(gm.group(1))
+                    if g and g not in tags and g not in self._NAV_WORDS \
+                            and not BAD.search(g):
+                        tags.append(g)
             magnets = []
             mm = re.search(r'id="magnets-content"(.*?)(?:</div>\s*</div>|$)', page, re.S)
             seg = mm.group(1) if mm else page
@@ -616,11 +753,15 @@ class Spider(_BaseSpider):
             if code:
                 lines.append('番号现查')
                 urls.append(code + '$code:' + code)
+                lines.append('番号备线')
+                urls.append(code + '备线$code2:' + code)
             else:
                 kw = self._keywords(title, actors)
                 if kw:
                     lines.append('关键词现查')
                     urls.append(kw + '$kw:' + urllib.parse.quote(kw))
+                    lines.append('关键词备线')
+                    urls.append(kw + '备线$kw2:' + urllib.parse.quote(kw))
             if not lines:
                 lines.append('诊断')
                 urls.append('无磁力且无番号$diag:' + vid)
@@ -651,8 +792,12 @@ class Spider(_BaseSpider):
         try:
             eid = str(id or '')
             header = {'User-Agent': UA, 'Referer': self.host + '/'}
+            if eid.startswith('code2:'):
+                return self._play_by_code(eid[6:], alt=True)
             if eid.startswith('code:'):
                 return self._play_by_code(eid[5:])
+            if eid.startswith('kw2:'):
+                return self._play_by_keyword(urllib.parse.unquote(eid[4:]), alt=True)
             if eid.startswith('kw:'):
                 return self._play_by_keyword(urllib.parse.unquote(eid[3:]))
             if eid.startswith('diag:'):
