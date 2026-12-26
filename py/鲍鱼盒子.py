@@ -290,64 +290,107 @@ class Spider(BaseSpider):
         pagecount = max(1, (total + 19) // 20) if total else (page + 1 if len(videos) >= 15 else page)
         return {"list": videos, "page": page, "pagecount": pagecount, "limit": 20, "total": total or len(videos)}
 
-    def _caiji_lines(self, name):
-        # 原线HLS key为伪串标准播放器解不了(Container Malformed), 用采集站同片补线
-        lines = []
-        try:
-            m = re.search(r"([A-Za-z]{2,6})[-_ ]?(\d{2,4})", name or "")
-            wd = (m.group(1) + m.group(2)) if m else re.sub(r"[^\w\u4e00-\u9fff]", "", name or "")[:12]
-            if not wd:
-                return lines
-            api = "http://xingba111.com/api.php/provide/vod/at/json?ac=list&wd=" + urllib.parse.quote(wd)
-            req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Referer": "https://xingba111.com/"})
+    _CAIJI = ("http://xingba111.com", "https://155api.com")
+
+    def _caiji_get(self, url):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Accept-Encoding": "gzip"})
+        raw = b""
+        for _ in range(2):
             try:
-                with self._opener.open(req, timeout=5) as resp:
+                opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=self._ctx))
+                with opener.open(req, timeout=4) as resp:
                     raw = resp.read()
+                if raw: break
             except Exception as e:
                 raw = getattr(e, "partial", b"") or b""
-            if raw[:2] == b"\x1f\x8b":
-                try: raw = gzip.decompress(raw)
-                except Exception: pass
-            obj = json.loads(raw.decode("utf-8", "ignore"))
-            norm = lambda s: re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", (s or "").lower())
-            target, code = norm(name), norm(wd)
-            scored = []
-            for it in obj.get("list") or []:
-                vn = it.get("vod_name") or ""
-                if self._bad(vn):
-                    continue
+                if raw: break
+        if raw[:2] == b"\x1f\x8b":
+            try: raw = gzip.decompress(raw)
+            except Exception: pass
+        return json.loads(raw.decode("utf-8", "ignore"))
+
+    def _caiji_lines(self, name):
+        # 原线HLS key为伪串标准播放器解不了(Container Malformed), 多采集站同片补线
+        lines = []
+        try:
+            norm = lambda x: re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", (x or "").lower())
+            target = norm(name)
+            if len(target) < 4:
+                return lines
+            queries = []
+            m = re.search(r"([A-Za-z]{2,6})[-_ ]?(\d{2,4})", name or "")
+            code = norm(m.group(1) + m.group(2)) if m else ""
+            if code: queries.append(code)
+            segs = [norm(x) for x in re.split(r"[，。！？、；：,.!?;:\s\-—_~·/\\|()（）【】\[\]]+", name or "")]
+            segs = [x for x in segs if len(x) >= 4]
+            segs.sort(key=lambda x: -len(x))
+            for x in segs[:3]:
+                queries.append(x[:14])
+            if segs: queries.append(segs[-1][:14])
+            queries.append(target[:12])
+            # 短分片: 长标题在采集站常被改写, 用4-6字片段搜
+            for i in range(0, min(len(target), 24), 6):
+                queries.append(target[i:i+6])
+            queries = list(dict.fromkeys([q for q in queries if len(q) >= 4]))[:8]
+            tgrams = set(target[i:i+2] for i in range(len(target)-1))
+            def score(vn):
                 nn = norm(vn)
-                score = 0
-                if code and code in nn: score += 50
-                if nn and nn in target: score += 40
-                if target and target in nn: score += 40
-                # 中文二字组重合
-                grams = set(target[i:i+2] for i in range(len(target)-1))
-                score += sum(1 for g in grams if g in nn)
-                if it.get("vod_id"):
-                    scored.append((score, str(it["vod_id"])))
-            scored.sort(key=lambda x: -x[0])
-            ids = [i for score, i in scored if score >= 45][:3]
-            if ids:
-                api2 = "http://xingba111.com/api.php/provide/vod/at/json?ac=detail&ids=" + ",".join(ids)
-                req2 = urllib.request.Request(api2, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Referer": "https://xingba111.com/"})
+                if len(nn) < 4: return 0
+                if code and code in nn: return 100
+                if nn in target or target in nn: return 90
+                grams = set(nn[i:i+2] for i in range(len(nn)-1))
+                common = len(tgrams & grams)
+                dice = 2.0 * common / (len(tgrams) + len(grams)) if grams else 0
+                # 防错片: 共同二字组太少不算
+                return dice * 100 if common >= 3 else 0
+            cands = []  # (score, site, vod_id)
+            def search(args):
+                site, q = args
                 try:
-                    with self._opener.open(req2, timeout=5) as resp:
-                        raw2 = resp.read()
-                except Exception as e:
-                    raw2 = getattr(e, "partial", b"") or b""
-                obj2 = json.loads(raw2.decode("utf-8", "ignore"))
-                for it in obj2.get("list") or []:
-                    pu = (it.get("vod_play_url") or "").replace("\\/", "/")
-                    for part in pu.split("#"):
-                        if "$" in part:
-                            u = part.split("$", 1)[1].strip()
-                            if u.startswith("http") and ".m3u8" in u and u not in lines:
-                                lines.append(u)
-                            break
+                    obj = self._caiji_get(site + "/api.php/provide/vod/at/json?ac=list&wd=" + urllib.parse.quote(q))
+                    out = []
+                    for it in obj.get("list") or []:
+                        vn = it.get("vod_name") or ""
+                        if self._bad(vn) or not it.get("vod_id"): continue
+                        sc = score(vn)
+                        if sc >= 25: out.append((sc, site, str(it["vod_id"])))
+                    return out
+                except Exception:
+                    return []
+            jobs = [(site, q) for site in self._CAIJI for q in queries]
+            with __import__("concurrent.futures").futures.ThreadPoolExecutor(max_workers=16) as ex:
+                for out in ex.map(search, jobs):
+                    cands.extend(out)
+            cands.sort(key=lambda x: -x[0])
+            picked, seen = [], set()
+            for sc, site, vid in cands:
+                if (site, vid) in seen: continue
+                seen.add((site, vid)); picked.append((sc, site, vid))
+                if len(picked) >= 4: break
+            def detail(args):
+                sc, site, vid = args
+                try:
+                    obj = self._caiji_get(site + "/api.php/provide/vod/at/json?ac=detail&ids=" + vid)
+                    urls = []
+                    for it in obj.get("list") or []:
+                        if self._bad(it.get("vod_name") or ""): continue
+                        for group in (it.get("vod_play_url") or "").replace("\\/", "/").split("$$$"):
+                            for part in group.split("#"):
+                                if "$" in part:
+                                    u = part.split("$", 1)[1].strip()
+                                    if u.startswith("http") and ".m3u8" in u:
+                                        urls.append(u); break
+                    return urls
+                except Exception:
+                    return []
+            if picked:
+                with __import__("concurrent.futures").futures.ThreadPoolExecutor(max_workers=4) as ex:
+                    for urls in ex.map(detail, picked):
+                        for u in urls:
+                            if u not in lines: lines.append(u)
+            return lines[:4]
         except Exception:
-            pass
-        return lines
+            return lines
 
     def detailContent(self, ids):
         vid = re.sub(r"\D", "", str(ids[0] if isinstance(ids, (list, tuple)) and ids else ids or ""))
