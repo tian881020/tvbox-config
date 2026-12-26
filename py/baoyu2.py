@@ -1,6 +1,7 @@
 # coding=utf-8
 # //@name:鲍鱼盒子
-# //@version:1.3-fix
+# //@version:1.4-fast
+# 优化: 详情补线分阶段并行+硬截止2.6s, ac=detail直出播放地址免二次详情, 无重试快速失败, 名称/补线缓存, 与详情接口重叠
 # 修复: init不联网(懒登录), 首页快照秒开带列表, 单请求5s, gzip, 失败显示原因, 栏目去重, 强过滤
 # //@desc: 逆向自 鲍鱼盒子_5.0.10 Flutter。HLS 为 AES-128，key.key 返回伪路径串（非标准16字节），
 #         标准播放器可能仍无法解；本版展开主清单+代理改写相对 ts。个人研究用。
@@ -42,6 +43,9 @@ _SNAP="eNqlWFlv49YV/iuBgb5FMVeR1NsgQIG0SNGHYPpQBIXWqdtxPLDdJkEwgChZsiRrseVFkq3xL
 
 
 class Spider(BaseSpider):
+    _caiji_cache = {}
+    _name_cache = {}
+    _info_cache = {}
     def getName(self):
         return "鲍鱼盒子"
 
@@ -71,6 +75,8 @@ class Spider(BaseSpider):
             except Exception:
                 pass
         self._lock=threading.Lock()
+        # 后台预登录: 不阻塞init, 免首个详情现登录拖慢
+        threading.Thread(target=self._login, daemon=True).start()
 
     def getDependence(self):
         return ""
@@ -168,6 +174,8 @@ class Spider(BaseSpider):
         name = it.get("name") or ""
         if not vid or self._bad(name):
             return None
+        Spider._name_cache[str(vid)] = name
+        Spider._info_cache[str(vid)] = (name, self._fix_pic(it.get("cover") or it.get("vertical_cover") or it.get("img_url") or ""))
         pic = self._fix_pic(it.get("cover") or it.get("vertical_cover") or it.get("img_url") or "")
         remarks = "VIP" if it.get("is_vip") else ""
         dur = it.get("duration")
@@ -188,6 +196,9 @@ class Spider(BaseSpider):
         try:
             snap=json.loads(zlib.decompress(base64.b64decode(_SNAP)).decode("utf-8"))
             snap["list"]=[v for v in snap.get("list",[]) if not self._bad(v.get("vod_name",""))]
+            for v in snap["list"]:
+                Spider._name_cache[str(v.get("vod_id"))]=v.get("vod_name","")
+                Spider._info_cache[str(v.get("vod_id"))]=(v.get("vod_name",""), v.get("vod_pic",""))
             threading.Thread(target=self._refresh_home,daemon=True).start()
             return {"class":snap.get("class",[]),"filters":{},"list":snap.get("list",[])}
         except Exception as e:
@@ -292,46 +303,46 @@ class Spider(BaseSpider):
 
     _CAIJI = ("http://xingba111.com", "https://155api.com")
 
-    def _caiji_get(self, url):
+    def _caiji_get(self, url, timeout=1.4):
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Accept-Encoding": "gzip"})
-        raw = b""
-        for _ in range(2):
-            try:
-                opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=self._ctx))
-                with opener.open(req, timeout=4) as resp:
-                    raw = resp.read()
-                if raw: break
-            except Exception as e:
-                raw = getattr(e, "partial", b"") or b""
-                if raw: break
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=self._ctx))
+        with opener.open(req, timeout=timeout) as resp:
+            raw = resp.read()
         if raw[:2] == b"\x1f\x8b":
-            try: raw = gzip.decompress(raw)
-            except Exception: pass
+            raw = gzip.decompress(raw)
         return json.loads(raw.decode("utf-8", "ignore"))
 
-    def _caiji_lines(self, name):
-        # 原线HLS key为伪串标准播放器解不了(Container Malformed), 多采集站同片补线
+    def _caiji_lines(self, name, deadline=None):
+        # 原线HLS key伪串解不了; 采集补线. 硬截止: 手机详情总预算3s, 补线最多到deadline
+        if deadline is None:
+            deadline = time.time() + 2.4
+        cache_key = re.sub(r"\s+", "", name or "")
+        if cache_key in Spider._caiji_cache:
+            return list(Spider._caiji_cache[cache_key])
         lines = []
         try:
             norm = lambda x: re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", (x or "").lower())
             target = norm(name)
             if len(target) < 4:
                 return lines
-            queries = []
             m = re.search(r"([A-Za-z]{2,6})[-_ ]?(\d{2,4})", name or "")
             code = norm(m.group(1) + m.group(2)) if m else ""
-            if code: queries.append(code)
             segs = [norm(x) for x in re.split(r"[，。！？、；：,.!?;:\s\-—_~·/\\|()（）【】\[\]]+", name or "")]
-            segs = [x for x in segs if len(x) >= 4]
-            segs.sort(key=lambda x: -len(x))
-            for x in segs[:3]:
-                queries.append(x[:14])
-            if segs: queries.append(segs[-1][:14])
-            queries.append(target[:12])
-            # 短分片: 长标题在采集站常被改写, 用4-6字片段搜
-            for i in range(0, min(len(target), 24), 6):
-                queries.append(target[i:i+6])
-            queries = list(dict.fromkeys([q for q in queries if len(q) >= 4]))[:8]
+            segs = sorted([x for x in segs if len(x) >= 4], key=lambda x: -len(x))
+            # 关键词精简: 编号/最长段/标题头/中段, 最多4个
+            # 短分片关键词: 采集站标题常改写, 长词搜不到; 全并行不增加墙钟
+            queries = []
+            if code: queries.append(code)
+            queries.append(target[:6])
+            if len(target) >= 12: queries.append(target[6:12])
+            if len(target) >= 18: queries.append(target[12:18])
+            if segs: queries.append(segs[0][:8])
+            queries = list(dict.fromkeys([q for q in queries if len(q) >= 4]))[:5]
+            extra = []
+            if len(segs) > 1: extra.append(segs[1][:8])
+            if len(target) >= 24: extra.append(target[18:24])
+            extra.append(target[:10])
+            extra = [q for q in dict.fromkeys(extra) if len(q) >= 4 and q not in queries]
             tgrams = set(target[i:i+2] for i in range(len(target)-1))
             def score(vn):
                 nn = norm(vn)
@@ -341,54 +352,68 @@ class Spider(BaseSpider):
                 grams = set(nn[i:i+2] for i in range(len(nn)-1))
                 common = len(tgrams & grams)
                 dice = 2.0 * common / (len(tgrams) + len(grams)) if grams else 0
-                # 防错片: 共同二字组太少不算
                 return dice * 100 if common >= 3 else 0
-            cands = []  # (score, site, vod_id)
+            def extract(it):
+                urls = []
+                for group in (it.get("vod_play_url") or "").replace("\\/", "/").split("$$$"):
+                    for part in group.split("#"):
+                        if "$" in part:
+                            u = part.split("$", 1)[1].strip()
+                            if u.startswith("http") and ".m3u8" in u:
+                                urls.append(u); break
+                return urls
             def search(args):
-                site, q = args
+                site, q, tout = args
                 try:
-                    obj = self._caiji_get(site + "/api.php/provide/vod/at/json?ac=list&wd=" + urllib.parse.quote(q))
+                    # ac=detail&wd 一次带vod_play_url, 免二次详情请求
+                    obj = self._caiji_get(site + "/api.php/provide/vod/at/json?ac=detail&wd=" + urllib.parse.quote(q), timeout=tout)
                     out = []
                     for it in obj.get("list") or []:
                         vn = it.get("vod_name") or ""
-                        if self._bad(vn) or not it.get("vod_id"): continue
+                        if self._bad(vn): continue
                         sc = score(vn)
-                        if sc >= 25: out.append((sc, site, str(it["vod_id"])))
+                        if sc >= 25:
+                            for u in extract(it):
+                                out.append((sc, u))
                     return out
                 except Exception:
                     return []
-            jobs = [(site, q) for site in self._CAIJI for q in queries]
-            with __import__("concurrent.futures").futures.ThreadPoolExecutor(max_workers=16) as ex:
-                for out in ex.map(search, jobs):
-                    cands.extend(out)
-            cands.sort(key=lambda x: -x[0])
-            picked, seen = [], set()
-            for sc, site, vid in cands:
-                if (site, vid) in seen: continue
-                seen.add((site, vid)); picked.append((sc, site, vid))
-                if len(picked) >= 4: break
-            def detail(args):
-                sc, site, vid = args
+            def run_phase(jobs, phase_deadline):
+                found = []
+                if not jobs: return found
+                cf = __import__("concurrent.futures").futures
+                ex = cf.ThreadPoolExecutor(max_workers=min(4, len(jobs)))  # 限并发防采集站限流
                 try:
-                    obj = self._caiji_get(site + "/api.php/provide/vod/at/json?ac=detail&ids=" + vid)
-                    urls = []
-                    for it in obj.get("list") or []:
-                        if self._bad(it.get("vod_name") or ""): continue
-                        for group in (it.get("vod_play_url") or "").replace("\\/", "/").split("$$$"):
-                            for part in group.split("#"):
-                                if "$" in part:
-                                    u = part.split("$", 1)[1].strip()
-                                    if u.startswith("http") and ".m3u8" in u:
-                                        urls.append(u); break
-                    return urls
-                except Exception:
-                    return []
-            if picked:
-                with __import__("concurrent.futures").futures.ThreadPoolExecutor(max_workers=4) as ex:
-                    for urls in ex.map(detail, picked):
-                        for u in urls:
-                            if u not in lines: lines.append(u)
-            return lines[:4]
+                    futs = [ex.submit(search, j) for j in jobs]
+                    remain = max(0.05, phase_deadline - time.time())
+                    try:
+                        for f in cf.as_completed(futs, timeout=remain):
+                            try: found.extend(f.result())
+                            except Exception: pass
+                    except Exception:
+                        pass  # 到截止就走, 慢线程后台自生自灭
+                finally:
+                    ex.shutdown(wait=False)
+                return found
+            # 一阶段: 杏吧全关键词 + 155前2关键词, 单请求1.4s无重试
+            jobs = [(self._CAIJI[0], queries[0], 1.6), (self._CAIJI[1], queries[0], 1.6)]
+            if len(queries) > 1: jobs.append((self._CAIJI[0], queries[1], 1.6))
+            if len(queries) > 3: jobs.append((self._CAIJI[0], queries[3], 1.6))
+            cands = run_phase(jobs, min(deadline, time.time() + 1.7))
+            # 二阶段(仅一阶段无命中): 155重试(常断连)+备用关键词, 不超总截止
+            if not cands and time.time() < deadline - 0.3:
+                jobs2 = [(self._CAIJI[1], queries[0], 1.2)]
+                if len(queries) > 1: jobs2.append((self._CAIJI[1], queries[1], 1.2))
+                if len(queries) > 2: jobs2.append((self._CAIJI[0], queries[2], 1.2))
+                jobs2 += [(self._CAIJI[0], q, 1.2) for q in extra[:1]]
+                cands = run_phase(jobs2, deadline)
+            cands.sort(key=lambda x: -x[0])
+            for sc, u in cands:
+                if u not in lines: lines.append(u)
+                if len(lines) >= 3: break
+            if lines:
+                Spider._caiji_cache[cache_key] = list(lines)
+            return lines
         except Exception:
             return lines
 
@@ -396,7 +421,37 @@ class Spider(BaseSpider):
         vid = re.sub(r"\D", "", str(ids[0] if isinstance(ids, (list, tuple)) and ids else ids or ""))
         if not vid:
             return {"list": []}
-        obj = self._req("GET", "/api/video/detail/%s" % vid)
+        t0 = time.time()
+        deadline = t0 + 2.7
+        hint = Spider._name_cache.get(vid, "")
+        holder = {}
+        th = None
+        if hint and not self._bad(hint):
+            def _run():
+                holder["lines"] = self._caiji_lines(hint, deadline)
+            th = threading.Thread(target=_run, daemon=True)
+            th.start()
+        obj_holder = {}
+        def _fetch():
+            obj_holder["obj"] = self._req("GET", "/api/video/detail/%s" % vid, retry=0)
+        ft = threading.Thread(target=_fetch, daemon=True)
+        ft.start()
+        ft.join(max(0.0, deadline - time.time()))
+        obj = obj_holder.get("obj")
+        if obj is None:
+            # 冷启动登录+接口超截止: 用缓存片名/封面+补线先返回, 原线播放时再取
+            if th is not None:
+                th.join(0.1)
+            caiji = holder.get("lines") or []
+            if hint and not self._bad(hint):
+                pf = ["采集补线%d" % (i + 1) for i in range(len(caiji))] + ["VIP高速"]
+                pu = ["正片$%s" % u for u in caiji] + ["正片$%s" % vid]
+                return {"list": [{"vod_id": vid, "vod_name": hint,
+                    "vod_pic": (Spider._info_cache.get(vid) or ("", ""))[1],
+                    "vod_content": hint, "vod_remarks": "", "vod_actor": "", "vod_area": "",
+                    "vod_play_from": "$$$".join(pf), "vod_play_url": "$$$".join(pu)}]}
+            ft.join(2)
+            obj = obj_holder.get("obj") or {}
         data = obj.get("data") or {}
         video = data.get("video") if isinstance(data, dict) else None
         if not isinstance(video, dict):
@@ -426,7 +481,11 @@ class Spider(BaseSpider):
             play_url.append("试看$%s" % try_url)
         if not play_url:
             play_from, play_url = ["鲍鱼"], ["正片$%s" % vid]
-        caiji = self._caiji_lines(name)
+        if th is not None and re.sub(r"\s+", "", hint) == re.sub(r"\s+", "", name):
+            th.join(max(0.0, deadline - time.time()))
+            caiji = holder.get("lines") or []
+        else:
+            caiji = self._caiji_lines(name, deadline)
         if caiji:
             play_from = ["采集补线%d" % (i + 1) for i in range(len(caiji))] + play_from
             play_url = ["正片$%s" % u for u in caiji] + play_url
