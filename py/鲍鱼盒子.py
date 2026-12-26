@@ -37,7 +37,7 @@ import zlib
 import gzip
 import threading
 
-_SKIP = ("萝莉","幼女","小学生","儿童","未成年","幼幼","女童","小孩","幼齿","偷拍","乱伦","强奸","侵犯","童颜","少女","嫩妹","学生妹","teen","student","step","loli")
+_SKIP = ("萝莉","幼女","小学生","儿童","未成年","幼幼","女童","小孩","幼齿","偷拍","偷窥","暗藏","摄像头","针孔","高中","初中","女生宿舍","女宿舍","寝室","宿舍卫生间","卫生间偷","厕所偷","更衣室偷","洗澡偷","乱伦","强奸","侵犯","童颜","少女","嫩妹","学生妹","teen","student","step","loli","schoolgirl","voyeur")
 _SNAP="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"
 
 
@@ -146,7 +146,8 @@ class Spider(BaseSpider):
 
     @staticmethod
     def _bad(name):
-        return any(k in (name or "") for k in _SKIP)
+        n = (name or "").lower()
+        return any(k in n for k in _SKIP)
 
     @staticmethod
     def _fix_pic(url):
@@ -289,6 +290,65 @@ class Spider(BaseSpider):
         pagecount = max(1, (total + 19) // 20) if total else (page + 1 if len(videos) >= 15 else page)
         return {"list": videos, "page": page, "pagecount": pagecount, "limit": 20, "total": total or len(videos)}
 
+    def _caiji_lines(self, name):
+        # 原线HLS key为伪串标准播放器解不了(Container Malformed), 用采集站同片补线
+        lines = []
+        try:
+            m = re.search(r"([A-Za-z]{2,6})[-_ ]?(\d{2,4})", name or "")
+            wd = (m.group(1) + m.group(2)) if m else re.sub(r"[^\w\u4e00-\u9fff]", "", name or "")[:12]
+            if not wd:
+                return lines
+            api = "http://xingba111.com/api.php/provide/vod/at/json?ac=list&wd=" + urllib.parse.quote(wd)
+            req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Referer": "https://xingba111.com/"})
+            try:
+                with self._opener.open(req, timeout=5) as resp:
+                    raw = resp.read()
+            except Exception as e:
+                raw = getattr(e, "partial", b"") or b""
+            if raw[:2] == b"\x1f\x8b":
+                try: raw = gzip.decompress(raw)
+                except Exception: pass
+            obj = json.loads(raw.decode("utf-8", "ignore"))
+            norm = lambda s: re.sub(r"[^0-9a-z\u4e00-\u9fff]", "", (s or "").lower())
+            target, code = norm(name), norm(wd)
+            scored = []
+            for it in obj.get("list") or []:
+                vn = it.get("vod_name") or ""
+                if self._bad(vn):
+                    continue
+                nn = norm(vn)
+                score = 0
+                if code and code in nn: score += 50
+                if nn and nn in target: score += 40
+                if target and target in nn: score += 40
+                # 中文二字组重合
+                grams = set(target[i:i+2] for i in range(len(target)-1))
+                score += sum(1 for g in grams if g in nn)
+                if it.get("vod_id"):
+                    scored.append((score, str(it["vod_id"])))
+            scored.sort(key=lambda x: -x[0])
+            ids = [i for score, i in scored if score >= 45][:3]
+            if ids:
+                api2 = "http://xingba111.com/api.php/provide/vod/at/json?ac=detail&ids=" + ",".join(ids)
+                req2 = urllib.request.Request(api2, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36", "Referer": "https://xingba111.com/"})
+                try:
+                    with self._opener.open(req2, timeout=5) as resp:
+                        raw2 = resp.read()
+                except Exception as e:
+                    raw2 = getattr(e, "partial", b"") or b""
+                obj2 = json.loads(raw2.decode("utf-8", "ignore"))
+                for it in obj2.get("list") or []:
+                    pu = (it.get("vod_play_url") or "").replace("\\/", "/")
+                    for part in pu.split("#"):
+                        if "$" in part:
+                            u = part.split("$", 1)[1].strip()
+                            if u.startswith("http") and ".m3u8" in u and u not in lines:
+                                lines.append(u)
+                            break
+        except Exception:
+            pass
+        return lines
+
     def detailContent(self, ids):
         vid = re.sub(r"\D", "", str(ids[0] if isinstance(ids, (list, tuple)) and ids else ids or ""))
         if not vid:
@@ -323,6 +383,10 @@ class Spider(BaseSpider):
             play_url.append("试看$%s" % try_url)
         if not play_url:
             play_from, play_url = ["鲍鱼"], ["正片$%s" % vid]
+        caiji = self._caiji_lines(name)
+        if caiji:
+            play_from = ["采集补线%d" % (i + 1) for i in range(len(caiji))] + play_from
+            play_url = ["正片$%s" % u for u in caiji] + play_url
         return {"list": [{
             "vod_id": vid,
             "vod_name": name,
