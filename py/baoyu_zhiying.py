@@ -7,7 +7,7 @@
 依赖：**只用标准库**（有 pycryptodome 时自动走快路径，没有就走纯 Python AES）
 
 extend 可以这样填（JSON 或 querystring 都认）：
-    {"token": "bearer xxxxxxxx", "gw": "https://1.2.3.4:8001", "dns": "223.5.5.5"}
+    {"token": "", "gw": "https://1.2.3.4:8001", "dns": "223.5.5.5"}
     token=bearer+xxxxxxxx&gw=https%3A%2F%2F1.2.3.4%3A8001
 三个键都是可选的：
     token  不给就依次找 环境变量 BYDOH_TOKEN → 同目录 token.json → 内置默认
@@ -58,7 +58,7 @@ VERSION = "1.0.9"
 BUILD = "2026-12-02.9"
 
 # 内置令牌（形如 "bearer 32位hex"）。换成自己的：改这一行，或走 extend 传 token。
-DEFAULT_TOKEN = "bearer c6193e6315539b753414dedfd33bc420"
+DEFAULT_TOKEN = ""
 
 # 网关发现
 _TXT_HOST = "bydoh.h8ghweg.com"
