@@ -2186,15 +2186,6 @@
       "filterable": 1
     },
     {
-      "key": "鲍鱼盒子",
-      "name": "[成人]鲍鱼盒子",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/tian881020/tvbox-config@main/py/baoyu4.py",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "麻豆社",
       "name": "[成人]麻豆社",
       "type": 3,
