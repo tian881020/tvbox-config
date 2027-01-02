@@ -1,0 +1,6 @@
+{
+  "versionCode": 4,
+  "versionName": "2.2",
+  "apkUrl": "https://gh-proxy.com/https://raw.githubusercontent.com/tian881020/tvbox-config/main/melune/melune.apk",
+  "notes": "弥音 2.2：集成歌曲下载（列表/播放页下载按钮，保存到 Music/MELUNE，试听与电台不下载）与自定音源管理（链接/文件/粘贴导入 LX 与 MusicFree，启停删除测试）。"
+}
